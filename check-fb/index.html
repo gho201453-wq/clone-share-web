@@ -851,6 +851,7 @@ footer {
         <span class="out-badge live">● LIVE <span id="liveCount">[0]</span></span>
         <div class="out-actions">
           <button class="out-btn live" id="btnCopyLive" type="button">📋 Copy</button>
+          <button class="out-btn live" id="btnCopyLiveUid" type="button">🆔 Copy UID</button>
           <button class="out-btn live" id="btnExportLive" type="button">💾 Xuất .TXT</button>
         </div>
       </div>
@@ -862,6 +863,7 @@ footer {
         <span class="out-badge die">✕ DIE <span id="dieCount">[0]</span></span>
         <div class="out-actions">
           <button class="out-btn die" id="btnCopyDie" type="button">📋 Copy</button>
+          <button class="out-btn die" id="btnCopyDieUid" type="button">🆔 Copy UID</button>
         </div>
       </div>
       <textarea id="dieBox" class="out-area" readonly spellcheck="false" placeholder="Tài khoản Facebook DIE sẽ hiển thị tại đây..."></textarea>
@@ -1149,7 +1151,9 @@ footer {
   }
 
   $('btnCopyLive').addEventListener('click', () => copyLines(liveLines, 'LIVE'));
+  $('btnCopyLiveUid').addEventListener('click', () => copyLines(liveLines.map(extractFbUid).filter(Boolean), 'UID LIVE'));
   $('btnCopyDie').addEventListener('click', () => copyLines(dieLines, 'DIE'));
+  $('btnCopyDieUid').addEventListener('click', () => copyLines(dieLines.map(extractFbUid).filter(Boolean), 'UID DIE'));
 
   $('btnExportLive').addEventListener('click', () => {
     if (liveLines.length === 0) {
