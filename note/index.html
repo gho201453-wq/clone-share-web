@@ -302,6 +302,21 @@ body::after {
 }
 
 /* Editor Card */
+body.shared-only .tabs-row,
+body.shared-only .editor-card {
+  display: none !important;
+}
+body.shared-only .shared-banner.show {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+body.shared-only .shared-content {
+  flex: 1;
+  max-height: none;
+  min-height: 56vh;
+}
+
 .editor-card {
   flex: 1;
   min-height: 0;
@@ -1374,6 +1389,7 @@ body::after {
     const raw = (location.hash || '').replace(/^#/, '').trim();
     if (!raw) return;
 
+    document.body.classList.add('shared-only');
     sharedBanner.classList.add('show');
     sharedPassRow.style.display = 'none';
     sharedErr.style.display = 'none';
@@ -1531,10 +1547,13 @@ body::after {
     };
     tabs.push(newTab);
     selectTab(newTab.id);
+    document.body.classList.remove('shared-only');
+    sharedBanner.classList.remove('show');
     showToast('✓ Đã lưu vào tab mới của bạn!');
   });
 
   document.getElementById('sharedCloseBtn').addEventListener('click', () => {
+    document.body.classList.remove('shared-only');
     sharedBanner.classList.remove('show');
     if (location.hash) {
       try { history.replaceState(null, '', location.pathname); } catch (_) {}
