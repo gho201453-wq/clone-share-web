@@ -973,9 +973,9 @@ footer {
 
 <script>
 (() => {
-  const CHUNK_SIZE = 25;
-  const PARALLEL_WORKERS = 15;
-  const RENDER_THROTTLE_MS = 260;
+  const CHUNK_SIZE = 40;
+  const PARALLEL_WORKERS = 25;
+  const RENDER_THROTTLE_MS = 400;
 
   // XOR-obfuscated API endpoints (fast failover)
   const _apiBases = [
@@ -1192,9 +1192,7 @@ footer {
           for (const it of batchItems) {
             const st = map.get(it.id) || 'die';
             it.status = st;
-            it.avatar = st === 'live'
-              ? `https://graph.facebook.com/${encodeURIComponent(it.id)}/picture?type=normal`
-              : '';
+            it.avatar = '';
           }
         } catch (_) {
           for (const it of batchItems) {
