@@ -1077,6 +1077,9 @@ footer {
       <a href="/2fa/" class="nav-link">2FA</a>
       <a href="/format/" class="nav-link">Lọc Acc</a>
       <a href="/proxy/" class="nav-link">Proxy</a>
+      <a href="/cookie/" class="nav-link">Cookie</a>
+      <a href="/gen/" class="nav-link">Tạo Info</a>
+      <a href="/spin/" class="nav-link">Spin Text</a>
     </div>
     <div class="nav-actions">
       <button id="monkeyToggle" class="icon-btn" style="width:auto;padding:0 12px;font-size:12px;font-weight:700;gap:5px;display:inline-flex" title="Bật / Tắt hiệu ứng Khỉ & Chuối">🐒 Khỉ: Bật</button>
@@ -1300,6 +1303,47 @@ footer {
         <div class="marquee-wrap">
           <div class="marquee-track" id="marqueeRow1"></div>
           <div class="marquee-track reverse" id="marqueeRow2"></div>
+        </div>
+      </article>
+
+      <!-- Bộ 8 Công Cụ Miễn Phí -->
+      <article class="bento-card col-12 reveal" id="free-tools">
+        <div class="section-label">ONLINE UTILITY HUB</div>
+        <h3>Bộ 8 Công Cụ Miễn Phí</h3>
+        <p style="margin-bottom:16px">Chạy trực tiếp trên trình duyệt — tốc độ tức thì, không cần cài đặt, không lưu trữ dữ liệu người dùng.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+          <a href="/mail/" style="text-decoration:none;color:inherit;background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:block;transition:border-color .2s,transform .2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
+            <div style="font-weight:800;font-size:14.5px;margin-bottom:4px;">✉️ Mail Ảo @ledinhlinh.cv</div>
+            <div style="font-size:12.5px;color:var(--text-muted);">Nhận mã OTP Facebook, IG, TikTok siêu tốc 0.6s.</div>
+          </a>
+          <a href="/check/" style="text-decoration:none;color:inherit;background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:block;transition:border-color .2s,transform .2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
+            <div style="font-weight:800;font-size:14.5px;margin-bottom:4px;">🔍 Check Live/Die FB &amp; IG</div>
+            <div style="font-size:12.5px;color:var(--text-muted);">Kiểm tra trạng thái hàng loạt UID Facebook &amp; Username IG.</div>
+          </a>
+          <a href="/2fa/" style="text-decoration:none;color:inherit;background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:block;transition:border-color .2s,transform .2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
+            <div style="font-weight:800;font-size:14.5px;margin-bottom:4px;">🔐 Lấy Mã 2FA (TOTP)</div>
+            <div style="font-size:12.5px;color:var(--text-muted);">Giải mã Secret 2FA 6 số tự động đếm ngược 30s.</div>
+          </a>
+          <a href="/format/" style="text-decoration:none;color:inherit;background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:block;transition:border-color .2s,transform .2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
+            <div style="font-weight:800;font-size:14.5px;margin-bottom:4px;">🧹 Lọc &amp; Format Acc</div>
+            <div style="font-size:12.5px;color:var(--text-muted);">Tách cột, lọc trùng, đổi định dạng chuỗi tài khoản hàng loạt.</div>
+          </a>
+          <a href="/proxy/" style="text-decoration:none;color:inherit;background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:block;transition:border-color .2s,transform .2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
+            <div style="font-weight:800;font-size:14.5px;margin-bottom:4px;">🌐 Check Proxy Live/Die</div>
+            <div style="font-size:12.5px;color:var(--text-muted);">Kiểm tra Proxy đa luồng, tra cứu GeoIP, ISP và độ trễ.</div>
+          </a>
+          <a href="/cookie/" style="text-decoration:none;color:inherit;background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:block;transition:border-color .2s,transform .2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
+            <div style="font-weight:800;font-size:14.5px;margin-bottom:4px;">🍪 Chuyển Đổi Cookie</div>
+            <div style="font-size:12.5px;color:var(--text-muted);">JSON ↔ String ↔ Netscape, lọc key FB/IG và tách UID|Cookie.</div>
+          </a>
+          <a href="/gen/" style="text-decoration:none;color:inherit;background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:block;transition:border-color .2s,transform .2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
+            <div style="font-weight:800;font-size:14.5px;margin-bottom:4px;">🪪 Tạo Info Reg Acc</div>
+            <div style="font-size:12.5px;color:var(--text-muted);">Tạo hàng loạt Họ tên, User, Pass, DOB &amp; Mail @ledinhlinh.cv.</div>
+          </a>
+          <a href="/spin/" style="text-decoration:none;color:inherit;background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:block;transition:border-color .2s,transform .2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
+            <div style="font-weight:800;font-size:14.5px;margin-bottom:4px;">🎲 Spin Nội Dung Seeding</div>
+            <div style="font-size:12.5px;color:var(--text-muted);">Spintax lồng nhau {A|B|C}, sinh 100 biến thể chống spam.</div>
+          </a>
         </div>
       </article>
 
