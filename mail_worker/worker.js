@@ -232,12 +232,23 @@ export default {
             ? 86400
             : Math.min(2592000, Math.max(60, Math.floor(rawTtl)));
 
-        const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
-        const rand = new Uint8Array(6);
-        crypto.getRandomValues(rand);
+        const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
         let id = "";
-        for (let i = 0; i < 6; i++) {
-          id += chars[rand[i] % chars.length];
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const rand = new Uint8Array(12);
+          crypto.getRandomValues(rand);
+          let cand = "";
+          for (let i = 0; i < 12; i++) {
+            cand += chars[rand[i] % chars.length];
+          }
+          const exists = await env.MAIL_KV.get("note:" + cand);
+          if (!exists) {
+            id = cand;
+            break;
+          }
+        }
+        if (!id) {
+          return jsonResponse({ ok: false, error: "Không thể tạo mã ghi chú duy nhất." }, 503, corsHeaders);
         }
 
         const record = {
@@ -253,8 +264,17 @@ export default {
       }
 
       if (request.method === "GET") {
-        const id = String(url.searchParams.get("id") || "").trim().toLowerCase();
-        if (!/^[a-z0-9]{4,12}$/.test(id)) {
+        // Anti-bruteforce IP rate limit (max 20 lookups / 60s)
+        const ip = (request.headers.get("CF-Connecting-IP") || "unknown").slice(0, 45);
+        const rlKey = "rl_note:" + ip;
+        const rlCount = Number((await env.MAIL_KV.get(rlKey)) || 0);
+        if (rlCount >= 20) {
+          return jsonResponse({ ok: false, error: "Quá nhiều yêu cầu. Vui lòng thử lại sau 1 phút." }, 429, corsHeaders);
+        }
+        await env.MAIL_KV.put(rlKey, String(rlCount + 1), { expirationTtl: 60 });
+
+        const id = String(url.searchParams.get("id") || "").trim();
+        if (!/^[a-zA-Z0-9]{4,24}$/.test(id)) {
           return jsonResponse({ ok: false, error: "ID ghi chú không hợp lệ." }, 400, corsHeaders);
         }
 

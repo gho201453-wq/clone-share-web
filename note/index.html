@@ -1404,12 +1404,12 @@ body.shared-only .shared-content {
     if (raw.startsWith('s=')) {
       const spec = raw.slice(2);
       const dotIdx = spec.indexOf('.');
-      const shortId = (dotIdx === -1 ? spec : spec.slice(0, dotIdx)).trim().toLowerCase();
+      const shortId = (dotIdx === -1 ? spec : spec.slice(0, dotIdx)).trim();
       const shortKey = dotIdx === -1 ? '' : spec.slice(dotIdx + 1).trim();
 
       try { history.replaceState(null, '', location.pathname); } catch (_) {}
 
-      if (!/^[a-z0-9]{4,12}$/.test(shortId)) {
+      if (!/^[a-zA-Z0-9]{4,24}$/.test(shortId)) {
         sharedTitleEl.textContent = '⚠️ Link chia sẻ không hợp lệ';
         showSharedError('Mã ghi chú không đúng định dạng.');
         return;
