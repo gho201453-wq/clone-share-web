@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer" />
+<title>CLONE SHARE · Notepad Online Đa Tab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #08070B;
+  --pane-bg: rgba(15, 12, 22, 0.82);
+  --pane-alt: rgba(11, 9, 17, 0.76);
+  --surface: rgba(25, 20, 36, 0.72);
+  --surface-solid: #16121E;
+  --surface-hover: rgba(42, 34, 58, 0.88);
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --glass-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --text: #FAF8F5;
+  --text-muted: #ABA3BA;
+  --text-dim: #756D87;
+  --accent: #F59E0B;
+  --accent-bright: #FBBF24;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --accent-glow: rgba(245, 158, 11, 0.35);
+  --emerald: #10B981;
+  --emerald-soft: rgba(16, 185, 129, 0.14);
+  --coral: #F43F5E;
+  --coral-soft: rgba(244, 63, 94, 0.14);
+  --dot-color: rgba(255, 255, 255, 0.045);
+  --shadow-lg: 0 24px 60px -18px rgba(0, 0, 0, 0.65);
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+[data-theme="light"] {
+  --bg: #FAF8F5;
+  --pane-bg: rgba(255, 255, 255, 0.86);
+  --pane-alt: rgba(248, 245, 239, 0.82);
+  --surface: rgba(255, 255, 255, 0.94);
+  --surface-solid: #FFFFFF;
+  --surface-hover: rgba(245, 238, 228, 0.96);
+  --border: rgba(24, 18, 32, 0.09);
+  --border-strong: rgba(24, 18, 32, 0.17);
+  --glass-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --text: #16121E;
+  --text-muted: #524B61;
+  --text-dim: #7C748E;
+  --accent: #D97706;
+  --accent-bright: #F59E0B;
+  --accent-soft: rgba(217, 119, 6, 0.11);
+  --accent-glow: rgba(217, 119, 6, 0.24);
+  --emerald: #059669;
+  --emerald-soft: rgba(5, 150, 105, 0.11);
+  --coral: #E11D48;
+  --coral-soft: rgba(225, 29, 72, 0.11);
+  --dot-color: rgba(24, 18, 32, 0.055);
+  --shadow-lg: 0 20px 50px -18px rgba(24, 18, 32, 0.16);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse 55% 45% at 12% 8%, rgba(245, 158, 11, 0.13), transparent 60%),
+    radial-gradient(ellipse 48% 42% at 88% 12%, rgba(16, 185, 129, 0.11), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 52% 96%, rgba(244, 63, 94, 0.08), transparent 65%);
+  pointer-events: none;
+}
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+  background-size: 22px 22px;
+  pointer-events: none;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(169, 162, 184, 0.24); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(245, 158, 11, 0.55); }
+
+/* Topbar */
+.topbar {
+  position: relative;
+  height: 56px;
+  flex-shrink: 0;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--pane-bg);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border-bottom: 1px solid var(--border);
+  z-index: 60;
+}
+.top-left, .top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+.nav-pill:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+.nav-pill.accent-link {
+  color: var(--accent);
+  border-color: rgba(245, 158, 11, 0.32);
+  background: var(--accent-soft);
+}
+.util-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+.util-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-hover); }
+.util-btn.active { color: var(--accent); border-color: rgba(245, 158, 11, 0.4); background: var(--accent-soft); }
+
+/* Compact Tools Dropdown */
+.nav-dropdown { position: relative; }
+.nav-drop-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--accent); font-size: 12.5px; font-weight: 700;
+  padding: 6px 11px; border-radius: 999px; white-space: nowrap;
+  background: var(--accent-soft); border: 1px solid rgba(245, 158, 11, 0.4);
+  font-family: inherit; cursor: pointer;
+  transition: all 0.2s ease;
+}
+.nav-drop-menu {
+  position: absolute; top: calc(100% + 10px); left: 0; transform: translateY(6px);
+  min-width: 220px; padding: 8px;
+  background: var(--surface-solid); border: 1px solid var(--border-strong);
+  border-radius: 16px; box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.65);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+  z-index: 250;
+}
+.nav-dropdown:hover .nav-drop-menu,
+.nav-dropdown.open .nav-drop-menu {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transform: translateY(0);
+}
+.nav-drop-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 11px; border-radius: 10px; text-decoration: none;
+  color: var(--text-muted); font-size: 13px; font-weight: 600;
+  transition: all 0.16s ease;
+}
+.nav-drop-item:hover { background: var(--surface-hover); color: var(--text); }
+.nav-drop-item.active { background: var(--accent-soft); color: var(--accent); }
+
+/* Main Workspace */
+.shell {
+  flex: 1;
+  min-height: 0;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Tab Strip */
+.tabbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  flex-shrink: 0;
+}
+.tabs-scroll {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  min-width: 0;
+  flex: 1;
+}
+.note-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px 8px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--pane-bg);
+  color: var(--text-muted);
+  font-size: 12.8px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
+  box-shadow: var(--glass-sheen);
+}
+.note-tab:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+  background: var(--surface-hover);
+}
+.note-tab.active {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(16, 185, 129, 0.08));
+  border-color: rgba(245, 158, 11, 0.48);
+  color: var(--text);
+  box-shadow: var(--glass-sheen), 0 8px 20px -12px var(--accent-glow);
+}
+.tab-title {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tab-act {
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.tab-act:hover { background: var(--surface-hover); color: var(--accent); }
+.tab-act.del:hover { background: var(--coral-soft); color: var(--coral); }
+
+.add-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px dashed rgba(245, 158, 11, 0.45);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 12.8px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
+}
+.add-tab-btn:hover {
+  background: rgba(245, 158, 11, 0.22);
+  transform: translateY(-1px);
+}
+
+/* Editor Card */
+.editor-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  background: var(--pane-bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg), var(--glass-sheen);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  overflow: hidden;
+}
+
+.toolbar {
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--pane-alt);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tool-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.btn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  transform: translateY(-1px);
+}
+.btn-accent {
+  background: linear-gradient(135deg, #F59E0B, #D97706);
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #16121E;
+  box-shadow: 0 8px 20px -10px var(--accent-glow);
+}
+.btn-accent:hover {
+  background: linear-gradient(135deg, #FBBF24, #F59E0B);
+  color: #16121E;
+}
+.btn-danger:hover {
+  border-color: rgba(244, 63, 94, 0.45);
+  background: var(--coral-soft);
+  color: var(--coral);
+}
+
+.save-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--emerald-soft);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: var(--emerald);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.save-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 8px var(--emerald);
+}
+
+.note-area {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: none;
+  outline: none;
+  resize: none;
+  padding: 20px 22px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.72;
+  tab-size: 2;
+}
+.note-area::placeholder { color: var(--text-dim); }
+
+.statusbar {
+  padding: 9px 18px;
+  border-top: 1px solid var(--border);
+  background: var(--pane-alt);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.stats-pills {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.stats-pills strong { color: var(--accent); font-weight: 800; }
+
+/* Toast */
+.cs-toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 9999;
+  padding: 11px 16px;
+  border-radius: 13px;
+  background: var(--surface-solid);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.65);
+  transform: translateY(16px);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.22s ease;
+}
+.cs-toast.show { transform: translateY(0); opacity: 1; }
+
+/* Monkey & Banana FX */
+.cs-fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 99999; overflow: hidden; }
+.cs-banana { position: fixed; left: 0; top: 0; font-size: 18px; line-height: 1; user-select: none; pointer-events: none; will-change: transform, opacity; filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.75)); }
+.cs-monkey { position: fixed; left: 0; top: 0; font-size: 24px; line-height: 1; user-select: none; pointer-events: none; will-change: transform, opacity; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45)); }
+.cs-shockwave { position: fixed; left: 0; top: 0; width: 16px; height: 16px; margin-left: -8px; margin-top: -8px; border-radius: 50%; border: 2.5px solid #F59E0B; box-shadow: 0 0 14px rgba(251, 191, 36, 0.85); pointer-events: none; will-change: transform, opacity; }
+
+@media (max-width: 780px) {
+  .topbar { padding: 0 12px; }
+  .nav-pill.hide-sm { display: none; }
+  .shell { padding: 12px; }
+  .note-area { padding: 14px; font-size: 13.5px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="top-left">
+    <a href="/" class="nav-pill">← CLONE SHARE</a>
+    <a href="/mail/" class="nav-pill hide-sm">Mail Ảo</a>
+    <a href="/check/" class="nav-pill accent-link hide-sm">Check FB/IG</a>
+    <a href="/2fa/" class="nav-pill hide-sm">2FA</a>
+    <div class="nav-dropdown" id="toolsDropdown">
+      <button class="nav-drop-btn" id="toolsDropBtn" type="button" aria-expanded="false">Tiện ích ▾</button>
+      <div class="nav-drop-menu" role="menu">
+        <a class="nav-drop-item" href="/format/">🧹 Lọc Acc</a>
+        <a class="nav-drop-item" href="/proxy/">🌐 Check Proxy</a>
+        <a class="nav-drop-item" href="/cookie/">🍪 Cookie</a>
+        <a class="nav-drop-item" href="/gen/">🪪 Tạo Info</a>
+        <a class="nav-drop-item" href="/spin/">🎲 Spin Text</a>
+        <a class="nav-drop-item" href="/burn/">🔥 Ghi Chú Tự Hủy</a>
+        <a class="nav-drop-item" href="/time/">🕒 Giờ &amp; Timezone BM</a>
+        <a class="nav-drop-item active" href="/note/">📝 Notepad Online</a>
+      </div>
+    </div>
+  </div>
+  <div class="top-right">
+    <button id="monkeyToggle" class="util-btn active" title="Bật / Tắt hiệu ứng Khỉ & Chuối">🐒 Khỉ: Bật</button>
+    <button id="themeToggle" class="util-btn" title="Chuyển chế độ Sáng / Tối">🌓 Giao diện</button>
+  </div>
+</header>
+
+<main class="shell">
+  <div class="tabbar">
+    <div id="tabsContainer" class="tabs-scroll"></div>
+    <button id="addTabBtn" class="add-tab-btn" type="button">+ Thêm ghi chú</button>
+  </div>
+
+  <section class="editor-card">
+    <div class="toolbar">
+      <div class="tool-group">
+        <button id="copyAllBtn" class="btn btn-accent" type="button">📋 Copy tất cả</button>
+        <button id="uploadBtn" class="btn" type="button">📂 Tải lên .TXT</button>
+        <button id="downloadBtn" class="btn" type="button">💾 Tải xuống .TXT</button>
+        <button id="dedupeBtn" class="btn" type="button">🧹 Xóa trùng dòng</button>
+        <button id="clearBtn" class="btn btn-danger" type="button">🗑️ Xóa trắng</button>
+        <input id="fileInput" type="file" accept=".txt,.csv,.log,.json,.md,text/plain" style="display:none">
+      </div>
+      <div class="save-badge" id="saveBadge">
+        <span class="save-dot"></span>
+        <span id="saveText">Đã tự lưu</span>
+      </div>
+    </div>
+
+    <textarea id="noteArea" class="note-area" spellcheck="false" placeholder="Nhập hoặc dán ghi chú, danh sách Acc, Proxy, Cookie, Prompt... Mọi thay đổi được tự động lưu cục bộ ngay lập tức trên trình duyệt của bạn."></textarea>
+
+    <div class="statusbar">
+      <div class="stats-pills">
+        <span>Số dòng: <strong id="statLines">0</strong></span>
+        <span>•</span>
+        <span>Số từ: <strong id="statWords">0</strong></span>
+        <span>•</span>
+        <span>Số ký tự: <strong id="statChars">0</strong></span>
+      </div>
+      <div id="activeTabInfo">Tab 1/1 • Lưu cục bộ 100%</div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="cs-toast"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_TABS = 'cs_notepad_tabs_v1';
+  const STORAGE_ACTIVE = 'cs_notepad_active_v1';
+
+  // Theme
+  const root = document.documentElement;
+  root.setAttribute('data-theme', localStorage.getItem('cs_theme') || 'dark');
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('cs_theme', next);
+  });
+
+  // Dropdown click toggle for mobile
+  const dd = document.getElementById('toolsDropdown');
+  const ddBtn = document.getElementById('toolsDropBtn');
+  if (dd && ddBtn) {
+    ddBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = dd.classList.toggle('open');
+      ddBtn.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('click', () => {
+      dd.classList.remove('open');
+      ddBtn.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  // Toast
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  // State
+  let tabs = [];
+  let activeId = '';
+
+  function uid() {
+    return 't_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+  }
+
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_TABS) || '[]');
+      if (Array.isArray(saved) && saved.length) {
+        tabs = saved.map((t, i) => ({
+          id: String(t.id || uid()),
+          title: String(t.title || `Ghi chú ${i + 1}`),
+          content: String(t.content || '')
+        }));
+      }
+    } catch (_) { tabs = []; }
+
+    if (!tabs.length) {
+      tabs = [{ id: uid(), title: 'Ghi chú 1', content: '' }];
+    }
+    const savedActive = localStorage.getItem(STORAGE_ACTIVE);
+    activeId = tabs.some(t => t.id === savedActive) ? savedActive : tabs[0].id;
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_TABS, JSON.stringify(tabs));
+      localStorage.setItem(STORAGE_ACTIVE, activeId);
+      document.getElementById('saveText').textContent = 'Đã tự lưu';
+    } catch (_) {
+      document.getElementById('saveText').textContent = 'Bộ nhớ đầy';
+    }
+  }
+
+  function getActiveTab() {
+    return tabs.find(t => t.id === activeId) || tabs[0];
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+
+  function updateStats() {
+    const val = document.getElementById('noteArea').value;
+    const lines = val ? val.split(/\r?\n/).length : 0;
+    const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+    const chars = val.length;
+    document.getElementById('statLines').textContent = lines.toLocaleString('vi-VN');
+    document.getElementById('statWords').textContent = words.toLocaleString('vi-VN');
+    document.getElementById('statChars').textContent = chars.toLocaleString('vi-VN');
+    const idx = tabs.findIndex(t => t.id === activeId) + 1;
+    document.getElementById('activeTabInfo').textContent = `Tab ${idx}/${tabs.length} • Lưu cục bộ 100%`;
+  }
+
+  function renderTabs() {
+    const wrap = document.getElementById('tabsContainer');
+    wrap.innerHTML = tabs.map(t => `
+      <div class="note-tab ${t.id === activeId ? 'active' : ''}" data-id="${escapeHtml(t.id)}" title="Nhấp đúp để đổi tên">
+        <span class="tab-title">📝 ${escapeHtml(t.title)}</span>
+        <button class="tab-act rename" data-rename="${escapeHtml(t.id)}" title="Đổi tên tab" type="button">✎</button>
+        <button class="tab-act del" data-del="${escapeHtml(t.id)}" title="Xóa tab" type="button">×</button>
+      </div>
+    `).join('');
+    updateStats();
+  }
+
+  function selectTab(id) {
+    if (!tabs.some(t => t.id === id)) return;
+    activeId = id;
+    const tab = getActiveTab();
+    document.getElementById('noteArea').value = tab.content;
+    saveState();
+    renderTabs();
+  }
+
+  function renameTab(id) {
+    const tab = tabs.find(t => t.id === id);
+    if (!tab) return;
+    const next = prompt('Nhập tên mới cho tab ghi chú:', tab.title);
+    if (next !== null && next.trim()) {
+      tab.title = next.trim().slice(0, 40);
+      saveState();
+      renderTabs();
+      showToast('✓ Đã đổi tên tab');
+    }
+  }
+
+  function deleteTab(id) {
+    if (tabs.length <= 1) {
+      tabs[0].content = '';
+      document.getElementById('noteArea').value = '';
+      saveState();
+      updateStats();
+      showToast('✓ Đã xóa trắng ghi chú duy nhất');
+      return;
+    }
+    const idx = tabs.findIndex(t => t.id === id);
+    if (idx === -1) return;
+    tabs.splice(idx, 1);
+    if (activeId === id) {
+      activeId = tabs[Math.max(0, idx - 1)].id;
+    }
+    document.getElementById('noteArea').value = getActiveTab().content;
+    saveState();
+    renderTabs();
+    showToast('✓ Đã xóa tab');
+  }
+
+  // Events
+  const noteArea = document.getElementById('noteArea');
+  noteArea.addEventListener('input', () => {
+    const tab = getActiveTab();
+    tab.content = noteArea.value;
+    saveState();
+    updateStats();
+  });
+
+  document.getElementById('addTabBtn').addEventListener('click', () => {
+    const newTab = { id: uid(), title: `Ghi chú ${tabs.length + 1}`, content: '' };
+    tabs.push(newTab);
+    selectTab(newTab.id);
+    noteArea.focus();
+  });
+
+  document.getElementById('tabsContainer').addEventListener('click', (e) => {
+    const delBtn = e.target.closest('[data-del]');
+    if (delBtn) { e.stopPropagation(); deleteTab(delBtn.dataset.del); return; }
+    const renBtn = e.target.closest('[data-rename]');
+    if (renBtn) { e.stopPropagation(); renameTab(renBtn.dataset.rename); return; }
+    const tabEl = e.target.closest('.note-tab');
+    if (tabEl) selectTab(tabEl.dataset.id);
+  });
+
+  document.getElementById('tabsContainer').addEventListener('dblclick', (e) => {
+    const tabEl = e.target.closest('.note-tab');
+    if (tabEl) renameTab(tabEl.dataset.id);
+  });
+
+  document.getElementById('copyAllBtn').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(noteArea.value);
+      showToast('✓ Đã copy toàn bộ ghi chú!');
+    } catch (_) {
+      noteArea.select();
+      document.execCommand('copy');
+      showToast('✓ Đã copy toàn bộ ghi chú!');
+    }
+  });
+
+  document.getElementById('uploadBtn').addEventListener('click', () => {
+    document.getElementById('fileInput').click();
+  });
+
+  document.getElementById('fileInput').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const tab = getActiveTab();
+      tab.content = String(reader.result || '');
+      noteArea.value = tab.content;
+      saveState();
+      updateStats();
+      showToast(`✓ Đã tải lên ${file.name}`);
+    };
+    reader.readAsText(file, 'utf-8');
+    e.target.value = '';
+  });
+
+  document.getElementById('downloadBtn').addEventListener('click', () => {
+    const tab = getActiveTab();
+    const safeName = (tab.title || 'ghi-chu').replace(/[\\/:*?"<>|]/g, '_') + '.txt';
+    const blob = new Blob([noteArea.value], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = safeName;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`✓ Đã tải xuống ${safeName}`);
+  });
+
+  document.getElementById('dedupeBtn').addEventListener('click', () => {
+    const lines = noteArea.value.split(/\r?\n/);
+    const seen = new Set();
+    const unique = [];
+    for (const line of lines) {
+      if (!seen.has(line)) {
+        seen.add(line);
+        unique.push(line);
+      }
+    }
+    const removed = lines.length - unique.length;
+    const tab = getActiveTab();
+    tab.content = unique.join('\n');
+    noteArea.value = tab.content;
+    saveState();
+    updateStats();
+    showToast(removed > 0 ? `✓ Đã xóa ${removed} dòng trùng lặp` : '✓ Không có dòng nào bị trùng');
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    if (!noteArea.value) return;
+    const tab = getActiveTab();
+    tab.content = '';
+    noteArea.value = '';
+    saveState();
+    updateStats();
+    showToast('✓ Đã xóa trắng nội dung');
+  });
+
+  // Init
+  loadState();
+  document.getElementById('noteArea').value = getActiveTab().content;
+  renderTabs();
+
+  // Monkey & Banana FX
+  let monkeyOn = localStorage.getItem('cs_monkey_fx') !== 'off';
+  const mBtn = document.getElementById('monkeyToggle');
+  function syncMonkeyBtn() {
+    mBtn.textContent = monkeyOn ? '🐒 Khỉ: Bật' : '🐒 Khỉ: Tắt';
+    mBtn.classList.toggle('active', monkeyOn);
+  }
+  syncMonkeyBtn();
+  mBtn.addEventListener('click', () => {
+    monkeyOn = !monkeyOn;
+    localStorage.setItem('cs_monkey_fx', monkeyOn ? 'on' : 'off');
+    syncMonkeyBtn();
+  });
+
+  const fxLayer = document.createElement('div');
+  fxLayer.className = 'cs-fx-layer';
+  document.body.appendChild(fxLayer);
+
+  document.addEventListener('click', (e) => {
+    if (!monkeyOn) return;
+    if (e.target.closest('textarea, input')) return;
+    const x = e.clientX, y = e.clientY;
+    const ring = document.createElement('div');
+    ring.className = 'cs-shockwave';
+    ring.style.left = x + 'px';
+    ring.style.top = y + 'px';
+    fxLayer.appendChild(ring);
+    ring.animate([
+      { transform: 'scale(0.5)', opacity: 0.9 },
+      { transform: 'scale(4.2)', opacity: 0 }
+    ], { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => ring.remove();
+
+    for (let i = 0; i < 6; i++) {
+      const p = document.createElement('span');
+      p.className = i === 0 ? 'cs-monkey' : 'cs-banana';
+      p.textContent = i === 0 ? '🐒' : '🍌';
+      p.style.left = x + 'px';
+      p.style.top = y + 'px';
+      fxLayer.appendChild(p);
+      const angle = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.4;
+      const dist = 36 + Math.random() * 44;
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist - 18;
+      p.animate([
+        { transform: 'translate(-50%,-50%) scale(0.6) rotate(0deg)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.1) rotate(${(Math.random()*160-80)|0}deg)`, opacity: 0 }
+      ], { duration: 580 + Math.random() * 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => p.remove();
+    }
+  });
+})();
+</script>
+</body>
+</html>

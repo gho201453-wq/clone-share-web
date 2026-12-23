@@ -1055,6 +1055,7 @@ body::after {
         <a class="nav-drop-item" href="/spin/">🎲 Spin Text</a>
         <a class="nav-drop-item" href="/burn/">🔥 Ghi Chú Tự Hủy</a>
         <a class="nav-drop-item" href="/time/">🕒 Giờ &amp; Timezone BM</a>
+        <a class="nav-drop-item" href="/note/">📝 Notepad Online</a>
       </div>
     </div>
     <button id="topAddrPill" class="addr-pill" title="Nhấn để sao chép địa chỉ">
@@ -1321,14 +1322,43 @@ body::after {
     });
   }
 
-  // MIME Multipart Parser
+  function looksLikeQP(str) {
+    return typeof str === 'string' && /(?:=3D|=\r?\n|=[0-9A-F]{2})/.test(str);
+  }
+
+  function looksLikeHtml(str) {
+    return typeof str === 'string' && /<(?:table|div|p|td|html|body)\b/i.test(str);
+  }
+
+  function htmlToCleanText(htmlStr) {
+    if (!htmlStr) return '';
+    const cleaned = String(htmlStr)
+      .replace(/<style[\s\S]*?<\/style>/gi, '')
+      .replace(/<script[\s\S]*?<\/script>/gi, '')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(?:p|div|tr|li|h[1-6])>/gi, '\n');
+    const tmp = document.createElement('div');
+    tmp.innerHTML = cleaned;
+    const rawText = (tmp.textContent || tmp.innerText || '').replace(/\u00A0/g, ' ');
+    return rawText
+      .split(/\r?\n/)
+      .map(line => line.replace(/[ \t]+/g, ' ').trim())
+      .join('\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  // MIME Multipart & Single-Part Quoted-Printable HTML Parser
   function parseRawMime(raw) {
     if (!raw || typeof raw !== 'string') return { html: '', text: '' };
     const sep = raw.indexOf('\r\n\r\n') !== -1 ? '\r\n\r\n' : '\n\n';
     const splitIdx = raw.indexOf(sep);
-    if (splitIdx === -1) return { html: '', text: raw };
-    const head = raw.slice(0, splitIdx);
-    const body = raw.slice(splitIdx + sep.length);
+    let head = '';
+    let body = raw;
+    if (splitIdx !== -1 && /^(?:[A-Za-z0-9-]+:\s)/m.test(raw.slice(0, splitIdx))) {
+      head = raw.slice(0, splitIdx);
+      body = raw.slice(splitIdx + sep.length);
+    }
 
     const bMatch = head.match(/boundary=["']?([^"';\r\n]+)["']?/i);
     if (bMatch) {
@@ -1341,6 +1371,7 @@ body::after {
         if (parsed.html && !html) html = parsed.html;
         if (parsed.text && !text) text = parsed.text;
       }
+      if (html && (!text || looksLikeHtml(text))) text = htmlToCleanText(html);
       return { html, text };
     }
 
@@ -1348,11 +1379,13 @@ body::after {
     const enc = encMatch ? encMatch[1].trim().toLowerCase() : '';
     let decoded = body;
     if (enc === 'base64') decoded = decodeBase64Utf8(body);
-    else if (enc === 'quoted-printable') decoded = decodeQuotedPrintableUtf8(body);
+    else if (enc === 'quoted-printable' || looksLikeQP(body)) decoded = decodeQuotedPrintableUtf8(body);
 
     const ctMatch = head.match(/content-type:\s*([^\r\n;]+)/i);
-    const ct = ctMatch ? ctMatch[1].trim().toLowerCase() : 'text/plain';
-    if (ct.includes('text/html')) return { html: decoded, text: '' };
+    const ct = ctMatch ? ctMatch[1].trim().toLowerCase() : '';
+    if (ct.includes('text/html') || looksLikeHtml(decoded)) {
+      return { html: decoded, text: htmlToCleanText(decoded) };
+    }
     return { html: '', text: decoded };
   }
 
@@ -1389,6 +1422,15 @@ body::after {
       const parsed = parseRawMime(raw);
       html = parsed.html;
       text = parsed.text;
+    } else {
+      if (html && looksLikeQP(html)) html = decodeQuotedPrintableUtf8(html);
+      if (text && looksLikeQP(text)) text = decodeQuotedPrintableUtf8(text);
+      if (!html && text && looksLikeHtml(text)) {
+        html = text;
+        text = htmlToCleanText(text);
+      } else if (html && (!text || looksLikeHtml(text))) {
+        text = htmlToCleanText(html);
+      }
     }
     const subject = decodeRFC2047(m.subject || '(Không có tiêu đề)');
     const from = decodeRFC2047(m.from || m.sender || 'Không rõ người gửi');
