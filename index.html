@@ -53,9 +53,13 @@
     .hero p { color: var(--muted); font-size: 15px; max-width: 560px; margin: 14px 0 24px; }
     .actions { display: flex; gap: 10px; flex-wrap: wrap; }
     .btn-main {
-      background: var(--accent); color: var(--accent-fg); font-weight: 700; font-size: 14px;
-      padding: 11px 20px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5); color: #ffffff; font-weight: 700; font-size: 14px;
+      padding: 12px 22px; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 8px 22px rgba(79, 70, 229, 0.35); transition: transform 0.2s, box-shadow 0.2s;
     }
+    .btn-main:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(79, 70, 229, 0.45); }
+    .box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; transition: transform 0.2s, border-color 0.2s; }
+    .box:hover { transform: translateY(-2px); border-color: #6366f1; }
     .btn-sec {
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
       font-weight: 600; font-size: 14px; padding: 11px 18px; border-radius: 8px;
@@ -116,7 +120,7 @@
       <h1>Phần mềm quản lý Facebook & Instagram gọn nhẹ cho Windows.</h1>
       <p>Tích hợp 48 tiện ích FB/IG, Check Live BM tốc độ cao, trình duyệt riêng chống theo dõi và tự động cập nhật trực tiếp trong app.</p>
       <div class="actions">
-        <a id="downloadBtn" class="btn-main" href="https://github.com/gho201453-wq/clone-share-updates/releases/latest" target="_blank">Tải CLONE_SHARE.exe</a>
+        <a id="downloadBtn" class="btn-main" href="https://github.com/gho201453-wq/clone-share-updates/releases/latest/download/CLONE_SHARE.exe" download>Tải CLONE_SHARE.exe</a>
         <a class="btn-sec" href="/mail/">Mở hộp thư @ledinhlinh.cv</a>
       </div>
       <div class="stats">
