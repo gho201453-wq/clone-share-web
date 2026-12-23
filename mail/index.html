@@ -1,591 +1,1229 @@
 <!DOCTYPE html>
 <html lang="vi" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mail Ảo @ledinhlinh.cv — Nhận OTP Siêu Tốc</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #050816;
-      --surface: rgba(15, 23, 48, 0.68);
-      --surface2: rgba(20, 30, 62, 0.85);
-      --border: rgba(148, 163, 184, 0.16);
-      --border-glow: rgba(56, 189, 248, 0.5);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent2: #818cf8;
-      --accent3: #f472b6;
-      --green: #34d399;
-      --shadow: 0 20px 55px rgba(0, 0, 0, 0.45);
-    }
-    [data-theme="light"] {
-      --bg: #f1f5f9;
-      --surface: rgba(255, 255, 255, 0.78);
-      --surface2: rgba(255, 255, 255, 0.96);
-      --border: rgba(15, 23, 42, 0.10);
-      --border-glow: rgba(14, 165, 233, 0.45);
-      --text: #0f172a;
-      --muted: #475569;
-      --accent: #0284c7;
-      --accent2: #6366f1;
-      --accent3: #ec4899;
-      --green: #059669;
-      --shadow: 0 18px 45px rgba(15, 23, 42, 0.10);
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CLONE SHARE · Mail Ảo @ledinhlinh.cv</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+@property --beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-      background: var(--bg); color: var(--text);
-      min-height: 100vh; overflow-x: hidden;
-      transition: background 0.3s, color 0.3s;
-    }
+:root {
+  --bg: #06070A;
+  --pane-bg: #0B0D13;
+  --pane-alt: #0E1119;
+  --surface: rgba(255, 255, 255, 0.04);
+  --surface-hover: rgba(255, 255, 255, 0.07);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --text: #F4F6FA;
+  --text-muted: #94A0B8;
+  --text-dim: #647087;
+  --accent: #3B82F6;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --emerald: #10B981;
+  --emerald-soft: rgba(16, 185, 129, 0.14);
+  --danger: #EF4444;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
 
-    .aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-    .orb { position: absolute; border-radius: 50%; filter: blur(95px); opacity: 0.32; animation: drift 15s ease-in-out infinite alternate; }
-    .o1 { width: 460px; height: 460px; background: #0ea5e9; top: -120px; left: -100px; }
-    .o2 { width: 440px; height: 440px; background: #6366f1; bottom: -120px; right: -100px; animation-delay: -6s; }
-    .o3 { width: 300px; height: 300px; background: #ec4899; top: 40%; left: 55%; opacity: 0.2; animation-delay: -10s; }
-    @keyframes drift {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(40px, -30px) scale(1.1); }
-    }
+[data-theme="light"] {
+  --bg: #F3F5F9;
+  --pane-bg: #FFFFFF;
+  --pane-alt: #F8FAFC;
+  --surface: rgba(15, 23, 42, 0.035);
+  --surface-hover: rgba(15, 23, 42, 0.065);
+  --border: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.17);
+  --text: #0B1220;
+  --text-muted: #475569;
+  --text-dim: #64748B;
+  --accent-soft: rgba(59, 130, 246, 0.1);
+}
 
-    .wrap { position: relative; z-index: 2; max-width: 1180px; margin: 0 auto; padding: 14px 18px 48px; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
 
-    /* Top Nav */
-    header {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 12px 18px; border-radius: 18px;
-      background: var(--surface); border: 1px solid var(--border);
-      backdrop-filter: blur(18px); box-shadow: var(--shadow);
-      margin-bottom: 16px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; font-size: 15px; }
-    .brand-logo {
-      width: 32px; height: 32px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3));
-      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 13px;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
-    }
-    .hdr-right { display: flex; align-items: center; gap: 10px; }
-    .live-pill {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35); color: var(--green);
-    }
-    .dot {
-      width: 8px; height: 8px; border-radius: 50%; background: var(--green);
-      animation: pulse 1.2s infinite;
-    }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(52,211,153,0.75); }
-      70% { box-shadow: 0 0 0 9px rgba(52,211,153,0); }
-      100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); }
-    }
+/* Top Slim Utility Bar */
+.topbar {
+  position: relative;
+  height: 54px;
+  flex-shrink: 0;
+  padding: 0 16px;
+  background: var(--pane-bg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: 20;
+}
+.top-left, .top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.back-link {
+  text-decoration: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  white-space: nowrap;
+  transition: all 0.18s;
+}
+.back-link:hover { color: var(--text); border-color: var(--border-strong); }
+.brand-title {
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.addr-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 5px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(59, 130, 246, 0.32);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  max-width: 280px;
+  transition: all 0.18s;
+}
+.addr-pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.addr-pill:hover { border-color: var(--accent); }
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--emerald-soft);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: var(--emerald);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.status-pill.paused {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.32);
+  color: #F59E0B;
+}
+.radar-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  position: relative;
+}
+.radar-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  animation: radar 1.6s ease-out infinite;
+}
+@keyframes radar {
+  0% { transform: scale(0.7); opacity: 0.9; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+.util-btn {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+.util-btn:hover { color: var(--text); border-color: var(--border-strong); }
+.util-btn.active {
+  color: var(--accent);
+  border-color: rgba(59, 130, 246, 0.4);
+  background: var(--accent-soft);
+}
 
-    /* Controls Panel */
-    .panel {
-      background: var(--surface); border: 1px solid var(--border);
-      backdrop-filter: blur(18px); border-radius: 20px; padding: 16px 18px;
-      box-shadow: var(--shadow); margin-bottom: 16px;
-    }
-    .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .email-input {
-      flex: 1; min-width: 240px;
-      font-family: "JetBrains Mono", monospace; font-size: 15px; font-weight: 700;
-      padding: 12px 16px; border-radius: 13px;
-      background: var(--surface2); color: var(--text);
-      border: 1px solid var(--border); outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    .email-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,0.2); }
+/* 600ms GPU Progress Bar */
+.poll-bar-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: transparent;
+  overflow: hidden;
+  pointer-events: none;
+}
+.poll-bar {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #3B82F6, #06B6D4, #10B981);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
 
-    .btn {
-      padding: 11px 16px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--surface2); color: var(--text);
-      font-family: inherit; font-size: 13.5px; font-weight: 700;
-      cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 7px;
-    }
-    .btn:hover { transform: translateY(-2px); border-color: var(--border-glow); box-shadow: 0 8px 22px rgba(56,189,248,0.16); }
-    .btn-primary {
-      background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; border: none;
-      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
-    }
-    .btn-primary:hover { box-shadow: 0 12px 30px rgba(56, 189, 248, 0.48); }
-    .btn-danger:hover { border-color: rgba(244, 63, 94, 0.55); color: #fb7185; }
+/* 3-Pane Workspace */
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 280px 350px 1fr;
+}
+.pane {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+  background: var(--pane-bg);
+}
+.pane:last-child { border-right: none; background: var(--pane-alt); }
 
-    /* History Chips */
-    .hist { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
-    .hist-lbl { font-size: 12px; font-weight: 700; color: var(--muted); }
-    .chip {
-      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-family: "JetBrains Mono", monospace;
-      background: rgba(148, 163, 184, 0.10); border: 1px solid var(--border); color: var(--muted);
-      cursor: pointer; transition: all 0.2s;
-    }
-    .chip:hover, .chip.active { color: var(--text); border-color: var(--accent); background: rgba(56,189,248,0.16); }
+/* Left Sidebar */
+.side-block {
+  padding: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.block-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.input-group {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.input-group:focus-within { border-color: var(--accent); }
+.input-group input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 9px 10px;
+  outline: none;
+}
+.domain-suffix {
+  padding: 0 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-dim);
+  border-left: 1px solid var(--border);
+  user-select: none;
+}
+.btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.btn {
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.btn:hover { background: var(--surface-hover); border-color: var(--accent); }
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+.btn-primary:hover { background: #2563EB; }
+.btn-full { grid-column: span 2; }
 
-    /* Status line */
-    .status-row {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-      margin-top: 12px; font-size: 12.5px; color: var(--muted);
-    }
+.history-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hist-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.hist-item:hover { background: var(--surface); }
+.hist-item.active {
+  background: var(--accent-soft);
+  border-color: rgba(59, 130, 246, 0.35);
+}
+.hist-addr {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hist-del {
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 2px 5px;
+  border-radius: 5px;
+}
+.hist-del:hover { color: var(--danger); background: rgba(239,68,68,0.12); }
 
-    /* Main Inbox Grid */
-    .grid { display: grid; grid-template-columns: 350px 1fr; gap: 16px; min-height: 560px; }
-    .pane {
-      background: var(--surface); border: 1px solid var(--border);
-      backdrop-filter: blur(18px); border-radius: 20px; overflow: hidden;
-      display: flex; flex-direction: column; box-shadow: var(--shadow);
-    }
-    .pane-hdr {
-      padding: 13px 16px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      font-weight: 700; font-size: 14px; background: rgba(148, 163, 184, 0.05);
-    }
-    .badge-cnt {
-      padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 800;
-      background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
-    }
-    .msg-list { flex: 1; overflow-y: auto; max-height: 600px; }
-    .msg-row {
-      padding: 14px 16px; border-bottom: 1px solid var(--border); cursor: pointer;
-      transition: background 0.18s, transform 0.18s;
-      animation: slideIn 0.3s ease both;
-    }
-    @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
-    .msg-row:hover { background: rgba(56, 189, 248, 0.08); }
-    .msg-row.selected { background: rgba(56, 189, 248, 0.15); border-left: 3px solid var(--accent); }
-    .msg-subj { font-weight: 700; font-size: 14px; color: var(--text); margin-bottom: 4px; word-break: break-word; }
-    .msg-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+/* Middle Pane: Inbox */
+.inbox-head {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.inbox-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.inbox-title {
+  font-size: 14px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.count-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.search-box {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  outline: none;
+}
+.search-box:focus { border-color: var(--accent); }
+.msg-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.msg-row {
+  padding: 11px 12px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 10px;
+  transition: all 0.15s;
+}
+.msg-row:hover { background: var(--surface); }
+.msg-row.active {
+  background: var(--accent-soft);
+  border-color: rgba(59, 130, 246, 0.35);
+}
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #3B82F6, #6366F1);
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.msg-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.msg-row-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.msg-sender {
+  font-size: 12.5px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.msg-time {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+.msg-subj {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.otp-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  margin-top: 2px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--emerald-soft);
+  color: var(--emerald);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 28px;
+  color: var(--text-dim);
+  font-size: 13px;
+  gap: 8px;
+}
 
-    .otp-pill {
-      display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
-      padding: 5px 11px; border-radius: 9px;
-      font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 800;
-      background: linear-gradient(135deg, rgba(52,211,153,0.2), rgba(56,189,248,0.22));
-      border: 1px solid rgba(52, 211, 153, 0.5); color: var(--green);
-      cursor: pointer; transition: transform 0.18s;
-    }
-    .otp-pill:hover { transform: scale(1.04); }
+/* Right Pane: Viewer */
+.viewer-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 22px;
+  gap: 14px;
+  overflow: hidden;
+}
 
-    /* Reader */
-    .reader-meta {
-      padding: 12px 18px; border-bottom: 1px solid var(--border);
-      font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-    }
-    .reader-frame {
-      flex: 1; width: 100%; min-height: 460px; border: none; background: #ffffff;
-    }
-    .reader-text {
-      flex: 1; padding: 18px; font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: break-word;
-      overflow-y: auto; max-height: 520px;
-    }
-    .empty-state {
-      padding: 46px 20px; text-align: center; color: var(--muted); font-size: 13.5px; line-height: 1.6;
-    }
+/* Giant Glowing OTP Spotlight Banner */
+@keyframes spin-beam {
+  to { --beam-angle: 360deg; }
+}
+.otp-banner {
+  position: relative;
+  border-radius: 16px;
+  padding: 16px 20px;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  isolation: isolate;
+  overflow: hidden;
+  box-shadow: 0 14px 40px -16px rgba(59, 130, 246, 0.55);
+}
+.otp-banner.show { display: flex; }
+.otp-banner::before {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  z-index: -2;
+  border-radius: inherit;
+  background: conic-gradient(from var(--beam-angle), transparent 0deg, #3B82F6 60deg, #06B6D4 120deg, #10B981 180deg, transparent 240deg);
+  animation: spin-beam 3.5s linear infinite;
+}
+.otp-banner::after {
+  content: '';
+  position: absolute;
+  inset: 1.5px;
+  z-index: -1;
+  border-radius: 14.5px;
+  background: var(--pane-bg);
+}
+.otp-digits {
+  font-family: var(--font-mono);
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1.05;
+  color: var(--text);
+}
+.otp-copy-btn {
+  padding: 11px 20px;
+  border-radius: 11px;
+  border: none;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.otp-copy-btn:hover { background: #2563EB; transform: translateY(-1px); }
+.otp-copy-btn.copied { background: var(--emerald); }
 
-    /* Toast */
-    .toast {
-      position: fixed; bottom: 24px; right: 24px; z-index: 99;
-      padding: 12px 18px; border-radius: 14px; font-size: 13.5px; font-weight: 700;
-      background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff;
-      box-shadow: 0 14px 36px rgba(14, 165, 233, 0.45);
-      opacity: 0; transform: translateY(16px); pointer-events: none;
-      transition: all 0.25s ease;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
+.mail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.mail-subject {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+.mail-submeta {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.seg-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.seg-btn {
+  padding: 5px 12px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.seg-btn.active {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+.mail-body-box {
+  flex: 1;
+  min-height: 0;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--pane-bg);
+  overflow: hidden;
+  display: flex;
+}
+.mail-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: #FFFFFF;
+}
+.mail-pre {
+  width: 100%;
+  height: 100%;
+  padding: 18px;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text);
+}
 
-    @media (max-width: 860px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-  </style>
+/* Responsive */
+@media (max-width: 1024px) {
+  body { overflow: auto; }
+  .workspace {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .pane { border-right: none; border-bottom: 1px solid var(--border); max-height: 460px; }
+  .pane:last-child { max-height: none; min-height: 520px; }
+  .brand-title { display: none; }
+}
+</style>
 </head>
 <body>
-  <div class="aurora">
-    <div class="orb o1"></div>
-    <div class="orb o2"></div>
-    <div class="orb o3"></div>
+
+<!-- Top Slim Utility Bar -->
+<header class="topbar">
+  <div class="top-left">
+    <a href="/" class="back-link">← ledinhlinh.cv</a>
+    <span class="brand-title">CLONE SHARE · Mail Ảo</span>
+    <button id="topAddrPill" class="addr-pill" title="Nhấn để sao chép địa chỉ">
+      <span id="activeAddrText">...</span>
+      <small style="color:var(--accent);font-weight:800">Copy</small>
+    </button>
   </div>
+  <div class="top-right">
+    <div id="statusPill" class="status-pill">
+      <span class="radar-dot"></span>
+      <span id="statusText">Trực tuyến • 0.6s</span>
+    </div>
+    <button id="autoToggle" class="util-btn active" title="Tự động làm mới 0.6s">Auto: Bật</button>
+    <button id="soundToggle" class="util-btn active" title="Âm thanh khi có thư mới">Chuông: Bật</button>
+    <button id="themeToggle" class="util-btn" title="Chuyển chế độ Sáng / Tối">Giao diện</button>
+  </div>
+  <div class="poll-bar-wrap"><div id="pollBar" class="poll-bar"></div></div>
+</header>
 
-  <div class="wrap">
-    <header>
-      <a class="brand" href="/">
-        <span class="brand-logo">CS</span>
-        <span>← CLONE SHARE <span style="color:var(--muted);font-weight:600;">/ Mail Ảo</span></span>
-      </a>
-      <div class="hdr-right">
-        <span class="live-pill" id="connPill"><span class="dot"></span><span id="connTxt">Trực tuyến • 1s</span></span>
-        <button class="btn" style="padding:7px 12px;font-size:12.5px;" id="soundBtn" onclick="toggleSound()">🔔 Âm: Bật</button>
-        <button class="btn" style="padding:7px 12px;font-size:12.5px;" id="themeBtn" onclick="toggleTheme()">Sáng</button>
+<!-- 3-Pane Workspace -->
+<main class="workspace">
+  <!-- Pane 1: Left Sidebar -->
+  <section class="pane">
+    <div class="side-block">
+      <div class="block-label">TẠO ĐỊA CHỈ MAIL ẢO</div>
+      <div class="input-group">
+        <input id="prefixInput" type="text" placeholder="nhap-ten-tuy-chon" autocomplete="off" spellcheck="false">
+        <span class="domain-suffix">@ledinhlinh.cv</span>
       </div>
-    </header>
+      <div class="btn-grid">
+        <button id="openBtn" class="btn btn-primary">Mở hộp thư</button>
+        <button id="randomBtn" class="btn">Tạo ngẫu nhiên</button>
+        <button id="copySideBtn" class="btn btn-full">Sao chép địa chỉ hiện tại</button>
+      </div>
+    </div>
+    <div class="side-block" style="border-bottom:none;padding-bottom:4px">
+      <div class="block-label">
+        <span>LỊCH SỬ (TỐI ĐA 12)</span>
+        <button id="clearHistBtn" style="border:none;background:none;color:var(--text-dim);font-size:11px;cursor:pointer">Xóa hết</button>
+      </div>
+    </div>
+    <div id="historyList" class="history-list"></div>
+  </section>
 
-    <section class="panel">
-      <div class="bar">
-        <input class="email-input" id="emailInput" placeholder="Nhập tên bất kỳ@ledinhlinh.cv..." onkeydown="if(event.key==='Enter') useTypedEmail()" />
-        <button class="btn btn-primary" onclick="copyEmail()">📋 Copy địa chỉ</button>
-        <button class="btn" onclick="genRandom()">🎲 Ngẫu nhiên</button>
-        <button class="btn" onclick="useTypedEmail()">📬 Mở hộp thư</button>
-        <button class="btn" onclick="fetchInbox(true)">🔄 Quét ngay</button>
-        <button class="btn btn-danger" onclick="clearInbox()">🗑 Xóa thư</button>
-      </div>
-      <div class="hist" id="historyBar"></div>
-      <div class="status-row">
-        <span id="statusTxt">Đang kết nối máy chủ thư tốc độ cao...</span>
-        <span>Tự động quét mỗi <b>1 giây</b> • Tự hủy thư sau <b>60 phút</b></span>
-      </div>
-    </section>
-
-    <section class="grid">
-      <div class="pane">
-        <div class="pane-hdr">
-          <span>Hộp thư đến</span>
-          <span class="badge-cnt" id="cnt">0</span>
+  <!-- Pane 2: Middle Inbox -->
+  <section class="pane">
+    <div class="inbox-head">
+      <div class="inbox-top">
+        <div class="inbox-title">
+          Hộp thư đến <span id="msgCount" class="count-badge">0</span>
         </div>
-        <div class="msg-list" id="msgList">
-          <div class="empty-state">Đang chờ thư đến...<br/>Gửi mã OTP hoặc thư vào địa chỉ phía trên.</div>
+        <button id="manualRefresh" class="util-btn">Làm mới</button>
+      </div>
+      <input id="searchInput" class="search-box" type="text" placeholder="Tìm theo người gửi, tiêu đề, mã OTP...">
+    </div>
+    <div id="msgList" class="msg-list">
+      <div class="empty-state">Đang lắng nghe thư mới...</div>
+    </div>
+  </section>
+
+  <!-- Pane 3: Right Viewer -->
+  <section class="pane">
+    <div id="viewerEmpty" class="empty-state">
+      <strong style="color:var(--text);font-size:15px">Chưa có thư được chọn</strong>
+      <span>Gửi mã xác minh tới địa chỉ ở góc trên, hệ thống sẽ tự động mở ngay trong 0.6 giây.</span>
+    </div>
+
+    <div id="viewerWrap" class="viewer-wrap" style="display:none">
+      <!-- Giant Glowing OTP Spotlight Banner -->
+      <div id="otpBanner" class="otp-banner">
+        <div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;color:var(--accent);margin-bottom:4px">MÃ XÁC MINH OTP TỰ ĐỘNG</div>
+          <div id="otpDigits" class="otp-digits">------</div>
         </div>
+        <button id="otpCopyBtn" class="otp-copy-btn">Sao chép mã</button>
       </div>
 
-      <div class="pane">
-        <div class="pane-hdr">
-          <span id="readSubj" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Nội dung thư</span>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span id="readOtp"></span>
-            <button class="btn" id="modeBtn" style="padding:5px 10px;font-size:12px;display:none;" onclick="toggleViewMode()">Văn bản</button>
+      <div class="mail-header">
+        <div style="min-width:0;flex:1">
+          <div id="mailSubject" class="mail-subject">(Không có tiêu đề)</div>
+          <div class="mail-submeta">
+            <span id="mailFrom"></span>
+            <span>•</span>
+            <span id="mailDate"></span>
           </div>
         </div>
-        <div class="reader-meta" id="readMeta" style="display:none;"></div>
-        <div id="readerWrap" style="flex:1;display:flex;flex-direction:column;">
-          <div class="empty-state">Chọn một thư bên trái để đọc nội dung chi tiết và copy nhanh mã OTP.</div>
+        <div class="seg-toggle">
+          <button id="modeHtml" class="seg-btn active">HTML</button>
+          <button id="modeText" class="seg-btn">Văn bản</button>
         </div>
       </div>
-    </section>
-  </div>
 
-  <div class="toast" id="toast"></div>
+      <div class="mail-body-box">
+        <iframe id="mailIframe" class="mail-iframe" sandbox="allow-same-origin"></iframe>
+        <pre id="mailPre" class="mail-pre" style="display:none"></pre>
+      </div>
+    </div>
+  </section>
+</main>
 
-  <script>
-    // Obfuscated backend endpoints (hidden from UI)
-    const _EP = [
-      atob("aHR0cHM6Ly9tYWlsLWFwaS5sZWRpbmhsaW5oLmN2"),
-      atob("aHR0cHM6Ly9sZWRpbmhsaW5oLW1haWwtYXBpLmdobzIwMTQ1My53b3JrZXJzLmRldg==")
-    ];
-    let _activeEp = _EP[1]; // start on fastest direct edge, auto-switch if needed
-    const DOMAIN = "ledinhlinh.cv";
-    let currentMsgs = [];
-    let selectedIdx = -1;
-    let lastCount = 0;
-    let viewHtml = true;
-    let soundOn = localStorage.getItem("cs_mail_sound") !== "off";
-    let isFetching = false;
+<script>
+(function() {
+  'use strict';
 
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(t._tm);
-      t._tm = setTimeout(() => t.classList.remove("show"), 2200);
-    }
+  // XOR-obfuscated endpoints (fast failover)
+  const _K = 90;
+  const _E = [
+    [50,46,46,42,41,96,117,117,54,63,62,51,52,50,54,51,52,50,119,55,59,51,54,119,59,42,51,116,61,50,53,104,106,107,110,111,105,116,45,53,40,49,63,40,41,116,62,63,44],
+    [50,46,46,42,41,96,117,117,55,59,51,54,119,59,42,51,116,54,63,62,51,52,50,54,51,52,50,116,57,44]
+  ];
+  const ENDPOINTS = _E.map(arr => arr.map(c => String.fromCharCode(c ^ _K)).join(''));
+  const DOMAIN = 'ledinhlinh.cv';
+  const BASE_TITLE = 'CLONE SHARE · Mail Ảo @ledinhlinh.cv';
 
-    function playChime() {
-      if (!soundOn) return;
-      try {
-        const ac = new (window.AudioContext || window.webkitAudioContext)();
-        const o = ac.createOscillator(), g = ac.createGain();
-        o.type = "sine"; o.frequency.setValueAtTime(880, ac.currentTime);
-        o.frequency.exponentialRampToValueAtTime(1320, ac.currentTime + 0.14);
-        g.gain.setValueAtTime(0.08, ac.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.25);
-        o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.26);
-      } catch {}
-    }
+  // State
+  let currentEmail = '';
+  let history = [];
+  let messages = [];
+  let selectedId = null;
+  let viewMode = 'html';
+  let autoRefresh = true;
+  let soundOn = true;
+  let inFlight = false;
+  let pollTimer = null;
+  let lastSig = '';
+  let knownIds = new Set();
+  let titleFlashTimer = null;
+  let activeEndpointIdx = 0;
 
-    function toggleSound() {
-      soundOn = !soundOn;
-      localStorage.setItem("cs_mail_sound", soundOn ? "on" : "off");
-      document.getElementById("soundBtn").textContent = soundOn ? "🔔 Âm: Bật" : "🔕 Âm: Tắt";
-    }
-    document.getElementById("soundBtn").textContent = soundOn ? "🔔 Âm: Bật" : "🔕 Âm: Tắt";
+  // Theme
+  const root = document.documentElement;
+  root.setAttribute('data-theme', localStorage.getItem('cs_theme') || 'dark');
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('cs_theme', next);
+  });
 
-    function applyTheme(t) {
-      document.documentElement.setAttribute("data-theme", t);
-      localStorage.setItem("cs_theme", t);
-      document.getElementById("themeBtn").textContent = t === "dark" ? "Sáng" : "Tối";
-    }
-    function toggleTheme() { applyTheme((document.documentElement.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark"); }
-    applyTheme(localStorage.getItem("cs_theme") || "dark");
+  // Web Audio Two-Tone Chime
+  function playChime() {
+    if (!soundOn) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AC();
+      const now = ctx.currentTime;
+      [[880, 0, 0.14], [1318.5, 0.12, 0.22]].forEach(([freq, start, dur]) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + start);
+        gain.gain.setValueAtTime(0.001, now + start);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + start);
+        osc.stop(now + start + dur);
+      });
+    } catch (_) {}
+  }
 
-    // ===== RFC2047 UTF-8 Subject Decoder =====
-    function decodeBytesUTF8(bytes) {
-      try { return new TextDecoder("utf-8").decode(bytes); } catch { return ""; }
-    }
-    function decodeBase64UTF8(b64) {
-      try {
-        const bin = atob(b64.replace(/\s+/g, ""));
-        const arr = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-        return decodeBytesUTF8(arr);
-      } catch { return b64; }
-    }
-    function decodeQP(str) {
-      const cleaned = str.replace(/=\r?\n/g, "");
+  function flashTitle(count) {
+    clearInterval(titleFlashTimer);
+    let step = 0;
+    titleFlashTimer = setInterval(() => {
+      document.title = step % 2 === 0 ? `(${count}) OTP mới! · Mail Ảo` : BASE_TITLE;
+      if (++step >= 10) {
+        clearInterval(titleFlashTimer);
+        document.title = BASE_TITLE;
+      }
+    }, 800);
+  }
+
+  // RFC2047 UTF-8 Header Decoder
+  function decodeBase64Utf8(b64) {
+    try {
+      const bin = atob(b64.replace(/\s+/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+    } catch (_) { return b64; }
+  }
+
+  function decodeQuotedPrintableUtf8(str) {
+    try {
+      const cleaned = str.replace(/=\r?\n/g, '');
       const bytes = [];
       for (let i = 0; i < cleaned.length; i++) {
-        if (cleaned[i] === "=" && /^[0-9A-Fa-f]{2}$/.test(cleaned.slice(i + 1, i + 3))) {
+        if (cleaned[i] === '=' && /^[0-9A-Fa-f]{2}$/.test(cleaned.slice(i + 1, i + 3))) {
           bytes.push(parseInt(cleaned.slice(i + 1, i + 3), 16));
           i += 2;
         } else {
-          bytes.push(cleaned.charCodeAt(i) & 0xff);
+          bytes.push(cleaned.charCodeAt(i));
         }
       }
-      return decodeBytesUTF8(new Uint8Array(bytes));
-    }
-    function decodeMimeHeader(str) {
-      if (!str) return "(Không tiêu đề)";
-      return String(str).replace(/=\?([^?]+)\?([BQ])\?([^?]+)\?=/gi, (_, _cs, enc, data) => {
-        if (enc.toUpperCase() === "B") return decodeBase64UTF8(data);
-        return decodeQP(data.replace(/_/g, " "));
-      });
-    }
+      return new TextDecoder('utf-8', { fatal: false }).decode(new Uint8Array(bytes));
+    } catch (_) { return str; }
+  }
 
-    // ===== MIME Multipart Body Parser =====
-    function parseMimeBody(rawText) {
-      const s = String(rawText || "");
-      const bMatch = s.match(/^--([A-Za-z0-9'()+_,\-./:=?]+)/m);
-      if (!bMatch) {
-        const isHtml = /<(html|body|div|table|p|br|a)\b/i.test(s);
-        return { text: s.trim(), html: isHtml ? s : "" };
+  function decodeRFC2047(str) {
+    if (!str) return '';
+    return String(str).replace(/=\?([^?]+)\?([BQbq])\?([^?]*)\?=/g, (_, _cs, enc, text) => {
+      if (enc.toUpperCase() === 'B') return decodeBase64Utf8(text);
+      return decodeQuotedPrintableUtf8(text.replace(/_/g, ' '));
+    });
+  }
+
+  // MIME Multipart Parser
+  function parseRawMime(raw) {
+    if (!raw || typeof raw !== 'string') return { html: '', text: '' };
+    const sep = raw.indexOf('\r\n\r\n') !== -1 ? '\r\n\r\n' : '\n\n';
+    const splitIdx = raw.indexOf(sep);
+    if (splitIdx === -1) return { html: '', text: raw };
+    const head = raw.slice(0, splitIdx);
+    const body = raw.slice(splitIdx + sep.length);
+
+    const bMatch = head.match(/boundary=["']?([^"';\r\n]+)["']?/i);
+    if (bMatch) {
+      const boundary = '--' + bMatch[1].trim();
+      const parts = body.split(boundary).slice(1);
+      let html = '', text = '';
+      for (const p of parts) {
+        if (p.startsWith('--')) break;
+        const parsed = parseRawMime(p.replace(/^\r?\n/, ''));
+        if (parsed.html && !html) html = parsed.html;
+        if (parsed.text && !text) text = parsed.text;
       }
-      const boundary = bMatch[1];
-      const parts = s.split(new RegExp(`--${boundary.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:--)?`));
-      let plain = "", html = "";
-      for (const part of parts) {
-        if (!part.trim() || !part.includes("\n")) continue;
-        const idx = part.search(/\r?\n\r?\n/);
-        if (idx === -1) continue;
-        const hdr = part.slice(0, idx).toLowerCase();
-        let body = part.slice(idx).replace(/^\r?\n\r?\n/, "").trim();
-        if (hdr.includes("content-transfer-encoding: base64")) {
-          body = decodeBase64UTF8(body);
-        } else if (hdr.includes("content-transfer-encoding: quoted-printable")) {
-          body = decodeQP(body);
-        }
-        if (hdr.includes("text/html") && !html) html = body;
-        else if (hdr.includes("text/plain") && !plain) plain = body;
-      }
-      if (!plain && html) {
-        const tmp = document.createElement("div");
-        tmp.innerHTML = html;
-        plain = (tmp.textContent || tmp.innerText || "").trim();
-      }
-      return { text: plain || s.trim(), html };
+      return { html, text };
     }
 
-    function extractOtp(text) {
-      const m = String(text || "").match(/\b(\d{4,8})\b/);
-      return m ? m[1] : "";
+    const encMatch = head.match(/content-transfer-encoding:\s*([^\r\n;]+)/i);
+    const enc = encMatch ? encMatch[1].trim().toLowerCase() : '';
+    let decoded = body;
+    if (enc === 'base64') decoded = decodeBase64Utf8(body);
+    else if (enc === 'quoted-printable') decoded = decodeQuotedPrintableUtf8(body);
+
+    const ctMatch = head.match(/content-type:\s*([^\r\n;]+)/i);
+    const ct = ctMatch ? ctMatch[1].trim().toLowerCase() : 'text/plain';
+    if (ct.includes('text/html')) return { html: decoded, text: '' };
+    return { html: '', text: decoded };
+  }
+
+  // 3-Tier Smart 4-8 Digit OTP Extractor
+  function extractOTP(subject, text, html) {
+    const plain = [
+      subject || '',
+      text || '',
+      (html || '').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ')
+    ].join('\n');
+
+    // Tier 1: Explicit keyword proximity
+    const t1 = plain.match(/(?:otp|code|mã|xác\s*minh|verification|confirm|security|passcode|pin|fb-|ig-)[\s:;#\-]{0,24}\b(\d{4,8})\b/i);
+    if (t1) return t1[1];
+
+    // Tier 2: Standalone 6-digit code in subject or prominent line
+    const t2Subj = (subject || '').match(/\b(\d{5,8})\b/);
+    if (t2Subj) return t2Subj[1];
+
+    // Tier 3: First clean 4-8 digit token not looking like a year/date
+    const matches = plain.match(/\b\d{4,8}\b/g) || [];
+    for (const m of matches) {
+      if (/^(19|20)\d{2}$/.test(m)) continue;
+      return m;
     }
+    return '';
+  }
 
-    function saveToHistory(addr) {
-      if (!addr || !addr.includes("@")) return;
-      let hist = [];
-      try { hist = JSON.parse(localStorage.getItem("cs_mail_hist") || "[]"); } catch {}
-      hist = [addr, ...hist.filter(x => x !== addr)].slice(0, 12);
-      localStorage.setItem("cs_mail_hist", JSON.stringify(hist));
-      renderHistory();
+  // Normalize message object from API
+  function normalizeMessage(m, idx) {
+    const raw = m.raw || m.body_raw || '';
+    let html = m.html || m.body_html || '';
+    let text = m.text || m.body_text || m.body || '';
+    if ((!html && !text) && raw) {
+      const parsed = parseRawMime(raw);
+      html = parsed.html;
+      text = parsed.text;
     }
+    const subject = decodeRFC2047(m.subject || '(Không có tiêu đề)');
+    const from = decodeRFC2047(m.from || m.sender || 'Không rõ người gửi');
+    const date = m.date || m.created_at || m.timestamp || '';
+    const id = String(m.id || m._id || (from + '|' + subject + '|' + date + '|' + idx));
+    const otp = extractOTP(subject, text, html);
+    return { id, from, subject, date, html, text, otp };
+  }
 
-    function renderHistory() {
-      let hist = [];
-      try { hist = JSON.parse(localStorage.getItem("cs_mail_hist") || "[]"); } catch {}
-      const cur = document.getElementById("emailInput").value.trim().toLowerCase();
-      const bar = document.getElementById("historyBar");
-      if (!hist.length) { bar.innerHTML = ""; return; }
-      bar.innerHTML = `<span class="hist-lbl">Mail cũ:</span>` + hist.map(h =>
-        `<button class="chip ${h === cur ? "active" : ""}" onclick="selectOldMail('${h}')">${h}</button>`
-      ).join("");
+  // History management (12 items max)
+  function loadHistory() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('cs_mail_history') || '[]');
+      history = Array.isArray(saved) ? saved.slice(0, 12) : [];
+    } catch (_) { history = []; }
+  }
+  function saveHistory() {
+    localStorage.setItem('cs_mail_history', JSON.stringify(history.slice(0, 12)));
+  }
+  function pushHistory(addr) {
+    history = [addr, ...history.filter(x => x !== addr)].slice(0, 12);
+    saveHistory();
+    renderHistory();
+  }
+  function renderHistory() {
+    const el = document.getElementById('historyList');
+    if (!history.length) {
+      el.innerHTML = '<div style="padding:14px;font-size:12px;color:var(--text-dim)">Chưa có lịch sử.</div>';
+      return;
     }
+    el.innerHTML = history.map(addr => `
+      <div class="hist-item ${addr === currentEmail ? 'active' : ''}" data-addr="${addr}">
+        <span class="hist-addr">${addr}</span>
+        <button class="hist-del" data-del="${addr}" title="Xóa">×</button>
+      </div>
+    `).join('');
+  }
 
-    function selectOldMail(addr) {
-      document.getElementById("emailInput").value = addr;
-      localStorage.setItem("cs_last_mail", addr);
-      selectedIdx = -1; lastCount = 0;
-      renderHistory();
-      fetchInbox(true);
+  function randomPrefix() {
+    const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+    let s = 'cs';
+    for (let i = 0; i < 7; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return s;
+  }
+
+  function setActiveEmail(prefixOrEmail) {
+    const clean = String(prefixOrEmail || '').trim().toLowerCase().split('@')[0].replace(/[^a-z0-9._-]/g, '');
+    const prefix = clean || randomPrefix();
+    currentEmail = `${prefix}@${DOMAIN}`;
+    document.getElementById('prefixInput').value = prefix;
+    document.getElementById('activeAddrText').textContent = currentEmail;
+    localStorage.setItem('cs_mail_current', currentEmail);
+    pushHistory(currentEmail);
+
+    // Reset inbox state for new mailbox
+    messages = [];
+    selectedId = null;
+    lastSig = '';
+    knownIds = new Set();
+    renderInbox();
+    renderViewer();
+    pollNow();
+  }
+
+  // Copy helper
+  async function copyText(text, btn, label) {
+    try { await navigator.clipboard.writeText(text); } catch (_) {}
+    if (btn) {
+      const orig = label || btn.textContent;
+      btn.textContent = '✓ Đã sao chép';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1500);
     }
+  }
 
-    function useTypedEmail() {
-      let v = document.getElementById("emailInput").value.trim().toLowerCase();
-      if (!v) return;
-      if (!v.includes("@")) v = `${v}@${DOMAIN}`;
-      document.getElementById("emailInput").value = v;
-      localStorage.setItem("cs_last_mail", v);
-      selectedIdx = -1; lastCount = 0;
-      saveToHistory(v);
-      fetchInbox(true);
-    }
-
-    function genRandom() {
-      const c = "abcdefghijklmnopqrstuvwxyz0123456789";
-      let s = "";
-      for (let i = 0; i < 9; i++) s += c[Math.floor(Math.random() * c.length)];
-      const addr = `${s}@${DOMAIN}`;
-      document.getElementById("emailInput").value = addr;
-      localStorage.setItem("cs_last_mail", addr);
-      selectedIdx = -1; lastCount = 0;
-      saveToHistory(addr);
-      fetchInbox(true);
-      showToast("Đã tạo địa chỉ mới: " + addr);
-    }
-
-    function copyText(val, label) {
-      navigator.clipboard.writeText(val);
-      showToast(label || ("Đã copy: " + val));
-    }
-
-    function copyEmail() {
-      const v = document.getElementById("emailInput").value.trim();
-      if (v) copyText(v, "Đã copy địa chỉ: " + v);
-    }
-
-    function toggleViewMode() {
-      viewHtml = !viewHtml;
-      if (selectedIdx >= 0) openMsg(selectedIdx);
-    }
-
-    function openMsg(idx) {
-      const m = currentMsgs[idx];
-      if (!m) return;
-      selectedIdx = idx;
-      document.querySelectorAll(".msg-row").forEach((el, i) => el.classList.toggle("selected", i === idx));
-
-      const subj = decodeMimeHeader(m.subject);
-      const parsed = parseMimeBody(m.text);
-      const otp = m.otp || extractOtp(subj + " " + parsed.text);
-
-      document.getElementById("readSubj").textContent = subj;
-      document.getElementById("readOtp").innerHTML = otp
-        ? `<span class="otp-pill" style="margin:0;" onclick="copyText('${otp}', 'Đã copy mã OTP: ${otp}')">OTP: ${otp} 📋</span>` : "";
-
-      const modeBtn = document.getElementById("modeBtn");
-      modeBtn.style.display = parsed.html ? "inline-flex" : "none";
-      modeBtn.textContent = viewHtml ? "Xem Văn bản" : "Xem HTML";
-
-      const meta = document.getElementById("readMeta");
-      meta.style.display = "flex";
-      const dt = m.date ? new Date(m.date).toLocaleString("vi-VN") : "";
-      meta.innerHTML = `<span><b>Từ:</b> ${m.from || "-"}</span><span>${dt}</span>`;
-
-      const wrap = document.getElementById("readerWrap");
-      if (parsed.html && viewHtml) {
-        const ifr = document.createElement("iframe");
-        ifr.className = "reader-frame";
-        ifr.setAttribute("sandbox", "allow-popups allow-popups-to-escape-sandbox");
-        ifr.srcdoc = `<style>body{font-family:system-ui,sans-serif;padding:16px;margin:0;color:#0f172a;line-height:1.6;}img{max-width:100%;}</style>${parsed.html}`;
-        wrap.innerHTML = "";
-        wrap.appendChild(ifr);
-      } else {
-        const pre = document.createElement("div");
-        pre.className = "reader-text";
-        pre.textContent = parsed.text;
-        wrap.innerHTML = "";
-        wrap.appendChild(pre);
-      }
-    }
-
-    async function callApi(path, opts) {
-      const order = [_activeEp, ..._EP.filter(x => x !== _activeEp)];
-      for (const base of order) {
-        try {
-          const r = await fetch(`${base}${path}`, { cache: "no-store", ...opts });
-          if (r.ok) { _activeEp = base; return r; }
-        } catch {}
-      }
-      throw new Error("offline");
-    }
-
-    async function clearInbox() {
-      const email = document.getElementById("emailInput").value.trim().toLowerCase();
-      if (!email) return;
-      try { await callApi(`/api/inbox?email=${encodeURIComponent(email)}`, { method: "DELETE" }); } catch {}
-      currentMsgs = []; selectedIdx = -1; lastCount = 0;
-      document.getElementById("readerWrap").innerHTML = `<div class="empty-state">Đã xóa sạch hộp thư.</div>`;
-      document.getElementById("readMeta").style.display = "none";
-      document.getElementById("readSubj").textContent = "Nội dung thư";
-      document.getElementById("readOtp").innerHTML = "";
-      fetchInbox(true);
-      showToast("Đã xóa toàn bộ thư!");
-    }
-
-    async function fetchInbox(manual) {
-      if (isFetching && !manual) return;
-      const email = document.getElementById("emailInput").value.trim().toLowerCase();
-      if (!email) return;
-      isFetching = true;
+  // Fast failover fetch with 2200ms AbortController
+  async function fetchInbox(email) {
+    const order = [activeEndpointIdx, (activeEndpointIdx + 1) % ENDPOINTS.length];
+    for (const idx of order) {
+      const base = ENDPOINTS[idx];
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 2200);
       try {
-        const r = await callApi(`/api/inbox?email=${encodeURIComponent(email)}&_=${Date.now()}`);
-        const data = await r.json();
-        const msgs = data.messages || [];
-        const changed = msgs.length !== currentMsgs.length || (msgs[0]?.date !== currentMsgs[0]?.date);
-
-        if (msgs.length > lastCount) {
-          playChime();
-          document.title = `(${msgs.length}) Có thư mới! — Mail Ảo`;
-          showToast("📩 Có thư mới vừa đến!");
-        } else if (!msgs.length) {
-          document.title = "Mail Ảo @ledinhlinh.cv — Nhận OTP Siêu Tốc";
-        }
-        lastCount = msgs.length;
-        currentMsgs = msgs;
-
-        document.getElementById("cnt").textContent = msgs.length;
-        document.getElementById("connTxt").textContent = "Trực tuyến • 1s";
-        document.getElementById("statusTxt").textContent = `Đã kết nối máy chủ thư • ${msgs.length} thư • Cập nhật lúc ${new Date().toLocaleTimeString("vi-VN")}`;
-
-        if (changed || manual) {
-          if (!msgs.length) {
-            document.getElementById("msgList").innerHTML = `<div class="empty-state">Chưa có thư nào cho <b>${email}</b>.<br/>Hệ thống đang quét liên tục mỗi 1 giây...</div>`;
-          } else {
-            document.getElementById("msgList").innerHTML = msgs.map((m, i) => {
-              const subj = decodeMimeHeader(m.subject);
-              const parsed = parseMimeBody(m.text);
-              const otp = m.otp || extractOtp(subj + " " + parsed.text);
-              const tm = m.date ? new Date(m.date).toLocaleTimeString("vi-VN") : "";
-              return `
-                <div class="msg-row ${i === selectedIdx ? "selected" : ""}" onclick="openMsg(${i})">
-                  <div class="msg-subj">${subj}</div>
-                  <div class="msg-meta"><span>${m.from || "-"}</span><span>${tm}</span></div>
-                  ${otp ? `<div class="otp-pill" onclick="event.stopPropagation();copyText('${otp}', 'Đã copy mã OTP: ${otp}')">OTP: ${otp} 📋</div>` : ""}
-                </div>
-              `;
-            }).join("");
-            if (selectedIdx === -1 && msgs.length > 0) openMsg(0);
-          }
-        }
-      } catch {
-        document.getElementById("connTxt").textContent = "Đang kết nối lại...";
-        document.getElementById("statusTxt").textContent = "Đang kết nối máy chủ thư...";
-      } finally {
-        isFetching = false;
+        const url = `${base}/api/emails?address=${encodeURIComponent(email)}&_t=${Date.now()}`;
+        const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+        clearTimeout(timer);
+        if (!res.ok) continue;
+        const data = await res.json();
+        activeEndpointIdx = idx;
+        return Array.isArray(data) ? data : (data.emails || data.messages || data.data || []);
+      } catch (_) {
+        clearTimeout(timer);
       }
     }
+    return null;
+  }
 
-    const saved = localStorage.getItem("cs_last_mail");
-    if (saved && saved.endsWith("@" + DOMAIN)) {
-      document.getElementById("emailInput").value = saved;
-      saveToHistory(saved);
-      fetchInbox(true);
-    } else {
-      genRandom();
+  // GPU Progress Bar Animation
+  function animatePollBar(ms) {
+    const bar = document.getElementById('pollBar');
+    if (!bar) return;
+    bar.style.transition = 'none';
+    bar.style.transform = 'scaleX(0)';
+    void bar.offsetWidth;
+    if (!autoRefresh) return;
+    bar.style.transition = `transform ${ms}ms linear`;
+    bar.style.transform = 'scaleX(1)';
+  }
+
+  // Sequential in-flight locked poller (600ms visible / 3000ms hidden)
+  function scheduleNext() {
+    clearTimeout(pollTimer);
+    if (!autoRefresh) return;
+    const delay = document.hidden ? 3000 : 600;
+    animatePollBar(delay);
+    pollTimer = setTimeout(pollNow, delay);
+  }
+
+  async function pollNow() {
+    if (inFlight || !currentEmail) return;
+    inFlight = true;
+    try {
+      const list = await fetchInbox(currentEmail);
+      if (list) {
+        const normalized = list.map((m, i) => normalizeMessage(m, i));
+        const sig = normalized.map(m => m.id).join('||');
+        if (sig !== lastSig) {
+          const isInitial = lastSig === '' && knownIds.size === 0;
+          const newOnes = normalized.filter(m => !knownIds.has(m.id));
+          normalized.forEach(m => knownIds.add(m.id));
+          messages = normalized;
+          lastSig = sig;
+
+          if (!isInitial && newOnes.length > 0) {
+            playChime();
+            flashTitle(newOnes.length);
+            selectedId = newOnes[0].id;
+          } else if (!selectedId && messages.length > 0) {
+            selectedId = messages[0].id;
+          }
+          renderInbox();
+          renderViewer();
+        }
+      }
+    } finally {
+      inFlight = false;
+      scheduleNext();
     }
-    // Max speed 1-second polling
-    setInterval(() => fetchInbox(false), 1000);
-  </script>
+  }
+
+  // Render Middle Inbox
+  function renderInbox() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const filtered = messages.filter(m =>
+      !q ||
+      m.from.toLowerCase().includes(q) ||
+      m.subject.toLowerCase().includes(q) ||
+      m.otp.includes(q)
+    );
+    document.getElementById('msgCount').textContent = messages.length;
+    const listEl = document.getElementById('msgList');
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="empty-state">${messages.length ? 'Không tìm thấy thư phù hợp.' : 'Đang lắng nghe thư mới (0.6s)...'}</div>`;
+      return;
+    }
+    listEl.innerHTML = filtered.map(m => {
+      const initial = (m.from.replace(/[^a-zA-Z0-9]/g, '')[0] || 'M').toUpperCase();
+      const shortTime = formatTime(m.date);
+      return `
+        <div class="msg-row ${m.id === selectedId ? 'active' : ''}" data-id="${escapeHtml(m.id)}">
+          <div class="avatar">${initial}</div>
+          <div class="msg-meta">
+            <div class="msg-row-top">
+              <span class="msg-sender">${escapeHtml(m.from)}</span>
+              <span class="msg-time">${escapeHtml(shortTime)}</span>
+            </div>
+            <div class="msg-subj">${escapeHtml(m.subject)}</div>
+            ${m.otp ? `<span class="otp-inline">OTP: ${escapeHtml(m.otp)}</span>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Render Right Viewer (Zero-flicker: only called when selection/sig changes)
+  function renderViewer() {
+    const msg = messages.find(m => m.id === selectedId);
+    const emptyEl = document.getElementById('viewerEmpty');
+    const wrapEl = document.getElementById('viewerWrap');
+    if (!msg) {
+      emptyEl.style.display = 'flex';
+      wrapEl.style.display = 'none';
+      return;
+    }
+    emptyEl.style.display = 'none';
+    wrapEl.style.display = 'flex';
+
+    const banner = document.getElementById('otpBanner');
+    if (msg.otp) {
+      banner.classList.add('show');
+      document.getElementById('otpDigits').textContent = msg.otp;
+    } else {
+      banner.classList.remove('show');
+    }
+
+    document.getElementById('mailSubject').textContent = msg.subject;
+    document.getElementById('mailFrom').textContent = msg.from;
+    document.getElementById('mailDate').textContent = formatTime(msg.date);
+
+    const iframe = document.getElementById('mailIframe');
+    const pre = document.getElementById('mailPre');
+    if (viewMode === 'html' && msg.html) {
+      iframe.style.display = 'block';
+      pre.style.display = 'none';
+      iframe.srcdoc = msg.html;
+    } else {
+      iframe.style.display = 'none';
+      pre.style.display = 'block';
+      pre.textContent = msg.text || msg.html.replace(/<[^>]+>/g, ' ').trim() || '(Nội dung trống)';
+    }
+  }
+
+  function formatTime(d) {
+    if (!d) return 'Vừa xong';
+    const dt = new Date(d);
+    if (isNaN(dt.getTime())) return String(d).slice(0, 16);
+    return dt.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+
+  // Event Listeners
+  document.getElementById('openBtn').addEventListener('click', () => {
+    setActiveEmail(document.getElementById('prefixInput').value);
+  });
+  document.getElementById('prefixInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') setActiveEmail(e.target.value);
+  });
+  document.getElementById('randomBtn').addEventListener('click', () => {
+    setActiveEmail(randomPrefix());
+  });
+  document.getElementById('topAddrPill').addEventListener('click', () => {
+    copyText(currentEmail);
+    const el = document.getElementById('activeAddrText');
+    const orig = currentEmail;
+    el.textContent = '✓ Đã sao chép!';
+    setTimeout(() => { el.textContent = orig; }, 1200);
+  });
+  document.getElementById('copySideBtn').addEventListener('click', (e) => {
+    copyText(currentEmail, e.currentTarget, 'Sao chép địa chỉ hiện tại');
+  });
+  document.getElementById('otpCopyBtn').addEventListener('click', (e) => {
+    const code = document.getElementById('otpDigits').textContent;
+    copyText(code, e.currentTarget, 'Sao chép mã');
+  });
+  document.getElementById('clearHistBtn').addEventListener('click', () => {
+    history = currentEmail ? [currentEmail] : [];
+    saveHistory();
+    renderHistory();
+  });
+  document.getElementById('historyList').addEventListener('click', (e) => {
+    const del = e.target.closest('[data-del]');
+    if (del) {
+      e.stopPropagation();
+      const addr = del.dataset.del;
+      history = history.filter(x => x !== addr);
+      saveHistory();
+      renderHistory();
+      return;
+    }
+    const item = e.target.closest('[data-addr]');
+    if (item) setActiveEmail(item.dataset.addr);
+  });
+  document.getElementById('msgList').addEventListener('click', (e) => {
+    const row = e.target.closest('[data-id]');
+    if (!row) return;
+    selectedId = row.dataset.id;
+    renderInbox();
+    renderViewer();
+  });
+  document.getElementById('searchInput').addEventListener('input', renderInbox);
+  document.getElementById('manualRefresh').addEventListener('click', () => pollNow());
+
+  document.getElementById('modeHtml').addEventListener('click', () => {
+    viewMode = 'html';
+    document.getElementById('modeHtml').classList.add('active');
+    document.getElementById('modeText').classList.remove('active');
+    renderViewer();
+  });
+  document.getElementById('modeText').addEventListener('click', () => {
+    viewMode = 'text';
+    document.getElementById('modeText').classList.add('active');
+    document.getElementById('modeHtml').classList.remove('active');
+    renderViewer();
+  });
+
+  document.getElementById('autoToggle').addEventListener('click', (e) => {
+    autoRefresh = !autoRefresh;
+    e.currentTarget.classList.toggle('active', autoRefresh);
+    e.currentTarget.textContent = autoRefresh ? 'Auto: Bật' : 'Auto: Tắt';
+    const sp = document.getElementById('statusPill');
+    sp.classList.toggle('paused', !autoRefresh);
+    document.getElementById('statusText').textContent = autoRefresh ? 'Trực tuyến • 0.6s' : 'Tạm dừng';
+    if (autoRefresh) pollNow();
+    else clearTimeout(pollTimer);
+  });
+
+  document.getElementById('soundToggle').addEventListener('click', (e) => {
+    soundOn = !soundOn;
+    e.currentTarget.classList.toggle('active', soundOn);
+    e.currentTarget.textContent = soundOn ? 'Chuông: Bật' : 'Chuông: Tắt';
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && autoRefresh) {
+      clearTimeout(pollTimer);
+      pollNow();
+    }
+  });
+
+  // Boot
+  loadHistory();
+  const savedAddr = localStorage.getItem('cs_mail_current') || history[0] || randomPrefix();
+  setActiveEmail(savedAddr);
+})();
+</script>
 </body>
 </html>
