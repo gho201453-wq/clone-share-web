@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="UTF-8">
@@ -850,8 +850,8 @@ footer {
       <div class="out-head">
         <span class="out-badge live">● LIVE <span id="liveCount">[0]</span></span>
         <div class="out-actions">
+          <button class="out-btn" id="btnToggleUidOnly" type="button">🆔 Chỉ hiện UID</button>
           <button class="out-btn live" id="btnCopyLive" type="button">📋 Copy</button>
-          <button class="out-btn live" id="btnCopyLiveUid" type="button">🆔 Copy UID</button>
           <button class="out-btn live" id="btnExportLive" type="button">💾 Xuất .TXT</button>
         </div>
       </div>
@@ -994,6 +994,11 @@ footer {
     showToast(`Đã lọc xong: giữ ${cleaned.length} dòng (loại ${removed} dòng trùng/lỗi).`);
   });
 
+  let uidOnlyMode = false;
+  function formatOut(list) {
+    return uidOnlyMode ? list.map(extractFbUid).filter(Boolean) : list;
+  }
+
   function syncOutputs() {
     const live = liveLines.length;
     const die = dieLines.length;
@@ -1002,8 +1007,8 @@ footer {
 
     liveCount.textContent = `[${live}]`;
     dieCount.textContent = `[${die}]`;
-    liveBox.value = liveLines.join('\n');
-    dieBox.value = dieLines.join('\n');
+    liveBox.value = formatOut(liveLines).join('\n');
+    dieBox.value = formatOut(dieLines).join('\n');
 
     progressBar.style.width = pct + '%';
     progressPct.textContent = pct + '%';
@@ -1150,9 +1155,14 @@ footer {
     });
   }
 
-  $('btnCopyLive').addEventListener('click', () => copyLines(liveLines, 'LIVE'));
-  $('btnCopyLiveUid').addEventListener('click', () => copyLines(liveLines.map(extractFbUid).filter(Boolean), 'UID LIVE'));
-  $('btnCopyDie').addEventListener('click', () => copyLines(dieLines, 'DIE'));
+  $('btnToggleUidOnly').addEventListener('click', () => {
+    uidOnlyMode = !uidOnlyMode;
+    $('btnToggleUidOnly').textContent = uidOnlyMode ? '📄 Hiện Full Acc' : '🆔 Chỉ hiện UID';
+    syncOutputs();
+    showToast(uidOnlyMode ? 'Đã chuyển sang chế độ chỉ hiển thị UID!' : 'Đã chuyển về hiển thị Full định dạng acc!');
+  });
+  $('btnCopyLive').addEventListener('click', () => copyLines(formatOut(liveLines), uidOnlyMode ? 'UID LIVE' : 'LIVE'));
+  $('btnCopyDie').addEventListener('click', () => copyLines(formatOut(dieLines), uidOnlyMode ? 'UID DIE' : 'DIE'));
   $('btnCopyDieUid').addEventListener('click', () => copyLines(dieLines.map(extractFbUid).filter(Boolean), 'UID DIE'));
 
   $('btnExportLive').addEventListener('click', () => {
