@@ -102,7 +102,12 @@
   </div>
 
   <script>
-    const API_BASE = localStorage.getItem("cs_mail_api") || "https://mail-api.ledinhlinh.cv";
+    const API_CANDIDATES = [
+      localStorage.getItem("cs_mail_api"),
+      "https://mail-api.ledinhlinh.cv",
+      "https://ledinhlinh-mail-api.gho201453.workers.dev"
+    ].filter(Boolean);
+    let API_BASE = API_CANDIDATES[0];
     const DOMAIN = "ledinhlinh.cv";
     let currentMsgs = [];
 
@@ -175,10 +180,20 @@
       document.getElementById("readBody").textContent = `Từ: ${m.from || "-"}\nThời gian: ${m.date || ""}\n\n${m.text || ""}`;
     }
 
+    async function fetchWithFallback(path, opts) {
+      for (const base of [API_BASE, ...API_CANDIDATES.filter(x => x !== API_BASE)]) {
+        try {
+          const r = await fetch(`${base}${path}`, opts);
+          if (r.ok) { API_BASE = base; return r; }
+        } catch {}
+      }
+      throw new Error("API unreachable");
+    }
+
     async function clearInbox() {
       const email = document.getElementById("emailInput").value.trim().toLowerCase();
       if (!email) return;
-      try { await fetch(`${API_BASE}/api/inbox?email=${encodeURIComponent(email)}`, { method: "DELETE" }); } catch {}
+      try { await fetchWithFallback(`/api/inbox?email=${encodeURIComponent(email)}`, { method: "DELETE" }); } catch {}
       fetchInbox();
     }
 
@@ -186,8 +201,7 @@
       const email = document.getElementById("emailInput").value.trim().toLowerCase();
       if (!email) return;
       try {
-        const r = await fetch(`${API_BASE}/api/inbox?email=${encodeURIComponent(email)}`);
-        if (!r.ok) throw new Error();
+        const r = await fetchWithFallback(`/api/inbox?email=${encodeURIComponent(email)}`);
         const data = await r.json();
         currentMsgs = data.messages || [];
         document.getElementById("cnt").textContent = currentMsgs.length;
