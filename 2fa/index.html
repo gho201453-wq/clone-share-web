@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer" />
+<title>CLONE SHARE · Lấy Mã 2FA Online (TOTP Real-Time)</title>
+<meta name="description" content="Công cụ lấy mã 2FA (TOTP 6 số) trực tuyến chạy 100% trên trình duyệt, bóc tách tự động mọi định dạng tài khoản, cập nhật mỗi 30 giây.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+@property --beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+:root {
+  --bg: #08070B;
+  --bg-elev: #110E18;
+  --surface: rgba(22, 18, 30, 0.78);
+  --surface-solid: #16121E;
+  --surface-hover: rgba(34, 27, 46, 0.9);
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.17);
+  --text: #FAF8F5;
+  --text-muted: #A9A2B8;
+  --text-dim: #736B84;
+  --accent: #F59E0B;
+  --accent-2: #F43F5E;
+  --accent-3: #FBBF24;
+  --emerald: #10B981;
+  --coral: #F43F5E;
+  --amber: #FBBF24;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --emerald-soft: rgba(16, 185, 129, 0.14);
+  --coral-soft: rgba(244, 63, 94, 0.14);
+  --dot-color: rgba(251, 191, 36, 0.06);
+  --nav-bg: rgba(12, 10, 18, 0.8);
+  --radius-xl: 22px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+[data-theme="light"] {
+  --bg: #FAF8F5;
+  --bg-elev: #FFFFFF;
+  --surface: rgba(255, 255, 255, 0.9);
+  --surface-solid: #FFFFFF;
+  --surface-hover: rgba(245, 240, 232, 0.96);
+  --border: rgba(24, 18, 32, 0.09);
+  --border-strong: rgba(24, 18, 32, 0.18);
+  --text: #16121E;
+  --text-muted: #524B61;
+  --text-dim: #78708A;
+  --accent: #D97706;
+  --accent-2: #E11D48;
+  --accent-3: #F59E0B;
+  --emerald: #059669;
+  --coral: #E11D48;
+  --accent-soft: rgba(217, 119, 6, 0.11);
+  --emerald-soft: rgba(5, 150, 105, 0.11);
+  --coral-soft: rgba(225, 29, 72, 0.11);
+  --dot-color: rgba(24, 18, 32, 0.06);
+  --nav-bg: rgba(255, 255, 255, 0.86);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 55% at 50% -10%, rgba(245, 158, 11, 0.2), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 88% 18%, rgba(244, 63, 94, 0.14), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 10% 35%, rgba(16, 185, 129, 0.12), transparent 60%);
+}
+[data-theme="light"] .bg-layer {
+  background:
+    radial-gradient(ellipse 75% 55% at 50% -10%, rgba(217, 119, 6, 0.12), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 88% 18%, rgba(225, 29, 72, 0.08), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 10% 35%, rgba(5, 150, 105, 0.08), transparent 60%);
+}
+.dot-grid {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
+  background-size: 24px 24px;
+}
+
+.container {
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Floating Navbar */
+.nav-wrap {
+  position: sticky;
+  top: 14px;
+  z-index: 100;
+  padding: 0 16px;
+  margin-top: 14px;
+}
+.navbar {
+  max-width: 1180px;
+  margin: 0 auto;
+  height: 60px;
+  padding: 0 14px 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--nav-bg);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: 0 12px 40px -16px rgba(0, 0, 0, 0.55);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #F59E0B, #F43F5E 65%, #10B981);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255,255,255,0.35);
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.nav-link {
+  text-decoration: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 11px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.2s, background 0.2s;
+  white-space: nowrap;
+}
+.nav-link:hover, .nav-link.active {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+.nav-link.active {
+  color: var(--accent);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.15s;
+}
+.icon-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  transform: translateY(-1px);
+}
+.monkey-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.monkey-toggle.active {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Hero */
+.hero {
+  padding: 34px 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.hero-left { flex: 1; min-width: 280px; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-bottom: 12px;
+}
+.hero h1 {
+  font-size: clamp(26px, 3.6vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin-bottom: 10px;
+}
+.hero h1 span {
+  background: linear-gradient(135deg, #FBBF24, #F59E0B 50%, #F43F5E);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero p {
+  color: var(--text-muted);
+  font-size: 14.5px;
+  max-width: 600px;
+}
+
+/* Live TOTP Timer Ring Card */
+.timer-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+  min-width: 250px;
+  box-shadow: 0 14px 40px -18px rgba(0,0,0,0.45);
+}
+.ring-wrap {
+  position: relative;
+  width: 62px;
+  height: 62px;
+  flex-shrink: 0;
+}
+.ring-wrap svg {
+  width: 62px;
+  height: 62px;
+  transform: rotate(-90deg);
+}
+.ring-bg {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 5;
+}
+.ring-fg {
+  fill: none;
+  stroke: var(--emerald);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 163.36;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.25s linear, stroke 0.25s ease;
+}
+.ring-fg.danger { stroke: var(--coral); }
+.ring-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text);
+}
+.ring-text.danger { color: var(--coral); }
+.timer-meta strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+  margin-bottom: 3px;
+}
+.timer-meta span {
+  font-size: 12px;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 8px;
+}
+.timer-bar {
+  width: 148px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+.timer-bar-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--emerald), var(--accent));
+  border-radius: 999px;
+  transition: width 0.25s linear, background 0.25s ease;
+}
+.timer-bar-fill.danger {
+  background: linear-gradient(90deg, var(--coral), #FB7185);
+}
+
+/* Main Panel */
+.panel {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 22px;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 20px 55px -24px rgba(0, 0, 0, 0.5);
+  margin-bottom: 20px;
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.panel-title {
+  font-size: 15px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.badge-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+textarea.code-input {
+  width: 100%;
+  min-height: 150px;
+  resize: vertical;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elev);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+textarea.code-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.btn-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elev);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+.btn:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.btn-primary {
+  background: linear-gradient(135deg, #F59E0B, #F43F5E);
+  border-color: transparent;
+  color: #FFF;
+  box-shadow: 0 8px 24px -8px rgba(245, 158, 11, 0.55);
+}
+.btn-primary:hover {
+  filter: brightness(1.06);
+  border-color: transparent;
+}
+.btn-emerald {
+  background: var(--emerald-soft);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: var(--emerald);
+}
+.btn-emerald:hover {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: var(--emerald);
+}
+.btn-coral {
+  background: var(--coral-soft);
+  border-color: rgba(244, 63, 94, 0.35);
+  color: var(--coral);
+}
+.btn-coral:hover {
+  background: rgba(244, 63, 94, 0.22);
+  border-color: var(--coral);
+}
+
+/* Results Table */
+.table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+th {
+  text-align: left;
+  padding: 12px 14px;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  white-space: nowrap;
+}
+td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface-hover); }
+
+.mono-dim {
+  font-family: var(--font-mono);
+  font-size: 12.2px;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+.note-cell {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.otp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  background: var(--emerald-soft);
+  border: 1px solid rgba(16, 185, 129, 0.42);
+  color: var(--emerald);
+  font-family: var(--font-mono);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  user-select: all;
+}
+.otp-chip:hover {
+  transform: scale(1.03);
+  background: rgba(16, 185, 129, 0.24);
+  box-shadow: 0 0 18px -4px rgba(16, 185, 129, 0.45);
+}
+.otp-chip.danger {
+  background: var(--coral-soft);
+  border-color: rgba(244, 63, 94, 0.45);
+  color: var(--coral);
+}
+.otp-chip.copied {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.empty-state {
+  text-align: center;
+  padding: 42px 20px;
+  color: var(--text-dim);
+  font-size: 13.5px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  padding: 11px 18px;
+  border-radius: 12px;
+  background: var(--surface-solid);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+footer {
+  padding: 26px 0 40px;
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+/* Monkey & Banana FX */
+.cs-fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99999;
+  overflow: hidden;
+}
+.cs-banana {
+  position: fixed;
+  left: 0;
+  top: 0;
+  font-size: 18px;
+  line-height: 1;
+  user-select: none;
+  pointer-events: none;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.75));
+}
+.cs-monkey {
+  position: fixed;
+  left: 0;
+  top: 0;
+  font-size: 24px;
+  line-height: 1;
+  user-select: none;
+  pointer-events: none;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+.cs-shockwave {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  margin-top: -8px;
+  border-radius: 50%;
+  border: 2.5px solid #F59E0B;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.85);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+@media (max-width: 860px) {
+  .nav-links { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+<div class="dot-grid"></div>
+
+<div class="nav-wrap">
+  <nav class="navbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </span>
+      CLONE SHARE
+    </a>
+    <div class="nav-links">
+      <a class="nav-link" href="/mail/">Mail Ảo</a>
+      <a class="nav-link" href="/check/">Check FB/IG</a>
+      <a class="nav-link active" href="/2fa/">2FA</a>
+      <a class="nav-link" href="/format/">Lọc Acc</a>
+      <a class="nav-link" href="/proxy/">Proxy</a>
+    </div>
+    <div class="nav-actions">
+      <button class="monkey-toggle active" id="monkeyToggle" type="button" title="Bật/Tắt hiệu ứng Khỉ & Chuối">🐒 Khỉ: Bật</button>
+      <button class="icon-btn" id="themeToggle" type="button" title="Đổi giao diện Sáng/Tối" aria-label="Toggle theme">🌙</button>
+    </div>
+  </nav>
+</div>
+
+<main class="container">
+  <section class="hero">
+    <div class="hero-left">
+      <div class="pill">🔐 RFC 6238 TOTP · 100% Client-Side · Offline Ready</div>
+      <h1>Lấy Mã <span>2FA Online</span> Tốc Độ Cao</h1>
+      <p>Tự động bóc tách chuỗi 2FA từ mọi định dạng (<code>uid|pass|2fa|cookie</code>, có khoảng trắng, hoặc danh sách hàng trăm dòng). Mã 6 số tự động làm mới mỗi 30 giây, 1-click copy siêu nhanh.</p>
+    </div>
+
+    <div class="timer-card">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 60 60">
+          <circle class="ring-bg" cx="30" cy="30" r="26"></circle>
+          <circle class="ring-fg" id="ringFg" cx="30" cy="30" r="26"></circle>
+        </svg>
+        <div class="ring-text" id="ringText">30s</div>
+      </div>
+      <div class="timer-meta">
+        <strong>Chu kỳ TOTP (30 giây)</strong>
+        <span id="timerStatus">Tự động cập nhật mã mới</span>
+        <div class="timer-bar"><div class="timer-bar-fill" id="timerBarFill"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div class="panel-title">📥 Nhập danh sách 2FA / Tài khoản <span class="badge-count" id="validCount">0 hợp lệ</span></div>
+      <div class="btn-group">
+        <button class="btn" id="btnSample" type="button">✨ Dán dữ liệu mẫu</button>
+        <button class="btn btn-coral" id="btnClear" type="button">🗑 Xóa</button>
+      </div>
+    </div>
+    <textarea id="inputArea" class="code-input" placeholder="Dán 1 hoặc nhiều dòng (mỗi dòng 1 chuỗi 2FA hoặc định dạng bất kỳ):&#10;JBSWY3DPEHPK3PXP&#10;100089231234567|Pass123|ABCD EFGH IJKL MNOP|c_user=...&#10;clone_vip_01|MZXW6YTBOI======"></textarea>
+    <div class="toolbar">
+      <div class="btn-group">
+        <button class="btn btn-primary" id="btnGenerate" type="button">⚡ Lấy Mã Ngay</button>
+        <button class="btn btn-emerald" id="btnCopyCodes" type="button">📋 Copy tất cả mã</button>
+        <button class="btn" id="btnCopyPairs" type="button">📄 Copy dạng 2FA|Mã</button>
+      </div>
+      <span style="font-size:12px;color:var(--text-dim);">Bảo mật tuyệt đối: khóa 2FA không rời khỏi trình duyệt của bạn.</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div class="panel-title">⚡ Kết quả mã 2FA trực tiếp</div>
+      <span style="font-size:12.5px;color:var(--text-muted);">Bấm trực tiếp vào mã 6 số để sao chép nhanh</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:56px;">STT</th>
+            <th style="width:190px;">UID / Ghi chú</th>
+            <th>Chuỗi 2FA (Base32)</th>
+            <th style="width:185px;">Mã 6 số (1-Click Copy)</th>
+          </tr>
+        </thead>
+        <tbody id="resultBody">
+          <tr><td colspan="4" class="empty-state">Dán chuỗi 2FA vào ô phía trên để hiển thị mã 6 số tự động.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>CLONE SHARE · Hệ sinh thái công cụ MMO trực tuyến · Chạy 100% cục bộ trên trình duyệt</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  // === Theme ===
+  const html = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  const savedTheme = localStorage.getItem('cs_theme') || 'dark';
+  html.setAttribute('data-theme', savedTheme);
+  themeBtn.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+  themeBtn.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('cs_theme', next);
+    themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
+  });
+
+  // === Toast ===
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  // === RFC 4648 Base32 Decode ===
+  const B32_ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  function base32ToBytes(input) {
+    const clean = input.toUpperCase().replace(/[^A-Z2-7]/g, '');
+    if (clean.length < 8) return null;
+    let bits = 0;
+    let value = 0;
+    const out = [];
+    for (let i = 0; i < clean.length; i++) {
+      const idx = B32_ALPHA.indexOf(clean[i]);
+      if (idx === -1) return null;
+      value = (value << 5) | idx;
+      bits += 5;
+      if (bits >= 8) {
+        out.push((value >>> (bits - 8)) & 0xff);
+        bits -= 8;
+      }
+    }
+    return new Uint8Array(out);
+  }
+
+  // === RFC 6238 TOTP (HMAC-SHA1, 6 digits, 30s) ===
+  const keyCache = new Map();
+  async function generateTOTP(secret, counter) {
+    let cryptoKey = keyCache.get(secret);
+    if (!cryptoKey) {
+      const keyBytes = base32ToBytes(secret);
+      if (!keyBytes || keyBytes.length === 0) return null;
+      cryptoKey = await crypto.subtle.importKey(
+        'raw',
+        keyBytes,
+        { name: 'HMAC', hash: 'SHA-1' },
+        false,
+        ['sign']
+      );
+      keyCache.set(secret, cryptoKey);
+    }
+    const buf = new ArrayBuffer(8);
+    const view = new DataView(buf);
+    view.setUint32(0, Math.floor(counter / 0x100000000), false);
+    view.setUint32(4, counter >>> 0, false);
+    const sig = new Uint8Array(await crypto.subtle.sign('HMAC', cryptoKey, buf));
+    const offset = sig[sig.length - 1] & 0x0f;
+    const code = (
+      ((sig[offset] & 0x7f) << 24) |
+      ((sig[offset + 1] & 0xff) << 16) |
+      ((sig[offset + 2] & 0xff) << 8) |
+      (sig[offset + 3] & 0xff)
+    ) % 1000000;
+    return String(code).padStart(6, '0');
+  }
+
+  // === Universal 2FA Extractor ===
+  function extractEntries(rawText) {
+    const lines = rawText.split(/\r?\n/);
+    const entries = [];
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) continue;
+
+      // Try splitting by common delimiters
+      const parts = line.split(/[|;:\t]+/).map(p => p.trim()).filter(Boolean);
+      let secret = '';
+      let note = '';
+
+      if (parts.length === 1) {
+        const compact = line.toUpperCase().replace(/[\s\-=]+/g, '');
+        if (/^[A-Z2-7]{16,64}$/.test(compact)) {
+          secret = compact;
+        }
+      } else {
+        for (const p of parts) {
+          if (/c_user=|sessionid=|EAA[A-Za-z0-9]|@/i.test(p)) continue;
+          const compact = p.toUpperCase().replace(/[\s\-=]+/g, '');
+          if (/^[A-Z2-7]{16,64}$/.test(compact) && !/^\d+$/.test(compact)) {
+            secret = compact;
+            break;
+          }
+        }
+        // Fallback: look for base32 token inside full line
+        if (!secret) {
+          const match = line.toUpperCase().match(/\b[A-Z2-7]{16,64}\b/);
+          if (match && !/^\d+$/.test(match[0])) secret = match[0];
+        }
+        if (secret && parts[0]) {
+          const firstCompact = parts[0].toUpperCase().replace(/[\s\-=]+/g, '');
+          if (firstCompact !== secret) note = parts[0];
+        }
+      }
+
+      if (secret) {
+        entries.push({ note: note || '—', secret, code: '------' });
+      }
+    }
+    return entries;
+  }
+
+  // === State & DOM ===
+  const inputArea = document.getElementById('inputArea');
+  const resultBody = document.getElementById('resultBody');
+  const validCount = document.getElementById('validCount');
+  const ringFg = document.getElementById('ringFg');
+  const ringText = document.getElementById('ringText');
+  const timerBarFill = document.getElementById('timerBarFill');
+  const timerStatus = document.getElementById('timerStatus');
+  const CIRCUMFERENCE = 2 * Math.PI * 26;
+
+  let currentEntries = [];
+  let lastCounter = -1;
+
+  async function refreshCodes(forceRebuild = false) {
+    const nowSec = Math.floor(Date.now() / 1000);
+    const counter = Math.floor(nowSec / 30);
+    lastCounter = counter;
+
+    if (forceRebuild) {
+      currentEntries = extractEntries(inputArea.value);
+      validCount.textContent = `${currentEntries.length} hợp lệ`;
+    }
+
+    if (currentEntries.length === 0) {
+      resultBody.innerHTML = '<tr><td colspan="4" class="empty-state">Dán chuỗi 2FA vào ô phía trên để hiển thị mã 6 số tự động.</td></tr>';
+      return;
+    }
+
+    const codes = await Promise.all(currentEntries.map(e => generateTOTP(e.secret, counter)));
+    const isDanger = (30 - (nowSec % 30)) <= 5;
+
+    const frag = document.createDocumentFragment();
+    currentEntries.forEach((entry, idx) => {
+      entry.code = codes[idx] || 'ERROR';
+      const tr = document.createElement('tr');
+
+      const tdIdx = document.createElement('td');
+      tdIdx.className = 'mono-dim';
+      tdIdx.textContent = String(idx + 1);
+
+      const tdNote = document.createElement('td');
+      tdNote.className = 'note-cell';
+      tdNote.title = entry.note;
+      tdNote.textContent = entry.note;
+
+      const tdSec = document.createElement('td');
+      tdSec.className = 'mono-dim';
+      tdSec.textContent = entry.secret;
+
+      const tdCode = document.createElement('td');
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'otp-chip' + (isDanger ? ' danger' : '');
+      chip.dataset.code = entry.code;
+      chip.textContent = entry.code;
+      chip.title = 'Bấm để copy mã ' + entry.code;
+      chip.addEventListener('click', () => {
+        navigator.clipboard.writeText(entry.code).then(() => {
+          chip.classList.add('copied');
+          showToast(`✅ Đã copy mã: ${entry.code}`);
+          setTimeout(() => chip.classList.remove('copied'), 900);
+        });
+      });
+      tdCode.appendChild(chip);
+
+      tr.append(tdIdx, tdNote, tdSec, tdCode);
+      frag.appendChild(tr);
+    });
+    resultBody.innerHTML = '';
+    resultBody.appendChild(frag);
+  }
+
+  function tickTimer() {
+    const nowMs = Date.now();
+    const nowSec = Math.floor(nowMs / 1000);
+    const rem = 30 - (nowSec % 30);
+    const exactRem = 30 - ((nowMs / 1000) % 30);
+    const ratio = exactRem / 30;
+    const isDanger = rem <= 5;
+
+    ringText.textContent = `${rem}s`;
+    ringText.classList.toggle('danger', isDanger);
+    ringFg.classList.toggle('danger', isDanger);
+    ringFg.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - ratio));
+
+    timerBarFill.style.width = `${Math.max(0, ratio * 100)}%`;
+    timerBarFill.classList.toggle('danger', isDanger);
+    timerStatus.textContent = isDanger ? 'Sắp đổi mã mới...' : 'Tự động cập nhật mã mới';
+
+    document.querySelectorAll('.otp-chip').forEach(el => {
+      el.classList.toggle('danger', isDanger);
+    });
+
+    const counter = Math.floor(nowSec / 30);
+    if (counter !== lastCounter && currentEntries.length > 0) {
+      refreshCodes(false);
+    }
+    requestAnimationFrame(tickTimer);
+  }
+
+  // Events
+  let debounceTimer = null;
+  inputArea.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => refreshCodes(true), 120);
+  });
+  document.getElementById('btnGenerate').addEventListener('click', () => {
+    refreshCodes(true);
+    if (currentEntries.length) showToast(`⚡ Đã tạo ${currentEntries.length} mã 2FA`);
+  });
+  document.getElementById('btnClear').addEventListener('click', () => {
+    inputArea.value = '';
+    refreshCodes(true);
+    showToast('🗑 Đã xóa danh sách');
+  });
+  document.getElementById('btnSample').addEventListener('click', () => {
+    inputArea.value = [
+      '100089231234567|Pass@2026|JBSWY3DPEHPK3PXP|c_user=100089231234567',
+      'via_us_01|Qwerty99|NB2W45DFOIZA45DFOIZA45DFOIZA',
+      'MZXW 6YTB OI4G 65LM NFXG 53DF'
+    ].join('\n');
+    refreshCodes(true);
+    showToast('✨ Đã nạp dữ liệu mẫu');
+  });
+  document.getElementById('btnCopyCodes').addEventListener('click', () => {
+    if (!currentEntries.length) return showToast('⚠️ Chưa có mã nào để copy');
+    const text = currentEntries.map(e => e.code).join('\n');
+    navigator.clipboard.writeText(text).then(() => showToast(`📋 Đã copy ${currentEntries.length} mã 6 số`));
+  });
+  document.getElementById('btnCopyPairs').addEventListener('click', () => {
+    if (!currentEntries.length) return showToast('⚠️ Chưa có mã nào để copy');
+    const text = currentEntries.map(e => `${e.secret}|${e.code}`).join('\n');
+    navigator.clipboard.writeText(text).then(() => showToast(`📄 Đã copy ${currentEntries.length} dòng 2FA|Mã`));
+  });
+
+  requestAnimationFrame(tickTimer);
+
+  // === MONKEY CLICK-SQUAD & BANANA CURSOR TRAIL FX (60fps) ===
+  const fxLayer = document.createElement('div');
+  fxLayer.className = 'cs-fx-layer';
+  document.body.appendChild(fxLayer);
+
+  let fxEnabled = localStorage.getItem('cs_monkey_fx') !== 'off';
+  const monkeyToggleBtn = document.getElementById('monkeyToggle');
+  function syncMonkeyBtn() {
+    monkeyToggleBtn.classList.toggle('active', fxEnabled);
+    monkeyToggleBtn.textContent = fxEnabled ? '🐒 Khỉ: Bật' : '🐒 Khỉ: Tắt';
+  }
+  syncMonkeyBtn();
+  monkeyToggleBtn.addEventListener('click', () => {
+    fxEnabled = !fxEnabled;
+    localStorage.setItem('cs_monkey_fx', fxEnabled ? 'on' : 'off');
+    syncMonkeyBtn();
+  });
+
+  const activeBananas = [];
+  let lastBananaTime = 0;
+
+  window.addEventListener('pointermove', (e) => {
+    if (!fxEnabled) return;
+    const now = performance.now();
+    if (now - lastBananaTime < 45) return;
+    lastBananaTime = now;
+
+    if (activeBananas.length >= 14) {
+      const oldest = activeBananas.shift();
+      if (oldest && oldest.el.parentNode) oldest.el.remove();
+    }
+
+    const el = document.createElement('span');
+    el.className = 'cs-banana';
+    el.textContent = '🍌';
+    fxLayer.appendChild(el);
+
+    activeBananas.push({
+      el,
+      x: e.clientX + (Math.random() - 0.5) * 10,
+      y: e.clientY + (Math.random() - 0.5) * 10,
+      vx: (Math.random() - 0.5) * 1.4,
+      vy: -0.9 - Math.random() * 0.9,
+      rot: (Math.random() - 0.5) * 50,
+      vrot: (Math.random() - 0.5) * 8,
+      born: now,
+      life: 620
+    });
+  }, { passive: true });
+
+  function animateBananas(now) {
+    for (let i = activeBananas.length - 1; i >= 0; i--) {
+      const b = activeBananas[i];
+      const age = now - b.born;
+      if (age >= b.life) {
+        b.el.remove();
+        activeBananas.splice(i, 1);
+        continue;
+      }
+      const t = age / b.life;
+      b.vy += 0.085;
+      b.x += b.vx;
+      b.y += b.vy;
+      b.rot += b.vrot;
+      const scale = 1.05 * (1 - t * 0.65);
+      b.el.style.opacity = String(1 - t);
+      b.el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0) rotate(${b.rot}deg) scale(${scale})`;
+    }
+    requestAnimationFrame(animateBananas);
+  }
+  requestAnimationFrame(animateBananas);
+
+  function spawnShockwave(x, y) {
+    const ring = document.createElement('div');
+    ring.className = 'cs-shockwave';
+    ring.style.left = x + 'px';
+    ring.style.top = y + 'px';
+    fxLayer.appendChild(ring);
+    ring.animate([
+      { transform: 'scale(0.4)', opacity: 0.95 },
+      { transform: 'scale(4.2)', opacity: 0 }
+    ], { duration: 360, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }).onfinish = () => ring.remove();
+
+    ['✨', '🍌', '✨'].forEach((sym, i) => {
+      const sp = document.createElement('span');
+      sp.className = 'cs-banana';
+      sp.textContent = sym;
+      sp.style.left = x + 'px';
+      sp.style.top = y + 'px';
+      fxLayer.appendChild(sp);
+      const ang = (Math.PI * 2 * i) / 3 + Math.random() * 0.8;
+      const dist = 34 + Math.random() * 22;
+      sp.animate([
+        { transform: 'translate3d(-50%,-50%,0) scale(0.6)', opacity: 1 },
+        { transform: `translate3d(${Math.cos(ang)*dist}px, ${Math.sin(ang)*dist - 14}px, 0) scale(1.15) rotate(${(Math.random()-0.5)*140}deg)`, opacity: 0 }
+      ], { duration: 420, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }).onfinish = () => sp.remove();
+    });
+  }
+
+  window.addEventListener('click', (e) => {
+    if (!fxEnabled) return;
+    const cx = e.clientX;
+    const cy = e.clientY;
+    const count = 2 + Math.floor(Math.random() * 2);
+    const icons = ['🐒', '🐵'];
+
+    for (let i = 0; i < count; i++) {
+      const m = document.createElement('span');
+      m.className = 'cs-monkey';
+      m.textContent = icons[i % icons.length];
+      fxLayer.appendChild(m);
+
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.9;
+      const dist = 105 + Math.random() * 25;
+      const sx = cx + Math.cos(angle) * dist;
+      const sy = cy + Math.sin(angle) * dist;
+      const ex = cx + Math.cos(angle + 0.55) * (dist + 35);
+      const ey = cy + Math.sin(angle + 0.55) * (dist + 35) - 24;
+
+      const anim = m.animate([
+        { transform: `translate3d(${sx}px, ${sy}px, 0) scale(0.6)`, opacity: 0, offset: 0 },
+        { transform: `translate3d(${(sx + cx)/2}px, ${(sy + cy)/2 - 22}px, 0) scale(1.1)`, opacity: 1, offset: 0.28 },
+        { transform: `translate3d(${cx}px, ${cy}px, 0) scale(1.25) rotate(-14deg)`, opacity: 1, offset: 0.45 },
+        { transform: `translate3d(${cx}px, ${cy - 14}px, 0) scale(0.95) rotate(12deg)`, opacity: 1, offset: 0.56 },
+        { transform: `translate3d(${ex}px, ${ey}px, 0) scale(0.55) rotate(24deg)`, opacity: 0, offset: 1 }
+      ], {
+        duration: 540,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+      });
+
+      if (i === 0) setTimeout(() => spawnShockwave(cx, cy), 240);
+      anim.onfinish = () => m.remove();
+    }
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>
