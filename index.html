@@ -3,342 +3,214 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLONE SHARE — Tải bản mới nhất | ledinhlinh.cv</title>
+  <title>CLONE SHARE — ledinhlinh.cv</title>
   <link rel="icon" type="image/png" href="icon.png" />
   <style>
     :root {
-      --bg: #f1f5f9;
-      --bg-grad: radial-gradient(circle at 15% 10%, #dbeafe 0%, #f1f5f9 45%, #e2e8f0 100%);
-      --card: rgba(255, 255, 255, 0.78);
-      --card-solid: #ffffff;
-      --border: rgba(148, 163, 184, 0.28);
-      --text: #0f172a;
-      --muted: #475569;
-      --primary: #4f46e5;
-      --primary-hover: #4338ca;
-      --green: #059669;
-      --shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --border: #e4e4e7;
+      --text: #09090b;
+      --muted: #52525b;
+      --accent: #18181b;
+      --accent-fg: #ffffff;
+      --ok: #15803d;
     }
     [data-theme="dark"] {
-      --bg: #0b1120;
-      --bg-grad: radial-gradient(circle at 15% 10%, #1e1b4b 0%, #0b1120 48%, #020617 100%);
-      --card: rgba(15, 23, 42, 0.74);
-      --card-solid: #0f172a;
-      --border: rgba(148, 163, 184, 0.16);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #6366f1;
-      --primary-hover: #4f46e5;
-      --green: #10b981;
-      --shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+      --bg: #09090b;
+      --surface: #111113;
+      --border: #27272a;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --accent: #fafafa;
+      --accent-fg: #09090b;
+      --ok: #22c55e;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: var(--bg-grad);
-      color: var(--text);
-      min-height: 100vh;
-      transition: background 0.3s ease, color 0.3s ease;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+      transition: background 0.2s, color 0.2s;
     }
     a { color: inherit; text-decoration: none; }
-    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
 
-    /* Navbar */
-    header {
-      position: sticky; top: 0; z-index: 20;
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      background: var(--card); border-bottom: 1px solid var(--border);
+    header { border-bottom: 1px solid var(--border); background: var(--surface); }
+    .nav { height: 58px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+    .brand img { width: 26px; height: 26px; border-radius: 6px; }
+    .nav-r { display: flex; align-items: center; gap: 8px; }
+    .link-btn {
+      font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 7px;
+      border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer;
     }
-    .nav {
-      display: flex; align-items: center; justify-content: space-between;
-      height: 64px; gap: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
-    .brand img { width: 34px; height: 34px; border-radius: 9px; box-shadow: 0 4px 12px rgba(79,70,229,0.28); }
-    .nav-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .nav-btn {
-      padding: 7px 13px; border-radius: 10px; font-size: 13px; font-weight: 600;
-      border: 1px solid var(--border); background: var(--card-solid); color: var(--text);
-      cursor: pointer; transition: all 0.2s;
-    }
-    .nav-btn:hover { transform: translateY(-1px); border-color: var(--primary); color: var(--primary); }
-    .nav-btn.mail-pill { background: var(--primary); color: #fff; border-color: transparent; }
-    .nav-btn.mail-pill:hover { background: var(--primary-hover); color: #fff; }
+    .link-btn:hover { background: var(--bg); }
+    .link-btn.solid { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 
-    /* Glass Card */
-    .glass {
-      background: var(--card);
-      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      box-shadow: var(--shadow);
+    .hero { padding: 52px 0 36px; border-bottom: 1px solid var(--border); }
+    .tag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--ok); margin-bottom: 10px; }
+    .hero h1 { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; max-width: 640px; }
+    .hero p { color: var(--muted); font-size: 15px; max-width: 560px; margin: 14px 0 24px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-main {
+      background: var(--accent); color: var(--accent-fg); font-weight: 700; font-size: 14px;
+      padding: 11px 20px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-sec {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-weight: 600; font-size: 14px; padding: 11px 18px; border-radius: 8px;
     }
 
-    /* Hero */
-    .hero {
-      margin: 30px 0 28px; padding: 38px 34px;
-      display: grid; grid-template-columns: 1.35fr 1fr; gap: 28px; align-items: center;
-      animation: fadeUp 0.5s ease;
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+      background: var(--border); border: 1px solid var(--border); border-radius: 10px;
+      overflow: hidden; margin-top: 32px;
     }
-    @media (max-width: 780px) { .hero { grid-template-columns: 1fr; padding: 26px 20px; } }
-    .pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(16, 185, 129, 0.14); color: var(--green);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 14px;
-    }
-    .hero h1 { font-size: 34px; line-height: 1.18; letter-spacing: -0.02em; margin-bottom: 12px; }
-    .hero h1 span { color: var(--primary); }
-    .hero p { color: var(--muted); font-size: 15px; line-height: 1.65; margin-bottom: 22px; }
-    .cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .btn-primary {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--primary); color: #fff; padding: 13px 22px;
-      border-radius: 12px; font-weight: 700; font-size: 15px;
-      box-shadow: 0 8px 20px rgba(79,70,229,0.32); transition: all 0.2s;
-    }
-    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); }
-    .btn-outline {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--card-solid); color: var(--text); padding: 13px 18px;
-      border-radius: 12px; font-weight: 600; font-size: 14px; border: 1px solid var(--border);
-      transition: all 0.2s;
-    }
-    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    @media (max-width: 680px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    .stat { background: var(--surface); padding: 14px 16px; }
+    .stat small { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat strong { font-size: 17px; font-weight: 700; margin-top: 2px; display: block; }
 
-    /* Release Box */
-    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .meta-item {
-      background: var(--card-solid); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px;
-    }
-    .meta-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
-    .meta-val { font-size: 18px; font-weight: 800; margin-top: 4px; color: var(--text); }
+    section { padding: 34px 0; border-bottom: 1px solid var(--border); }
+    h2 { font-size: 18px; font-weight: 700; margin-bottom: 16px; letter-spacing: -0.01em; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
+    .box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+    .box h3 { font-size: 14.5px; margin-bottom: 5px; }
+    .box p { font-size: 13.5px; color: var(--muted); }
 
-    /* Sections */
-    .sec-title { font-size: 22px; font-weight: 800; margin: 34px 0 14px; display: flex; align-items: center; gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    @media (max-width: 780px) { .grid-3 { grid-template-columns: 1fr; } }
-    .feat-card { padding: 20px; transition: transform 0.2s; }
-    .feat-card:hover { transform: translateY(-3px); }
-    .feat-icon {
-      width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
-      font-size: 19px; background: rgba(79,70,229,0.12); color: var(--primary); margin-bottom: 12px;
-    }
-    .feat-card h3 { font-size: 16px; margin-bottom: 6px; }
-    .feat-card p { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+    .cl-item { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+    .cl-item:last-child { border-bottom: none; }
+    .cl-item b { margin-right: 8px; }
+    .cl-item span { color: var(--muted); font-size: 12px; }
 
-    /* Steps & Changelog */
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 780px) { .two-col { grid-template-columns: 1fr; } }
-    .step-item { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
-    .step-num {
-      min-width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: #fff;
-      display: grid; place-items: center; font-weight: 800; font-size: 13px;
-    }
-    .changelog-list { max-height: 250px; overflow-y: auto; padding-right: 6px; }
-    .cl-entry { padding: 10px 0; border-bottom: 1px solid var(--border); }
-    .cl-entry:last-child { border-bottom: none; }
-    .cl-ver { font-weight: 700; font-size: 14px; color: var(--primary); }
-    .cl-date { font-size: 12px; color: var(--muted); margin-left: 8px; }
-    .cl-body { font-size: 13px; color: var(--muted); margin-top: 4px; white-space: pre-line; }
+    details { border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 12px 14px; margin-bottom: 8px; }
+    summary { font-weight: 600; font-size: 14px; cursor: pointer; }
+    details p { margin-top: 8px; font-size: 13.5px; color: var(--muted); }
 
-    /* FAQ */
-    details.faq {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px 18px; margin-bottom: 10px;
-    }
-    details.faq summary { cursor: pointer; font-weight: 700; font-size: 14.5px; }
-    details.faq p { margin-top: 8px; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+    .contact { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .socials { display: flex; gap: 8px; }
 
-    /* Contact */
-    .contact-bar {
-      display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      padding: 24px 28px; margin: 28px 0 36px;
-    }
-    .social-row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .social-btn {
-      padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 13.5px; color: #fff;
-      transition: opacity 0.2s, transform 0.2s;
-    }
-    .social-btn:hover { opacity: 0.92; transform: translateY(-1px); }
-    .zalo { background: #0068ff; }
-    .tele { background: #0088cc; }
-    .fb { background: #1877f2; }
-
-    footer { text-align: center; padding: 18px 0 32px; color: var(--muted); font-size: 13px; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    footer { padding: 24px 0 36px; text-align: center; font-size: 12.5px; color: var(--muted); }
   </style>
 </head>
 <body>
   <header>
-    <div class="container nav">
+    <div class="wrap nav">
       <a class="brand" href="/">
         <img src="icon.png" alt="CLONE SHARE" />
         <span>CLONE SHARE</span>
       </a>
-      <div class="nav-links">
-        <a class="nav-btn mail-pill" href="mail.html">✉ Mail Ảo @ledinhlinh.cv</a>
-        <a class="nav-btn" href="#guide">Hướng dẫn</a>
-        <a class="nav-btn" href="#faq">FAQ</a>
-        <button class="nav-btn" id="themeBtn" onclick="toggleTheme()">🌙 Tối</button>
+      <div class="nav-r">
+        <a class="link-btn solid" href="/mail/">Mail @ledinhlinh.cv</a>
+        <a class="link-btn" href="#guide">Hướng dẫn</a>
+        <a class="link-btn" href="#faq">FAQ</a>
+        <button class="link-btn" id="themeBtn" onclick="toggleTheme()">Tối</button>
       </div>
     </div>
   </header>
 
-  <main class="container">
-    <!-- HERO -->
-    <section class="glass hero">
-      <div>
-        <div class="pill">● Bản chính thức • Tự động cập nhật</div>
-        <h1>Tải <span>CLONE SHARE</span><br/>Nhanh, Gọn & Đầy Đủ</h1>
-        <p>Bộ công cụ quản lý Facebook, Instagram, 48 Tiện ích BM/Page/TKQC, Trình duyệt riêng chống theo dõi và hệ thống Key bản quyền chuyên nghiệp.</p>
-        <div class="cta-row">
-          <a id="downloadBtn" class="btn-primary" href="https://github.com/gho201453-wq/clone-share-updates/releases/latest" target="_blank">
-            ⬇ Tải CLONE_SHARE.exe
-          </a>
-          <a class="btn-outline" href="mail.html">✉ Mở Mail Ảo @ledinhlinh.cv</a>
-        </div>
+  <main class="wrap">
+    <div class="hero">
+      <div class="tag">● Bản phát hành chính thức</div>
+      <h1>Phần mềm quản lý Facebook & Instagram gọn nhẹ cho Windows.</h1>
+      <p>Tích hợp 48 tiện ích FB/IG, Check Live BM tốc độ cao, trình duyệt riêng chống theo dõi và tự động cập nhật trực tiếp trong app.</p>
+      <div class="actions">
+        <a id="downloadBtn" class="btn-main" href="https://github.com/gho201453-wq/clone-share-updates/releases/latest" target="_blank">Tải CLONE_SHARE.exe</a>
+        <a class="btn-sec" href="/mail/">Mở hộp thư @ledinhlinh.cv</a>
       </div>
-      <div class="meta-grid">
-        <div class="meta-item">
-          <div class="meta-label">Phiên bản</div>
-          <div class="meta-val" id="verText">Đang tải...</div>
+      <div class="stats">
+        <div class="stat"><small>Phiên bản</small><strong id="verText">...</strong></div>
+        <div class="stat"><small>Lượt tải</small><strong id="dlCount">...</strong></div>
+        <div class="stat"><small>Dung lượng</small><strong id="sizeText">~35 MB</strong></div>
+        <div class="stat"><small>Ngày cập nhật</small><strong id="dateText">...</strong></div>
+      </div>
+    </div>
+
+    <section>
+      <h2>Tính năng chính</h2>
+      <div class="grid-2">
+        <div class="box"><h3>48 Tiện ích FB & IG</h3><p>Tích chọn chạy nhiều mục hoặc bấm chạy trực tiếp: Check Live BM, Quét TKQC, Tạo Page + Threads, Pixel/CAPI, IG Business.</p></div>
+        <div class="box"><h3>Trình duyệt riêng</h3><p>Chặn 48 tên miền theo dõi, lọc tham số tracking URL, giữ phiên đăng nhập độc lập cho từng tài khoản.</p></div>
+        <div class="box"><h3>Key bản quyền linh hoạt</h3><p>Hỗ trợ key theo ngày hoặc vĩnh viễn, hiển thị số ngày còn lại trực tiếp trên giao diện.</p></div>
+        <div class="box"><h3>Cập nhật 1-click</h3><p>Tự động kiểm tra phiên bản mới từ GitHub Releases và cập nhật trực tiếp ngay trong phần mềm.</p></div>
+      </div>
+    </section>
+
+    <section id="guide">
+      <div class="grid-2">
+        <div>
+          <h2>Cài đặt trong 3 bước</h2>
+          <div class="box">
+            <p style="margin-bottom:10px"><b>1. Tải file:</b> Bấm nút Tải CLONE_SHARE.exe ở trên.</p>
+            <p style="margin-bottom:10px"><b>2. Tạo thư mục riêng:</b> Đặt file vào 1 thư mục cố định để lưu dữ liệu.</p>
+            <p><b>3. Nhập Key:</b> Mở app, dán Key bản quyền do Admin cấp để kích hoạt.</p>
+          </div>
         </div>
-        <div class="meta-item">
-          <div class="meta-label">Tổng lượt tải</div>
-          <div class="meta-val" id="dlCount">...</div>
-        </div>
-        <div class="meta-item">
-          <div class="meta-label">Dung lượng</div>
-          <div class="meta-val" id="sizeText">~35 MB</div>
-        </div>
-        <div class="meta-item">
-          <div class="meta-label">Cập nhật</div>
-          <div class="meta-val" id="dateText">...</div>
+        <div>
+          <h2>Lịch sử phiên bản</h2>
+          <div class="box" id="changelogBox" style="max-height:220px;overflow-y:auto;">Đang tải...</div>
         </div>
       </div>
     </section>
 
-    <!-- FEATURES -->
-    <h2 class="sec-title">✨ Tính năng nổi bật</h2>
-    <div class="grid-3">
-      <div class="glass feat-card">
-        <div class="feat-icon">⚡</div>
-        <h3>48 Tiện Ích FB & IG</h3>
-        <p>Tích chọn chạy hàng loạt hoặc bấm 1-click: Check Live BM, Quét TKQC, Tạo Page + Threads, Pixel/CAPI, IG Business & IGBA.</p>
-      </div>
-      <div class="glass feat-card">
-        <div class="feat-icon">🛡</div>
-        <h3>Trình Duyệt Riêng Chống Theo Dõi</h3>
-        <p>Tự động chặn 48 tên miền theo dõi, lọc tham số tracking URL, giữ phiên đăng nhập sạch và ổn định.</p>
-      </div>
-      <div class="glass feat-card">
-        <div class="feat-icon">🔑</div>
-        <h3>Key Bản Quyền & Auto Update</h3>
-        <p>Quản lý key theo ngày hoặc vĩnh viễn, báo cập nhật ngay trên thanh tiêu đề để nâng cấp 1 click.</p>
-      </div>
-    </div>
+    <section id="faq">
+      <h2>Câu hỏi thường gặp</h2>
+      <details><summary>Windows Defender hiện cảnh báo khi mở lần đầu?</summary><p>Chọn <b>More info → Run anyway</b> hoặc thêm thư mục chứa tool vào mục loại trừ của Windows Security.</p></details>
+      <details><summary>Làm sao để nhận hoặc gia hạn Key?</summary><p>Copy mã máy (HWID) hiện trong app và gửi qua Zalo / Telegram / Facebook bên dưới.</p></details>
+    </section>
 
-    <!-- GUIDE & CHANGELOG -->
-    <div class="two-col" id="guide" style="margin-top: 28px;">
-      <div class="glass" style="padding: 24px;">
-        <h2 style="font-size:19px;margin-bottom:16px;">🚀 Hướng dẫn nhanh 3 bước</h2>
-        <div class="step-item">
-          <div class="step-num">1</div>
-          <div><strong>Tải về máy</strong><br/><span style="font-size:13px;color:var(--muted)">Bấm nút "Tải CLONE_SHARE.exe" ở trên để nhận bản mới nhất trực tiếp từ GitHub Releases.</span></div>
+    <section style="border-bottom:none;">
+      <div class="box contact">
+        <div>
+          <h3 style="margin-bottom:2px;">Hỗ trợ & Cấp Key</h3>
+          <p style="font-size:13px;color:var(--muted);">Liên hệ trực tiếp để được hỗ trợ cài đặt và kích hoạt.</p>
         </div>
-        <div class="step-item">
-          <div class="step-num">2</div>
-          <div><strong>Giải nén (nếu là file .zip)</strong><br/><span style="font-size:13px;color:var(--muted)">Đặt <code>CLONE_SHARE.exe</code> vào một thư mục riêng trên ổ đĩa để lưu cấu hình và dữ liệu.</span></div>
-        </div>
-        <div class="step-item">
-          <div class="step-num">3</div>
-          <div><strong>Nhập Key kích hoạt</strong><br/><span style="font-size:13px;color:var(--muted)">Mở tool, dán Key bản quyền Admin cấp rồi bấm Kích hoạt để sử dụng toàn bộ tính năng.</span></div>
+        <div class="socials">
+          <a class="link-btn" href="https://zalo.me/" target="_blank">Zalo</a>
+          <a class="link-btn" href="https://t.me/" target="_blank">Telegram</a>
+          <a class="link-btn" href="https://facebook.com/" target="_blank">Facebook</a>
         </div>
       </div>
-
-      <div class="glass" style="padding: 24px;">
-        <h2 style="font-size:19px;margin-bottom:12px;">📋 Lịch sử cập nhật (Changelog)</h2>
-        <div class="changelog-list" id="changelogBox">Đang tải lịch sử phiên bản từ GitHub...</div>
-      </div>
-    </div>
-
-    <!-- FAQ -->
-    <h2 class="sec-title" id="faq">❓ Hỏi đáp thường gặp</h2>
-    <details class="faq">
-      <summary>Windows Defender báo cảnh báo khi mở lần đầu thì làm sao?</summary>
-      <p>Do file .exe chưa ký chứng chỉ số thương mại, bạn bấm <strong>More info → Run anyway</strong> hoặc thêm thư mục chứa tool vào Exclusion của Windows Security.</p>
-    </details>
-    <details class="faq">
-      <summary>Tool có tự cập nhật khi có phiên bản mới không?</summary>
-      <p>Có. Khi Admin phát hành bản mới, góc trên tool sẽ hiện nút <strong>● Có bản mới!</strong> để bạn tải và cập nhật tự động.</p>
-    </details>
-    <details class="faq">
-      <summary>Làm sao lấy Key bản quyền hoặc gia hạn thêm ngày?</summary>
-      <p>Bạn copy mã máy (HWID) hiện trong cửa sổ nhập Key và gửi qua Zalo / Telegram / Facebook bên dưới để Admin cấp hoặc gia hạn key.</p>
-    </details>
-
-    <!-- CONTACT -->
-    <div class="glass contact-bar">
-      <div>
-        <h3 style="font-size:18px;margin-bottom:4px;">💬 Liên hệ hỗ trợ & Mua Key</h3>
-        <p style="font-size:13.5px;color:var(--muted)">Hỗ trợ cài đặt, cấp Key ngày / tháng / vĩnh viễn nhanh chóng.</p>
-      </div>
-      <div class="social-row">
-        <a class="social-btn zalo" href="https://zalo.me/" target="_blank">Zalo</a>
-        <a class="social-btn tele" href="https://t.me/" target="_blank">Telegram</a>
-        <a class="social-btn fb" href="https://facebook.com/" target="_blank">Facebook</a>
-      </div>
-    </div>
+    </section>
   </main>
 
-  <footer>© 2026 CLONE SHARE • ledinhlinh.cv</footer>
+  <footer>ledinhlinh.cv • CLONE SHARE</footer>
 
   <script>
     function applyTheme(t) {
       document.documentElement.setAttribute("data-theme", t);
       localStorage.setItem("cs_theme", t);
-      document.getElementById("themeBtn").textContent = t === "dark" ? "☀️ Sáng" : "🌙 Tối";
+      document.getElementById("themeBtn").textContent = t === "dark" ? "Sáng" : "Tối";
     }
-    function toggleTheme() {
-      const cur = document.documentElement.getAttribute("data-theme") || "light";
-      applyTheme(cur === "dark" ? "light" : "dark");
-    }
+    function toggleTheme() { applyTheme((document.documentElement.getAttribute("data-theme") || "light") === "dark" ? "light" : "dark"); }
     applyTheme(localStorage.getItem("cs_theme") || "light");
 
-    async function loadReleases() {
+    (async () => {
       try {
-        const res = await fetch("https://api.github.com/repos/gho201453-wq/clone-share-updates/releases");
-        const list = await res.json();
+        const list = await (await fetch("https://api.github.com/repos/gho201453-wq/clone-share-updates/releases")).json();
         if (!Array.isArray(list) || !list.length) return;
         const latest = list[0];
         document.getElementById("verText").textContent = latest.tag_name || "Latest";
         document.getElementById("dateText").textContent = latest.published_at ? new Date(latest.published_at).toLocaleDateString("vi-VN") : "-";
-
         let totalDl = 0;
         list.forEach(r => (r.assets || []).forEach(a => totalDl += (a.download_count || 0)));
         document.getElementById("dlCount").textContent = totalDl.toLocaleString("vi-VN");
-
-        const exeAsset = (latest.assets || []).find(a => a.name.toLowerCase().endsWith(".exe") || a.name.toLowerCase().endsWith(".zip"));
-        if (exeAsset) {
-          document.getElementById("downloadBtn").href = exeAsset.browser_download_url;
-          document.getElementById("sizeText").textContent = (exeAsset.size / (1024 * 1024)).toFixed(1) + " MB";
+        const asset = (latest.assets || []).find(a => a.name.toLowerCase().endsWith(".exe") || a.name.toLowerCase().endsWith(".zip"));
+        if (asset) {
+          document.getElementById("downloadBtn").href = asset.browser_download_url;
+          document.getElementById("sizeText").textContent = (asset.size / (1024 * 1024)).toFixed(1) + " MB";
         }
-
-        const box = document.getElementById("changelogBox");
-        box.innerHTML = list.slice(0, 6).map(r => `
-          <div class="cl-entry">
-            <span class="cl-ver">${r.tag_name}</span>
-            <span class="cl-date">${r.published_at ? new Date(r.published_at).toLocaleDateString("vi-VN") : ""}</span>
-            <div class="cl-body">${(r.body || "Cập nhật cải tiến hiệu năng và tính năng.").slice(0, 220)}</div>
+        document.getElementById("changelogBox").innerHTML = list.slice(0, 6).map(r => `
+          <div class="cl-item">
+            <b>${r.tag_name}</b><span>${r.published_at ? new Date(r.published_at).toLocaleDateString("vi-VN") : ""}</span>
+            <div style="color:var(--muted);margin-top:3px;">${(r.body || "Cập nhật phiên bản mới.").slice(0, 180)}</div>
           </div>
         `).join("");
-      } catch (e) {
-        document.getElementById("changelogBox").textContent = "Không tải được danh sách bản phát hành lúc này.";
+      } catch {
+        document.getElementById("changelogBox").textContent = "Không tải được danh sách bản phát hành.";
       }
-    }
-    loadReleases();
+    })();
   </script>
 </body>
 </html>

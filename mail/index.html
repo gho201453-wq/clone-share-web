@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mail — ledinhlinh.cv</title>
+  <link rel="icon" type="image/png" href="/icon.png" />
+  <style>
+    :root {
+      --bg: #fafafa; --surface: #ffffff; --border: #e4e4e7;
+      --text: #09090b; --muted: #52525b; --accent: #18181b; --accent-fg: #ffffff; --ok: #15803d;
+    }
+    [data-theme="dark"] {
+      --bg: #09090b; --surface: #111113; --border: #27272a;
+      --text: #fafafa; --muted: #a1a1aa; --accent: #fafafa; --accent-fg: #09090b; --ok: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    a { color: inherit; text-decoration: none; }
+
+    header { border-bottom: 1px solid var(--border); background: var(--surface); }
+    .nav { max-width: 1080px; margin: 0 auto; padding: 0 20px; height: 56px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    .btn {
+      padding: 7px 13px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .btn:hover { background: var(--bg); }
+    .btn.solid { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+
+    .main { max-width: 1080px; width: 100%; margin: 24px auto; padding: 0 20px; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+    .addr-bar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    }
+    .addr-input {
+      flex: 1; min-width: 240px; padding: 9px 12px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-family: Consolas, monospace; font-size: 14px; font-weight: 700;
+    }
+    .status { font-size: 12.5px; color: var(--muted); padding: 0 2px; }
+
+    .split {
+      display: grid; grid-template-columns: 340px 1fr; gap: 16px; flex: 1; min-height: 420px;
+    }
+    @media (max-width: 780px) { .split { grid-template-columns: 1fr; } }
+    .pane {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .pane-hdr {
+      padding: 12px 14px; border-bottom: 1px solid var(--border);
+      font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; align-items: center;
+    }
+    .list { overflow-y: auto; flex: 1; }
+    .row {
+      padding: 12px 14px; border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .row:hover, .row.active { background: var(--bg); }
+    .row-subj { font-size: 13.5px; font-weight: 700; }
+    .row-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .otp {
+      display: inline-block; margin-top: 6px; font-family: Consolas, monospace;
+      font-size: 12px; font-weight: 700; color: var(--ok);
+      border: 1px solid var(--ok); padding: 2px 8px; border-radius: 5px;
+    }
+    .reader { padding: 18px; overflow-y: auto; flex: 1; font-size: 14px; white-space: pre-wrap; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="/">← CLONE SHARE <span style="color:var(--muted);font-weight:500;">/ mail</span></a>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" id="tBtn" onclick="toggleTheme()">Tối</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="addr-bar">
+      <input id="emailInput" class="addr-input" />
+      <button class="btn solid" onclick="copyEmail()">Copy địa chỉ</button>
+      <button class="btn" onclick="genRandom()">Tạo ngẫu nhiên</button>
+      <button class="btn" onclick="fetchInbox()">Làm mới</button>
+      <button class="btn" onclick="clearInbox()">Xóa thư</button>
+    </div>
+    <div class="status" id="statusTxt">Tự động kiểm tra mỗi 4 giây • Thư tự xóa sau 1 tiếng.</div>
+
+    <div class="split">
+      <div class="pane">
+        <div class="pane-hdr"><span>Hộp thư đến</span><span id="cnt" style="color:var(--muted)">0</span></div>
+        <div class="list" id="msgList"><div style="padding:18px;font-size:13px;color:var(--muted);">Chưa có thư nào.</div></div>
+      </div>
+      <div class="pane">
+        <div class="pane-hdr"><span id="readSubj">Nội dung thư</span><span id="readOtp"></span></div>
+        <div class="reader" id="readBody" style="color:var(--muted);">Chọn một thư bên trái để xem nội dung chi tiết.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = localStorage.getItem("cs_mail_api") || "https://mail-api.ledinhlinh.cv";
+    const DOMAIN = "ledinhlinh.cv";
+    let currentMsgs = [];
+
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem("cs_theme", t);
+      document.getElementById("tBtn").textContent = t === "dark" ? "Sáng" : "Tối";
+    }
+    function toggleTheme() { applyTheme((document.documentElement.getAttribute("data-theme") || "light") === "dark" ? "light" : "dark"); }
+    applyTheme(localStorage.getItem("cs_theme") || "light");
+
+    function genRandom() {
+      const c = "abcdefghijklmnopqrstuvwxyz0123456789";
+      let s = "";
+      for (let i = 0; i < 9; i++) s += c[Math.floor(Math.random() * c.length)];
+      const addr = `${s}@${DOMAIN}`;
+      document.getElementById("emailInput").value = addr;
+      localStorage.setItem("cs_last_mail", addr);
+      fetchInbox();
+    }
+
+    function copyEmail() {
+      const v = document.getElementById("emailInput").value.trim();
+      navigator.clipboard.writeText(v);
+      document.getElementById("statusTxt").textContent = "Đã copy: " + v;
+    }
+
+    function openMsg(idx) {
+      const m = currentMsgs[idx];
+      if (!m) return;
+      document.getElementById("readSubj").textContent = m.subject || "(Không tiêu đề)";
+      document.getElementById("readOtp").innerHTML = m.otp ? `<span class="otp" style="cursor:pointer" onclick="navigator.clipboard.writeText('${m.otp}')">OTP: ${m.otp}</span>` : "";
+      document.getElementById("readBody").style.color = "var(--text)";
+      document.getElementById("readBody").textContent = `Từ: ${m.from || "-"}\nThời gian: ${m.date || ""}\n\n${m.text || ""}`;
+    }
+
+    async function clearInbox() {
+      const email = document.getElementById("emailInput").value.trim().toLowerCase();
+      if (!email) return;
+      try { await fetch(`${API_BASE}/api/inbox?email=${encodeURIComponent(email)}`, { method: "DELETE" }); } catch {}
+      fetchInbox();
+    }
+
+    async function fetchInbox() {
+      const email = document.getElementById("emailInput").value.trim().toLowerCase();
+      if (!email) return;
+      try {
+        const r = await fetch(`${API_BASE}/api/inbox?email=${encodeURIComponent(email)}`);
+        if (!r.ok) throw new Error();
+        const data = await r.json();
+        currentMsgs = data.messages || [];
+        document.getElementById("cnt").textContent = currentMsgs.length;
+        document.getElementById("statusTxt").textContent = `Đã kết nối • ${currentMsgs.length} thư • Tự xóa sau 1 tiếng (${new Date().toLocaleTimeString("vi-VN")})`;
+        if (!currentMsgs.length) {
+          document.getElementById("msgList").innerHTML = `<div style="padding:18px;font-size:13px;color:var(--muted);">Chưa có thư nào cho <b>${email}</b>.</div>`;
+          return;
+        }
+        document.getElementById("msgList").innerHTML = currentMsgs.map((m, i) => `
+          <div class="row" onclick="openMsg(${i})">
+            <div class="row-subj">${m.subject || "(Không tiêu đề)"}</div>
+            <div class="row-meta">${m.from || "-"}</div>
+            ${m.otp ? `<div class="otp">OTP: ${m.otp}</div>` : ""}
+          </div>
+        `).join("");
+      } catch {
+        document.getElementById("statusTxt").textContent = "Đang chờ kết nối Cloudflare Email Worker (mail-api.ledinhlinh.cv).";
+      }
+    }
+
+    const saved = localStorage.getItem("cs_last_mail");
+    if (saved && saved.endsWith("@" + DOMAIN)) {
+      document.getElementById("emailInput").value = saved;
+      fetchInbox();
+    } else {
+      genRandom();
+    }
+    setInterval(fetchInbox, 4000);
+  </script>
+</body>
+</html>
