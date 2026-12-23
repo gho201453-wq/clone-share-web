@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer" />
+<title>CLONE SHARE · Chế Độ Chia Màn Hình (Multi-Tool Workspace)</title>
+<meta name="description" content="Không gian làm việc chia 2 hoặc 3 cột toàn màn hình: mở song song Mail Ảo, 2FA, Notepad, Check FB/IG, Lọc Acc, So Sánh và Cookie.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #08070B;
+  --bg-elev: #110E18;
+  --surface: #16121E;
+  --surface-hover: #221B2E;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --text: #FAF8F5;
+  --text-muted: #A9A2B8;
+  --accent: #F59E0B;
+  --accent-2: #F43F5E;
+  --emerald: #10B981;
+  --accent-soft: rgba(245, 158, 11, 0.15);
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+[data-theme="light"] {
+  --bg: #FAF8F5;
+  --bg-elev: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-hover: #F5F0E8;
+  --border: rgba(24, 18, 32, 0.1);
+  --border-strong: rgba(24, 18, 32, 0.2);
+  --text: #16121E;
+  --text-muted: #524B61;
+  --accent: #D97706;
+  --accent-2: #E11D48;
+  --emerald: #059669;
+  --accent-soft: rgba(217, 119, 6, 0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100dvh; width: 100%; overflow: hidden;
+  font-family: var(--font-sans); background: var(--bg); color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+  display: flex; flex-direction: column; height: 100dvh; width: 100%;
+}
+
+/* Slim Top Bar */
+.topbar {
+  height: 48px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 0 14px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  z-index: 20;
+}
+.back-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  text-decoration: none; color: var(--text); font-weight: 800; font-size: 13.5px;
+  padding: 6px 10px; border-radius: 999px; transition: background 0.18s;
+  white-space: nowrap;
+}
+.back-link:hover { background: var(--surface-hover); }
+.brand-dot {
+  width: 22px; height: 22px; border-radius: 7px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  display: grid; place-items: center; color: #fff; font-size: 12px;
+}
+
+.preset-group {
+  display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none;
+}
+.preset-group::-webkit-scrollbar { display: none; }
+.preset-btn {
+  border: 1px solid var(--border); background: var(--bg-elev); color: var(--text-muted);
+  font-family: var(--font-sans); font-size: 12px; font-weight: 700;
+  padding: 6px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  transition: all 0.18s ease;
+}
+.preset-btn:hover { color: var(--text); border-color: var(--border-strong); }
+.preset-btn.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border-color: transparent; color: #fff;
+  box-shadow: 0 4px 14px -4px rgba(245, 158, 11, 0.65);
+}
+
+.top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.icon-btn {
+  height: 32px; min-width: 32px; padding: 0 8px;
+  border-radius: 999px; border: 1px solid var(--border);
+  background: var(--bg-elev); color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.18s;
+}
+.icon-btn:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+
+/* Split Grid */
+.workspace-grid {
+  flex: 1; min-height: 0; display: grid; gap: 6px; padding: 6px;
+  background: var(--bg);
+}
+.workspace-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.workspace-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.pane {
+  display: flex; flex-direction: column; min-height: 0; min-width: 0;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; overflow: hidden;
+}
+.pane-head {
+  height: 38px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 0 10px; background: var(--bg-elev); border-bottom: 1px solid var(--border);
+}
+.pane-select {
+  flex: 1; min-width: 0; height: 28px; padding: 0 8px;
+  border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text);
+  font-family: var(--font-sans); font-size: 12.5px; font-weight: 700;
+  outline: none; cursor: pointer;
+}
+.pane-select:focus { border-color: var(--accent); }
+.pane-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.mini-btn {
+  width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-muted);
+  display: grid; place-items: center; cursor: pointer; font-size: 12px;
+  text-decoration: none; transition: all 0.16s;
+}
+.mini-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+.pane iframe {
+  flex: 1; width: 100%; height: 100%; border: none; background: var(--bg);
+}
+
+@media (max-width: 900px) {
+  .workspace-grid.cols-3, .workspace-grid.cols-2 {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  .pane { min-height: 520px; }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <a class="back-link" href="/">
+      <span class="brand-dot">←</span>
+      <span>CLONE SHARE</span>
+    </a>
+
+    <div class="preset-group" role="tablist" aria-label="Bố cục chia màn hình">
+      <button class="preset-btn active" data-preset="3col" type="button">3 Cột (Mail + 2FA + Notepad)</button>
+      <button class="preset-btn" data-preset="2col-mail-2fa" type="button">2 Cột (Mail + 2FA)</button>
+      <button class="preset-btn" data-preset="2col-mail-note" type="button">2 Cột (Mail + Notepad)</button>
+    </div>
+
+    <div class="top-actions">
+      <button id="reloadAllBtn" class="icon-btn" type="button" title="Tải lại tất cả cột">↻</button>
+      <button id="themeToggle" class="icon-btn" type="button" title="Chuyển chế độ Sáng / Tối">🌙</button>
+    </div>
+  </header>
+
+  <main class="workspace-grid cols-3" id="workspaceGrid"></main>
+</div>
+
+<script>
+(() => {
+  const TOOLS = [
+    { path: '/mail/', label: '✉️ Mail Ảo @ledinhlinh.cv' },
+    { path: '/2fa/', label: '🔐 Lấy Mã 2FA (TOTP)' },
+    { path: '/note/', label: '📝 Notepad Đa Tab' },
+    { path: '/check/', label: '🔍 Check Live/Die FB & IG' },
+    { path: '/format/', label: '🧹 Lọc & Format Acc' },
+    { path: '/diff/', label: '⚖️ So Sánh 2 Danh Sách' },
+    { path: '/cookie/', label: '🍪 Chuyển Đổi Cookie' }
+  ];
+
+  const PRESETS = {
+    '3col': ['/mail/', '/2fa/', '/note/'],
+    '2col-mail-2fa': ['/mail/', '/2fa/'],
+    '2col-mail-note': ['/mail/', '/note/']
+  };
+
+  const html = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  function applyTheme(t) {
+    html.setAttribute('data-theme', t);
+    localStorage.setItem('theme', t);
+    themeBtn.textContent = t === 'light' ? '☀️' : '🌙';
+  }
+  applyTheme(localStorage.getItem('theme') || 'dark');
+  themeBtn.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    applyTheme(next);
+    // Sync theme to same-origin iframes
+    document.querySelectorAll('.pane iframe').forEach(fr => {
+      try { fr.contentDocument.documentElement.setAttribute('data-theme', next); } catch (_) {}
+    });
+  });
+
+  const grid = document.getElementById('workspaceGrid');
+
+  function renderPanes(paths) {
+    grid.className = 'workspace-grid ' + (paths.length === 3 ? 'cols-3' : 'cols-2');
+    grid.innerHTML = '';
+    paths.forEach((toolPath) => {
+      const pane = document.createElement('section');
+      pane.className = 'pane';
+
+      const optionsHtml = TOOLS.map(t =>
+        `<option value="${t.path}" ${t.path === toolPath ? 'selected' : ''}>${t.label}</option>`
+      ).join('');
+
+      pane.innerHTML = `
+        <div class="pane-head">
+          <select class="pane-select" aria-label="Chọn công cụ">${optionsHtml}</select>
+          <div class="pane-actions">
+            <button class="mini-btn js-reload" type="button" title="Tải lại cột này">↻</button>
+            <a class="mini-btn js-open" href="${toolPath}" target="_blank" rel="noopener" title="Mở tab mới">↗</a>
+          </div>
+        </div>
+        <iframe src="${toolPath}" loading="lazy" referrerpolicy="no-referrer"></iframe>
+      `;
+
+      const sel = pane.querySelector('.pane-select');
+      const iframe = pane.querySelector('iframe');
+      const openBtn = pane.querySelector('.js-open');
+      const reloadBtn = pane.querySelector('.js-reload');
+
+      sel.addEventListener('change', () => {
+        iframe.src = sel.value;
+        openBtn.href = sel.value;
+      });
+      reloadBtn.addEventListener('click', () => {
+        iframe.src = iframe.src;
+      });
+
+      grid.appendChild(pane);
+    });
+  }
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderPanes(PRESETS[btn.dataset.preset]);
+    });
+  });
+
+  document.getElementById('reloadAllBtn').addEventListener('click', () => {
+    document.querySelectorAll('.pane iframe').forEach(fr => { fr.src = fr.src; });
+  });
+
+  renderPanes(PRESETS['3col']);
+})();
+</script>
+<script src="/contact-bubble.js" defer></script>
+</body>
+</html>

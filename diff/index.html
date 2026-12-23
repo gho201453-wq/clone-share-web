@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer" />
+<title>CLONE SHARE · So Sánh 2 Danh Sách (Diff &amp; Lọc Chéo)</title>
+<meta name="description" content="So sánh 2 danh sách tài khoản, UID, Email: lọc chỉ có ở A (A-B), chỉ có ở B (B-A), trùng nhau (A∩B), gộp không trùng (A∪B). Chạy 100% trên trình duyệt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #08070B;
+  --bg-elev: #110E18;
+  --surface: rgba(22, 18, 30, 0.78);
+  --surface-solid: #16121E;
+  --surface-hover: rgba(34, 27, 46, 0.9);
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.17);
+  --text: #FAF8F5;
+  --text-muted: #A9A2B8;
+  --text-dim: #736B84;
+  --accent: #F59E0B;
+  --accent-2: #F43F5E;
+  --accent-3: #FBBF24;
+  --emerald: #10B981;
+  --coral: #F43F5E;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --emerald-soft: rgba(16, 185, 129, 0.14);
+  --coral-soft: rgba(244, 63, 94, 0.14);
+  --dot-color: rgba(251, 191, 36, 0.06);
+  --nav-bg: rgba(12, 10, 18, 0.8);
+  --radius-xl: 22px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+[data-theme="light"] {
+  --bg: #FAF8F5;
+  --bg-elev: #FFFFFF;
+  --surface: rgba(255, 255, 255, 0.9);
+  --surface-solid: #FFFFFF;
+  --surface-hover: rgba(245, 240, 232, 0.96);
+  --border: rgba(24, 18, 32, 0.09);
+  --border-strong: rgba(24, 18, 32, 0.18);
+  --text: #16121E;
+  --text-muted: #524B61;
+  --text-dim: #78708A;
+  --accent: #D97706;
+  --accent-2: #E11D48;
+  --accent-3: #F59E0B;
+  --emerald: #059669;
+  --coral: #E11D48;
+  --accent-soft: rgba(217, 119, 6, 0.11);
+  --emerald-soft: rgba(5, 150, 105, 0.11);
+  --coral-soft: rgba(225, 29, 72, 0.11);
+  --dot-color: rgba(24, 18, 32, 0.06);
+  --nav-bg: rgba(255, 255, 255, 0.86);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.bg-layer {
+  position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 55% at 50% -10%, rgba(245, 158, 11, 0.2), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 88% 18%, rgba(244, 63, 94, 0.14), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 10% 35%, rgba(16, 185, 129, 0.12), transparent 60%);
+}
+[data-theme="light"] .bg-layer {
+  background:
+    radial-gradient(ellipse 75% 55% at 50% -10%, rgba(217, 119, 6, 0.12), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 88% 18%, rgba(225, 29, 72, 0.08), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 10% 35%, rgba(5, 150, 105, 0.08), transparent 60%);
+}
+.dot-grid {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
+  background-size: 24px 24px;
+}
+.container { width: 100%; max-width: 1220px; margin: 0 auto; padding: 0 20px; }
+
+/* Navbar */
+.nav-wrap { position: sticky; top: 14px; z-index: 100; padding: 0 16px; margin-top: 14px; }
+.navbar {
+  max-width: 1180px; margin: 0 auto; height: 58px; padding: 0 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--nav-bg); backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--border); border-radius: 999px;
+  box-shadow: 0 10px 32px -12px rgba(0, 0, 0, 0.45);
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
+  color: var(--text); font-weight: 800; font-size: 14.5px; letter-spacing: -0.02em; flex-shrink: 0;
+}
+.brand-mark {
+  width: 30px; height: 30px; border-radius: 9px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  display: grid; place-items: center; box-shadow: 0 6px 18px -4px rgba(245, 158, 11, 0.65);
+}
+.nav-links { display: flex; align-items: center; gap: 4px; overflow: visible; }
+.nav-link {
+  text-decoration: none; color: var(--text-muted); font-size: 13px; font-weight: 600;
+  padding: 7px 12px; border-radius: 999px; white-space: nowrap; transition: all 0.2s ease;
+}
+.nav-link:hover { color: var(--text); background: var(--surface-hover); }
+.nav-link.active { color: var(--accent); background: var(--accent-soft); }
+
+.nav-dropdown { position: relative; }
+.nav-drop-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--text-muted); font-size: 13px; font-weight: 600;
+  padding: 7px 12px; border-radius: 999px; white-space: nowrap;
+  background: transparent; border: none; font-family: inherit; cursor: pointer;
+  transition: all 0.2s ease;
+}
+.nav-drop-btn:hover, .nav-drop-btn.active, .nav-dropdown.open .nav-drop-btn {
+  color: var(--accent); background: var(--accent-soft);
+}
+.nav-drop-menu {
+  position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%) translateY(6px);
+  min-width: 225px; padding: 8px;
+  background: var(--surface-solid); border: 1px solid var(--border-strong);
+  border-radius: 16px; box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.6);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: all 0.18s ease; z-index: 250;
+}
+.nav-dropdown:hover .nav-drop-menu,
+.nav-dropdown.open .nav-drop-menu {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+.nav-drop-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 11px; border-radius: 10px; text-decoration: none;
+  color: var(--text-muted); font-size: 13px; font-weight: 600;
+  transition: all 0.16s ease;
+}
+.nav-drop-item:hover { background: var(--surface-hover); color: var(--text); }
+.nav-drop-item.active { background: var(--accent-soft); color: var(--accent); }
+
+.nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.icon-btn {
+  width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); display: grid; place-items: center;
+  cursor: pointer; font-size: 15px; transition: all 0.2s ease;
+}
+.icon-btn:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+.monkey-toggle {
+  display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px;
+  border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text-muted); font-family: var(--font-sans); font-size: 12px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
+}
+.monkey-toggle.active { border-color: rgba(245, 158, 11, 0.45); background: var(--accent-soft); color: var(--accent); }
+
+/* Hero */
+.hero { padding: 34px 0 22px; text-align: center; }
+.pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid rgba(245, 158, 11, 0.35); background: var(--accent-soft);
+  color: var(--accent); font-size: 12px; font-weight: 700; margin-bottom: 12px;
+}
+.hero h1 { font-size: clamp(26px, 4vw, 40px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 10px; }
+.hero h1 span {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero p { color: var(--text-muted); font-size: 14.5px; max-width: 700px; margin: 0 auto; }
+
+/* Panels & Controls */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.panel {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-xl); padding: 18px; backdrop-filter: blur(14px);
+}
+.panel-head {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
+}
+.panel-title { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.badge {
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+  padding: 3px 9px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent);
+}
+.badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+.badge-coral { background: var(--coral-soft); color: var(--coral); }
+
+.textarea {
+  width: 100%; min-height: 220px; resize: vertical;
+  background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: var(--radius-md); padding: 13px 14px; color: var(--text);
+  font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6; outline: none;
+  transition: border-color 0.2s;
+}
+.textarea:focus { border-color: var(--accent); }
+
+.controls-bar {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-xl); padding: 14px 18px; margin-bottom: 16px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+}
+.seg-group {
+  display: inline-flex; background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: 12px; padding: 3px; gap: 3px;
+}
+.seg-btn {
+  border: none; background: transparent; color: var(--text-muted);
+  font-family: var(--font-sans); font-size: 12.5px; font-weight: 700;
+  padding: 7px 13px; border-radius: 9px; cursor: pointer; transition: all 0.2s;
+}
+.seg-btn.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff; box-shadow: 0 4px 14px -4px rgba(245, 158, 11, 0.6);
+}
+.check-label {
+  display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600;
+  color: var(--text-muted); cursor: pointer; user-select: none;
+}
+.check-label input { accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer; }
+
+.btn-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px;
+  border-radius: 10px; border: 1px solid var(--border); background: var(--bg-elev);
+  color: var(--text); font-family: var(--font-sans); font-size: 12.5px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s ease;
+}
+.btn:hover { border-color: var(--border-strong); background: var(--surface-hover); transform: translateY(-1px); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border-color: transparent; color: #fff;
+  box-shadow: 0 8px 22px -8px rgba(245, 158, 11, 0.7);
+}
+.btn-emerald { background: var(--emerald-soft); border-color: rgba(16, 185, 129, 0.4); color: var(--emerald); }
+.btn-coral { background: var(--coral-soft); border-color: rgba(244, 63, 94, 0.4); color: var(--coral); }
+
+/* Result Tabs */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.tab-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 14px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--bg-elev);
+  color: var(--text-muted); font-family: var(--font-sans); font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s ease;
+}
+.tab-btn:hover { color: var(--text); border-color: var(--border-strong); }
+.tab-btn.active {
+  border-color: var(--accent); background: var(--accent-soft); color: var(--text);
+}
+.tab-count {
+  font-family: var(--font-mono); font-size: 11.5px; padding: 2px 7px; border-radius: 999px;
+  background: var(--surface-solid); color: var(--accent); border: 1px solid var(--border);
+}
+
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--surface-solid); border: 1px solid var(--accent);
+  color: var(--text); padding: 10px 18px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+  opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 999;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+footer {
+  text-align: center; padding: 34px 20px 44px; color: var(--text-dim); font-size: 12.5px;
+}
+footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+/* Monkey FX */
+.banana-particle {
+  position: fixed; pointer-events: none; z-index: 9999; font-size: 20px;
+  will-change: transform, opacity; animation: bananaFly 0.85s cubic-bezier(.2,.8,.3,1) forwards;
+}
+@keyframes bananaFly {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.7) rotate(0deg); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(var(--rot)); }
+}
+
+@media (max-width: 820px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+<div class="dot-grid"></div>
+
+<div class="nav-wrap">
+  <nav class="navbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+          <line x1="12" y1="22" x2="12" y2="12"></line>
+          <polyline points="22 8.5 12 12 2 8.5"></polyline>
+        </svg>
+      </span>
+      <span>CLONE SHARE</span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-link" href="/mail/">Mail Ảo</a>
+      <a class="nav-link" href="/check/">Check FB/IG</a>
+      <a class="nav-link" href="/2fa/">2FA</a>
+      <a class="nav-link" href="/note/">Notepad</a>
+      <div class="nav-dropdown" id="toolsDropdown">
+        <button class="nav-drop-btn active" id="toolsDropBtn" type="button" aria-expanded="false">Tiện ích ▾</button>
+        <div class="nav-drop-menu" role="menu">
+          <a class="nav-drop-item" href="/format/">🧹 Lọc Acc</a>
+          <a class="nav-drop-item active" href="/diff/">⚖️ So Sánh Danh Sách</a>
+          <a class="nav-drop-item" href="/proxy/">🌐 Check Proxy</a>
+          <a class="nav-drop-item" href="/cookie/">🍪 Cookie</a>
+          <a class="nav-drop-item" href="/gen/">🪪 Tạo Info</a>
+          <a class="nav-drop-item" href="/spin/">🎲 Spin Text</a>
+          <a class="nav-drop-item" href="/burn/">🔥 Ghi Chú Tự Hủy</a>
+          <a class="nav-drop-item" href="/time/">🕒 Giờ &amp; Timezone BM</a>
+          <a class="nav-drop-item" href="/resize/">🖼️ Nén &amp; Cắt Ảnh</a>
+          <a class="nav-drop-item" href="/qr/">📱 Tạo QR Gắn Logo</a>
+          <a class="nav-drop-item" href="/workspace/">🖥️ Chia Màn Hình</a>
+        </div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button id="monkeyToggle" class="monkey-toggle active" type="button" title="Bật / Tắt hiệu ứng Khỉ &amp; Chuối">🐒 Khỉ: Bật</button>
+      <button id="themeToggle" class="icon-btn" type="button" title="Chuyển chế độ Sáng / Tối">🌙</button>
+    </div>
+  </nav>
+</div>
+
+<main class="container">
+  <section class="hero">
+    <div class="pill">⚖️ DIFF &amp; LỌC CHÉO TỐC ĐỘ CAO</div>
+    <h1>So Sánh <span>2 Danh Sách</span> (Diff &amp; Lọc Chéo)</h1>
+    <p>Lọc nhanh danh sách Acc/UID còn tồn, đã bán, bị trùng hoặc gộp sạch 2 file — hỗ trợ so theo toàn bộ dòng hoặc chỉ lấy <strong>Cột 1 / UID trước dấu |</strong>.</p>
+  </section>
+
+  <section class="grid-2">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">📋 Danh sách A (Tổng) <span class="badge" id="countA">0 dòng</span></div>
+        <div class="btn-group">
+          <button class="btn" id="sampleBtn" type="button">✨ Dữ liệu mẫu</button>
+          <button class="btn btn-coral" id="clearA" type="button">Xóa A</button>
+        </div>
+      </div>
+      <textarea id="listA" class="textarea" placeholder="Dán Danh sách A (mỗi dòng 1 mục, ví dụ: 10008812345|Pass123|2FA...)"></textarea>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">🧾 Danh sách B (Đã bán / Die) <span class="badge badge-coral" id="countB">0 dòng</span></div>
+        <div class="btn-group">
+          <button class="btn" id="swapBtn" type="button">⇄ Đổi A ↔ B</button>
+          <button class="btn btn-coral" id="clearB" type="button">Xóa B</button>
+        </div>
+      </div>
+      <textarea id="listB" class="textarea" placeholder="Dán Danh sách B (UID hoặc chuỗi Acc đã bán / cần loại trừ...)"></textarea>
+    </div>
+  </section>
+
+  <section class="controls-bar">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;">
+      <div class="seg-group" role="tablist" aria-label="Chế độ so sánh">
+        <button class="seg-btn active" data-mode="full" type="button">So theo toàn bộ dòng</button>
+        <button class="seg-btn" data-mode="uid" type="button">So theo Cột 1 / UID (trước dấu |)</button>
+      </div>
+      <label class="check-label">
+        <input type="checkbox" id="ignoreCase" checked>
+        Bỏ qua chữ hoa/thường
+      </label>
+    </div>
+    <button class="btn btn-primary" id="computeBtn" type="button">⚡ So Sánh &amp; Lọc Ngay</button>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="aMinusB" type="button">Chỉ có ở A (A − B) <span class="tab-count" id="cAMinusB">0</span></button>
+        <button class="tab-btn" data-tab="bMinusA" type="button">Chỉ có ở B (B − A) <span class="tab-count" id="cBMinusA">0</span></button>
+        <button class="tab-btn" data-tab="intersect" type="button">Trùng nhau (A ∩ B) <span class="tab-count" id="cIntersect">0</span></button>
+        <button class="tab-btn" data-tab="union" type="button">Gộp không trùng (A ∪ B) <span class="tab-count" id="cUnion">0</span></button>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-emerald" id="copyBtn" type="button">📋 Copy kết quả</button>
+        <button class="btn" id="exportBtn" type="button">⬇ Xuất .TXT</button>
+      </div>
+    </div>
+    <textarea id="resultBox" class="textarea" readonly placeholder="Kết quả lọc sẽ hiển thị tại đây..."></textarea>
+  </section>
+</main>
+
+<footer>
+  <div>© <span id="year"></span> CLONE SHARE · ledinhlinh.cv — Xử lý 100% cục bộ trên trình duyệt.</div>
+  <div style="margin-top:6px;"><a href="/">← Về trang chủ</a> · <a href="/terms/">Điều khoản &amp; Bảo mật</a></div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Theme
+  const html = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  function applyTheme(t) {
+    html.setAttribute('data-theme', t);
+    localStorage.setItem('theme', t);
+    themeBtn.textContent = t === 'light' ? '☀️' : '🌙';
+  }
+  applyTheme(localStorage.getItem('theme') || 'dark');
+  themeBtn.addEventListener('click', () => applyTheme(html.getAttribute('data-theme') === 'light' ? 'dark' : 'light'));
+
+  // Dropdown click toggle
+  const drop = document.getElementById('toolsDropdown');
+  const dropBtn = document.getElementById('toolsDropBtn');
+  dropBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = drop.classList.toggle('open');
+    dropBtn.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', () => { drop.classList.remove('open'); dropBtn.setAttribute('aria-expanded', 'false'); });
+
+  // Monkey FX
+  let monkeyOn = localStorage.getItem('monkeyFX') !== 'off';
+  const monkeyBtn = document.getElementById('monkeyToggle');
+  function syncMonkey() {
+    monkeyBtn.classList.toggle('active', monkeyOn);
+    monkeyBtn.textContent = monkeyOn ? '🐒 Khỉ: Bật' : '🐒 Khỉ: Tắt';
+  }
+  syncMonkey();
+  monkeyBtn.addEventListener('click', () => {
+    monkeyOn = !monkeyOn;
+    localStorage.setItem('monkeyFX', monkeyOn ? 'on' : 'off');
+    syncMonkey();
+  });
+  document.addEventListener('click', (e) => {
+    if (!monkeyOn || e.target.closest('textarea, input')) return;
+    const emojis = ['🍌', '🐒', '✨'];
+    for (let i = 0; i < 3; i++) {
+      const el = document.createElement('span');
+      el.className = 'banana-particle';
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.left = (e.clientX - 10) + 'px';
+      el.style.top = (e.clientY - 10) + 'px';
+      el.style.setProperty('--dx', ((Math.random() - 0.5) * 90) + 'px');
+      el.style.setProperty('--dy', (-30 - Math.random() * 60) + 'px');
+      el.style.setProperty('--rot', ((Math.random() - 0.5) * 180) + 'deg');
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 860);
+    }
+  });
+
+  // Toast
+  const toastEl = document.getElementById('toast');
+  let toastTimer;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  // Diff Logic
+  const listAEl = document.getElementById('listA');
+  const listBEl = document.getElementById('listB');
+  const countAEl = document.getElementById('countA');
+  const countBEl = document.getElementById('countB');
+  const ignoreCaseEl = document.getElementById('ignoreCase');
+  const resultBox = document.getElementById('resultBox');
+
+  let mode = 'full';
+  let activeTab = 'aMinusB';
+  let results = { aMinusB: [], bMinusA: [], intersect: [], union: [] };
+
+  function parseLines(text) {
+    return text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  }
+  function getKey(line) {
+    let k = mode === 'uid' ? line.split('|')[0].trim() : line;
+    return ignoreCaseEl.checked ? k.toLowerCase() : k;
+  }
+
+  function updateCounts() {
+    countAEl.textContent = parseLines(listAEl.value).length + ' dòng';
+    countBEl.textContent = parseLines(listBEl.value).length + ' dòng';
+  }
+
+  function compute() {
+    const linesA = parseLines(listAEl.value);
+    const linesB = parseLines(listBEl.value);
+    updateCounts();
+
+    const setA = new Set(linesA.map(getKey));
+    const setB = new Set(linesB.map(getKey));
+
+    const aMinusB = [];
+    const seenAMinusB = new Set();
+    const intersect = [];
+    const seenIntersect = new Set();
+    const union = [];
+    const seenUnion = new Set();
+
+    for (const line of linesA) {
+      const k = getKey(line);
+      if (!setB.has(k)) {
+        if (!seenAMinusB.has(k)) { seenAMinusB.add(k); aMinusB.push(line); }
+      } else {
+        if (!seenIntersect.has(k)) { seenIntersect.add(k); intersect.push(line); }
+      }
+      if (!seenUnion.has(k)) { seenUnion.add(k); union.push(line); }
+    }
+
+    const bMinusA = [];
+    const seenBMinusA = new Set();
+    for (const line of linesB) {
+      const k = getKey(line);
+      if (!setA.has(k) && !seenBMinusA.has(k)) {
+        seenBMinusA.add(k);
+        bMinusA.push(line);
+      }
+      if (!seenUnion.has(k)) {
+        seenUnion.add(k);
+        union.push(line);
+      }
+    }
+
+    results = { aMinusB, bMinusA, intersect, union };
+    document.getElementById('cAMinusB').textContent = aMinusB.length;
+    document.getElementById('cBMinusA').textContent = bMinusA.length;
+    document.getElementById('cIntersect').textContent = intersect.length;
+    document.getElementById('cUnion').textContent = union.length;
+    renderTab();
+  }
+
+  function renderTab() {
+    resultBox.value = (results[activeTab] || []).join('\n');
+  }
+
+  document.querySelectorAll('.seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mode = btn.dataset.mode;
+      compute();
+    });
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeTab = btn.dataset.tab;
+      renderTab();
+    });
+  });
+
+  listAEl.addEventListener('input', updateCounts);
+  listBEl.addEventListener('input', updateCounts);
+  ignoreCaseEl.addEventListener('change', compute);
+  document.getElementById('computeBtn').addEventListener('click', () => {
+    compute();
+    showToast('✅ Đã so sánh & lọc chéo xong!');
+  });
+
+  document.getElementById('swapBtn').addEventListener('click', () => {
+    const tmp = listAEl.value;
+    listAEl.value = listBEl.value;
+    listBEl.value = tmp;
+    compute();
+    showToast('⇄ Đã đổi chỗ Danh sách A và B');
+  });
+
+  document.getElementById('clearA').addEventListener('click', () => { listAEl.value = ''; compute(); });
+  document.getElementById('clearB').addEventListener('click', () => { listBEl.value = ''; compute(); });
+
+  document.getElementById('sampleBtn').addEventListener('click', () => {
+    listAEl.value = [
+      '10008810001|Pass@123|JBSWY3DPEHPK3PXP|mail1@ledinhlinh.cv',
+      '10008810002|Pass@456|KRSXG5CTMVRXEZLU|mail2@ledinhlinh.cv',
+      '10008810003|Pass@789|MZXW6YTBOI======|mail3@ledinhlinh.cv',
+      '10008810004|Pass@321|NBSWY3DPFQQHO33S|mail4@ledinhlinh.cv'
+    ].join('\n');
+    listBEl.value = [
+      '10008810002|Da ban',
+      '10008810004|Checkpoint',
+      '10008810009|Acc moi'
+    ].join('\n');
+    document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === 'uid'));
+    mode = 'uid';
+    compute();
+    showToast('✨ Đã nạp dữ liệu mẫu (chế độ so theo UID)');
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', async () => {
+    if (!resultBox.value) return showToast('⚠️ Không có kết quả để copy');
+    await navigator.clipboard.writeText(resultBox.value);
+    showToast('📋 Đã copy ' + results[activeTab].length + ' dòng!');
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    if (!resultBox.value) return showToast('⚠️ Không có kết quả để xuất');
+    const names = { aMinusB: 'chi-co-o-A', bMinusA: 'chi-co-o-B', intersect: 'trung-nhau', union: 'gop-khong-trung' };
+    const blob = new Blob([resultBox.value], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `cloneshare-${names[activeTab]}.txt`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast('⬇ Đã tải xuống file .TXT');
+  });
+})();
+</script>
+<script src="/contact-bubble.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer" />
+<title>CLONE SHARE · Tạo QR Code Chuyên Nghiệp Gắn Logo</title>
+<meta name="description" content="Tạo mã QR Code sắc nét cho Link, Telegram, Zalo, văn bản; tùy chỉnh màu mã, màu nền, kích thước tới 1000px và gắn Logo ở giữa, tải PNG miễn phí.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #08070B;
+  --bg-elev: #110E18;
+  --surface: rgba(22, 18, 30, 0.78);
+  --surface-solid: #16121E;
+  --surface-hover: rgba(34, 27, 46, 0.9);
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.17);
+  --text: #FAF8F5;
+  --text-muted: #A9A2B8;
+  --text-dim: #736B84;
+  --accent: #F59E0B;
+  --accent-2: #F43F5E;
+  --accent-3: #FBBF24;
+  --emerald: #10B981;
+  --coral: #F43F5E;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --emerald-soft: rgba(16, 185, 129, 0.14);
+  --coral-soft: rgba(244, 63, 94, 0.14);
+  --dot-color: rgba(251, 191, 36, 0.06);
+  --nav-bg: rgba(12, 10, 18, 0.8);
+  --radius-xl: 22px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+[data-theme="light"] {
+  --bg: #FAF8F5;
+  --bg-elev: #FFFFFF;
+  --surface: rgba(255, 255, 255, 0.9);
+  --surface-solid: #FFFFFF;
+  --surface-hover: rgba(245, 240, 232, 0.96);
+  --border: rgba(24, 18, 32, 0.09);
+  --border-strong: rgba(24, 18, 32, 0.18);
+  --text: #16121E;
+  --text-muted: #524B61;
+  --text-dim: #78708A;
+  --accent: #D97706;
+  --accent-2: #E11D48;
+  --accent-3: #F59E0B;
+  --emerald: #059669;
+  --coral: #E11D48;
+  --accent-soft: rgba(217, 119, 6, 0.11);
+  --emerald-soft: rgba(5, 150, 105, 0.11);
+  --coral-soft: rgba(225, 29, 72, 0.11);
+  --dot-color: rgba(24, 18, 32, 0.06);
+  --nav-bg: rgba(255, 255, 255, 0.86);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans); background: var(--bg); color: var(--text);
+  line-height: 1.55; min-height: 100vh; overflow-x: hidden;
+  -webkit-font-smoothing: antialiased; transition: background 0.3s ease, color 0.3s ease;
+}
+.bg-layer {
+  position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 55% at 50% -10%, rgba(245, 158, 11, 0.2), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 88% 18%, rgba(244, 63, 94, 0.14), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 10% 35%, rgba(16, 185, 129, 0.12), transparent 60%);
+}
+[data-theme="light"] .bg-layer {
+  background:
+    radial-gradient(ellipse 75% 55% at 50% -10%, rgba(217, 119, 6, 0.12), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 88% 18%, rgba(225, 29, 72, 0.08), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 10% 35%, rgba(5, 150, 105, 0.08), transparent 60%);
+}
+.dot-grid {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
+  background-size: 24px 24px;
+}
+.container { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+
+/* Navbar */
+.nav-wrap { position: sticky; top: 14px; z-index: 100; padding: 0 16px; margin-top: 14px; }
+.navbar {
+  max-width: 1180px; margin: 0 auto; height: 58px; padding: 0 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--nav-bg); backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--border); border-radius: 999px;
+  box-shadow: 0 10px 32px -12px rgba(0, 0, 0, 0.45);
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
+  color: var(--text); font-weight: 800; font-size: 14.5px; letter-spacing: -0.02em; flex-shrink: 0;
+}
+.brand-mark {
+  width: 30px; height: 30px; border-radius: 9px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  display: grid; place-items: center; box-shadow: 0 6px 18px -4px rgba(245, 158, 11, 0.65);
+}
+.nav-links { display: flex; align-items: center; gap: 4px; overflow: visible; }
+.nav-link {
+  text-decoration: none; color: var(--text-muted); font-size: 13px; font-weight: 600;
+  padding: 7px 12px; border-radius: 999px; white-space: nowrap; transition: all 0.2s ease;
+}
+.nav-link:hover { color: var(--text); background: var(--surface-hover); }
+.nav-dropdown { position: relative; }
+.nav-drop-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--text-muted); font-size: 13px; font-weight: 600;
+  padding: 7px 12px; border-radius: 999px; white-space: nowrap;
+  background: transparent; border: none; font-family: inherit; cursor: pointer; transition: all 0.2s ease;
+}
+.nav-drop-btn:hover, .nav-drop-btn.active, .nav-dropdown.open .nav-drop-btn { color: var(--accent); background: var(--accent-soft); }
+.nav-drop-menu {
+  position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%) translateY(6px);
+  min-width: 225px; padding: 8px;
+  background: var(--surface-solid); border: 1px solid var(--border-strong);
+  border-radius: 16px; box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.6);
+  opacity: 0; visibility: hidden; pointer-events: none; transition: all 0.18s ease; z-index: 250;
+}
+.nav-dropdown:hover .nav-drop-menu, .nav-dropdown.open .nav-drop-menu {
+  opacity: 1; visibility: visible; pointer-events: auto; transform: translateX(-50%) translateY(0);
+}
+.nav-drop-item {
+  display: flex; align-items: center; gap: 9px; padding: 8px 11px; border-radius: 10px;
+  text-decoration: none; color: var(--text-muted); font-size: 13px; font-weight: 600; transition: all 0.16s ease;
+}
+.nav-drop-item:hover { background: var(--surface-hover); color: var(--text); }
+.nav-drop-item.active { background: var(--accent-soft); color: var(--accent); }
+.nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.icon-btn {
+  width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); display: grid; place-items: center;
+  cursor: pointer; font-size: 15px; transition: all 0.2s ease;
+}
+.icon-btn:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+.monkey-toggle {
+  display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px;
+  border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text-muted); font-family: var(--font-sans); font-size: 12px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
+}
+.monkey-toggle.active { border-color: rgba(245, 158, 11, 0.45); background: var(--accent-soft); color: var(--accent); }
+
+/* Hero */
+.hero { padding: 34px 0 22px; text-align: center; }
+.pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid rgba(245, 158, 11, 0.35); background: var(--accent-soft);
+  color: var(--accent); font-size: 12px; font-weight: 700; margin-bottom: 12px;
+}
+.hero h1 { font-size: clamp(26px, 4vw, 40px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 10px; }
+.hero h1 span {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero p { color: var(--text-muted); font-size: 14.5px; max-width: 680px; margin: 0 auto; }
+
+/* Layout */
+.qr-layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; align-items: start; }
+.panel {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-xl); padding: 20px; backdrop-filter: blur(14px);
+}
+.field { margin-bottom: 16px; }
+.field label {
+  display: block; font-size: 12px; font-weight: 700; color: var(--text-muted);
+  margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.textarea {
+  width: 100%; min-height: 92px; resize: vertical;
+  background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: var(--radius-md); padding: 12px 14px; color: var(--text);
+  font-family: var(--font-mono); font-size: 13px; line-height: 1.5; outline: none;
+}
+.textarea:focus { border-color: var(--accent); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip {
+  padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--bg-elev); color: var(--text-muted);
+  font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.18s;
+}
+.chip:hover { color: var(--accent); border-color: var(--accent); }
+
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.color-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.color-picker {
+  width: 40px; height: 36px; border: 1px solid var(--border); border-radius: 10px;
+  background: transparent; cursor: pointer; padding: 2px;
+}
+.swatch {
+  width: 24px; height: 24px; border-radius: 999px; border: 2px solid var(--border-strong);
+  cursor: pointer; transition: transform 0.15s;
+}
+.swatch:hover { transform: scale(1.15); }
+
+.select {
+  width: 100%; height: 40px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--bg-elev); color: var(--text);
+  font-family: var(--font-sans); font-size: 13.5px; font-weight: 600; outline: none;
+}
+.select:focus { border-color: var(--accent); }
+
+.logo-box {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--border-strong);
+  background: var(--bg-elev);
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--bg-elev); color: var(--text);
+  font-family: var(--font-sans); font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s ease;
+}
+.btn:hover { border-color: var(--border-strong); background: var(--surface-hover); transform: translateY(-1px); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border-color: transparent; color: #fff;
+  box-shadow: 0 10px 24px -8px rgba(245, 158, 11, 0.7);
+}
+.btn-coral { background: var(--coral-soft); border-color: rgba(244, 63, 94, 0.4); color: var(--coral); }
+
+/* Preview */
+.preview-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center;
+}
+.canvas-stage {
+  width: 100%; max-width: 340px; aspect-ratio: 1 / 1;
+  border-radius: 20px; border: 1px solid var(--border-strong);
+  background: #ffffff; padding: 14px;
+  display: grid; place-items: center;
+  box-shadow: 0 22px 50px -18px rgba(0, 0, 0, 0.65);
+}
+#qrCanvas {
+  width: 100%; height: 100%; border-radius: 10px; display: block;
+}
+.status-note { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--surface-solid); border: 1px solid var(--accent);
+  color: var(--text); padding: 10px 18px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+  opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 999;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+footer { text-align: center; padding: 34px 20px 44px; color: var(--text-dim); font-size: 12.5px; }
+footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+.banana-particle {
+  position: fixed; pointer-events: none; z-index: 9999; font-size: 20px;
+  will-change: transform, opacity; animation: bananaFly 0.85s cubic-bezier(.2,.8,.3,1) forwards;
+}
+@keyframes bananaFly {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.7) rotate(0deg); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(var(--rot)); }
+}
+@media (max-width: 860px) {
+  .qr-layout { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+<div class="dot-grid"></div>
+
+<div class="nav-wrap">
+  <nav class="navbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+          <line x1="12" y1="22" x2="12" y2="12"></line>
+          <polyline points="22 8.5 12 12 2 8.5"></polyline>
+        </svg>
+      </span>
+      <span>CLONE SHARE</span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-link" href="/mail/">Mail Ảo</a>
+      <a class="nav-link" href="/check/">Check FB/IG</a>
+      <a class="nav-link" href="/2fa/">2FA</a>
+      <a class="nav-link" href="/note/">Notepad</a>
+      <div class="nav-dropdown" id="toolsDropdown">
+        <button class="nav-drop-btn active" id="toolsDropBtn" type="button" aria-expanded="false">Tiện ích ▾</button>
+        <div class="nav-drop-menu" role="menu">
+          <a class="nav-drop-item" href="/format/">🧹 Lọc Acc</a>
+          <a class="nav-drop-item" href="/diff/">⚖️ So Sánh Danh Sách</a>
+          <a class="nav-drop-item" href="/proxy/">🌐 Check Proxy</a>
+          <a class="nav-drop-item" href="/cookie/">🍪 Cookie</a>
+          <a class="nav-drop-item" href="/gen/">🪪 Tạo Info</a>
+          <a class="nav-drop-item" href="/spin/">🎲 Spin Text</a>
+          <a class="nav-drop-item" href="/burn/">🔥 Ghi Chú Tự Hủy</a>
+          <a class="nav-drop-item" href="/time/">🕒 Giờ &amp; Timezone BM</a>
+          <a class="nav-drop-item" href="/resize/">🖼️ Nén &amp; Cắt Ảnh</a>
+          <a class="nav-drop-item active" href="/qr/">📱 Tạo QR Gắn Logo</a>
+          <a class="nav-drop-item" href="/workspace/">🖥️ Chia Màn Hình</a>
+        </div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button id="monkeyToggle" class="monkey-toggle active" type="button">🐒 Khỉ: Bật</button>
+      <button id="themeToggle" class="icon-btn" type="button">🌙</button>
+    </div>
+  </nav>
+</div>
+
+<main class="container">
+  <section class="hero">
+    <div class="pill">📱 ECC MỨC H · CHỊU LỖI CAO KHI GẮN LOGO</div>
+    <h1>Tạo <span>QR Code</span> Chuyên Nghiệp Gắn Logo</h1>
+    <p>Tạo mã QR siêu nét cho Link, Telegram, Zalo, Facebook hoặc văn bản — tùy chỉnh màu sắc, kích thước tới 1000px và chèn Logo thương hiệu ở giữa.</p>
+  </section>
+
+  <section class="qr-layout">
+    <div class="panel">
+      <div class="field">
+        <label for="qrText">Nội dung mã QR (URL / Telegram / Zalo / Văn bản)</label>
+        <textarea id="qrText" class="textarea" placeholder="Nhập link hoặc nội dung cần tạo QR...">https://t.me/Phobo889222</textarea>
+        <div class="chips">
+          <button class="chip" data-sample="https://t.me/Phobo889222" type="button">✈️ Mẫu Telegram</button>
+          <button class="chip" data-sample="https://ledinhlinh.cv" type="button">🌐 ledinhlinh.cv</button>
+          <button class="chip" data-sample="https://zalo.me/" type="button">💬 Mẫu Zalo</button>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="fgColor">Màu mã QR</label>
+          <div class="color-row">
+            <input type="color" id="fgColor" class="color-picker" value="#08070B">
+            <span class="swatch" data-target="fg" data-color="#08070B" style="background:#08070B" title="Obsidian"></span>
+            <span class="swatch" data-target="fg" data-color="#D97706" style="background:#D97706" title="Cyber Gold"></span>
+            <span class="swatch" data-target="fg" data-color="#059669" style="background:#059669" title="Emerald"></span>
+            <span class="swatch" data-target="fg" data-color="#E11D48" style="background:#E11D48" title="Coral"></span>
+            <span class="swatch" data-target="fg" data-color="#2563EB" style="background:#2563EB" title="Blue"></span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="bgColor">Màu nền</label>
+          <div class="color-row">
+            <input type="color" id="bgColor" class="color-picker" value="#FFFFFF">
+            <span class="swatch" data-target="bg" data-color="#FFFFFF" style="background:#FFFFFF" title="Trắng"></span>
+            <span class="swatch" data-target="bg" data-color="#FAF8F5" style="background:#FAF8F5" title="Kem ấm"></span>
+            <span class="swatch" data-target="bg" data-color="#FEF3C7" style="background:#FEF3C7" title="Vàng nhạt"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="sizeSel">Kích thước xuất ảnh</label>
+        <select id="sizeSel" class="select">
+          <option value="400">400 × 400 px (Nhỏ gọn)</option>
+          <option value="600" selected>600 × 600 px (Tiêu chuẩn)</option>
+          <option value="1000">1000 × 1000 px (Siêu nét / In ấn)</option>
+        </select>
+      </div>
+
+      <div class="field" style="margin-bottom:0;">
+        <label>Tải lên Logo ở giữa (Tùy chọn)</label>
+        <div class="logo-box">
+          <input type="file" id="logoInput" accept="image/*" hidden>
+          <button class="btn" id="pickLogoBtn" type="button">🖼️ Chọn ảnh Logo</button>
+          <button class="btn btn-coral" id="clearLogoBtn" type="button" style="display:none;">✕ Gỡ Logo</button>
+          <span id="logoName" style="font-size:12.5px;color:var(--text-muted);">Chưa gắn Logo</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel preview-wrap">
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="qrCanvas" width="600" height="600"></canvas>
+      </div>
+      <div class="status-note" id="statusNote">600×600 px · Sẵn sàng tải PNG</div>
+      <button class="btn btn-primary" id="downloadBtn" type="button" style="width:100%;max-width:340px;padding:12px 18px;font-size:14px;">
+        ⬇ Tải ảnh PNG nét căng
+      </button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div>© <span id="year"></span> CLONE SHARE · ledinhlinh.cv — Tạo QR Code miễn phí không giới hạn.</div>
+  <div style="margin-top:6px;"><a href="/">← Về trang chủ</a> · <a href="/terms/">Điều khoản &amp; Bảo mật</a></div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Theme
+  const html = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  function applyTheme(t) {
+    html.setAttribute('data-theme', t);
+    localStorage.setItem('theme', t);
+    themeBtn.textContent = t === 'light' ? '☀️' : '🌙';
+  }
+  applyTheme(localStorage.getItem('theme') || 'dark');
+  themeBtn.addEventListener('click', () => applyTheme(html.getAttribute('data-theme') === 'light' ? 'dark' : 'light'));
+
+  // Dropdown
+  const drop = document.getElementById('toolsDropdown');
+  const dropBtn = document.getElementById('toolsDropBtn');
+  dropBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = drop.classList.toggle('open');
+    dropBtn.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', () => { drop.classList.remove('open'); dropBtn.setAttribute('aria-expanded', 'false'); });
+
+  // Monkey FX
+  let monkeyOn = localStorage.getItem('monkeyFX') !== 'off';
+  const monkeyBtn = document.getElementById('monkeyToggle');
+  function syncMonkey() {
+    monkeyBtn.classList.toggle('active', monkeyOn);
+    monkeyBtn.textContent = monkeyOn ? '🐒 Khỉ: Bật' : '🐒 Khỉ: Tắt';
+  }
+  syncMonkey();
+  monkeyBtn.addEventListener('click', () => {
+    monkeyOn = !monkeyOn;
+    localStorage.setItem('monkeyFX', monkeyOn ? 'on' : 'off');
+    syncMonkey();
+  });
+  document.addEventListener('click', (e) => {
+    if (!monkeyOn || e.target.closest('textarea, input, select')) return;
+    const emojis = ['🍌', '🐒', '✨'];
+    for (let i = 0; i < 3; i++) {
+      const el = document.createElement('span');
+      el.className = 'banana-particle';
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.left = (e.clientX - 10) + 'px';
+      el.style.top = (e.clientY - 10) + 'px';
+      el.style.setProperty('--dx', ((Math.random() - 0.5) * 90) + 'px');
+      el.style.setProperty('--dy', (-30 - Math.random() * 60) + 'px');
+      el.style.setProperty('--rot', ((Math.random() - 0.5) * 180) + 'deg');
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 860);
+    }
+  });
+
+  // Toast
+  const toastEl = document.getElementById('toast');
+  let toastTimer;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  const qrText = document.getElementById('qrText');
+  const fgColor = document.getElementById('fgColor');
+  const bgColor = document.getElementById('bgColor');
+  const sizeSel = document.getElementById('sizeSel');
+  const logoInput = document.getElementById('logoInput');
+  const pickLogoBtn = document.getElementById('pickLogoBtn');
+  const clearLogoBtn = document.getElementById('clearLogoBtn');
+  const logoName = document.getElementById('logoName');
+  const canvas = document.getElementById('qrCanvas');
+  const canvasStage = document.getElementById('canvasStage');
+  const statusNote = document.getElementById('statusNote');
+  const downloadBtn = document.getElementById('downloadBtn');
+
+  let logoImg = null;
+  let debounceTimer;
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function renderQR() {
+    const data = qrText.value.trim() || 'https://t.me/Phobo889222';
+    const size = Number(sizeSel.value) || 600;
+    const fg = fgColor.value.replace('#', '');
+    const bg = bgColor.value.replace('#', '');
+
+    canvas.width = size;
+    canvas.height = size;
+    canvasStage.style.background = bgColor.value;
+    statusNote.textContent = '⏳ Đang tạo mã QR...';
+
+    const qrImg = new Image();
+    qrImg.crossOrigin = 'anonymous';
+    qrImg.onload = () => {
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = bgColor.value;
+      ctx.fillRect(0, 0, size, size);
+      const pad = Math.round(size * 0.04);
+      ctx.drawImage(qrImg, pad, pad, size - pad * 2, size - pad * 2);
+
+      if (logoImg) {
+        const boxSize = Math.round(size * 0.24);
+        const bx = Math.round((size - boxSize) / 2);
+        const by = Math.round((size - boxSize) / 2);
+        const radius = Math.round(boxSize * 0.22);
+
+        ctx.save();
+        drawRoundedRect(ctx, bx, by, boxSize, boxSize, radius);
+        ctx.fillStyle = bgColor.value;
+        ctx.fill();
+        ctx.lineWidth = Math.max(3, Math.round(size * 0.008));
+        ctx.strokeStyle = fgColor.value;
+        ctx.stroke();
+
+        const innerPad = Math.round(boxSize * 0.12);
+        const lx = bx + innerPad;
+        const ly = by + innerPad;
+        const lw = boxSize - innerPad * 2;
+        drawRoundedRect(ctx, lx, ly, lw, lw, Math.round(radius * 0.7));
+        ctx.clip();
+        ctx.drawImage(logoImg, lx, ly, lw, lw);
+        ctx.restore();
+      }
+      statusNote.textContent = `${size}×${size} px · ECC-H · Sẵn sàng tải PNG`;
+    };
+    qrImg.onerror = () => {
+      statusNote.textContent = '⚠️ Không tải được mã QR, vui lòng kiểm tra kết nối mạng.';
+    };
+    qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?format=png&ecc=H&margin=0&size=${size}x${size}&color=${fg}&bgcolor=${bg}&data=${encodeURIComponent(data)}`;
+  }
+
+  function scheduleRender() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(renderQR, 220);
+  }
+
+  qrText.addEventListener('input', scheduleRender);
+  fgColor.addEventListener('input', scheduleRender);
+  bgColor.addEventListener('input', scheduleRender);
+  sizeSel.addEventListener('change', renderQR);
+
+  document.querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      qrText.value = btn.dataset.sample;
+      renderQR();
+    });
+  });
+
+  document.querySelectorAll('.swatch').forEach(el => {
+    el.addEventListener('click', () => {
+      if (el.dataset.target === 'fg') fgColor.value = el.dataset.color;
+      else bgColor.value = el.dataset.color;
+      renderQR();
+    });
+  });
+
+  pickLogoBtn.addEventListener('click', () => logoInput.click());
+  logoInput.addEventListener('change', () => {
+    const file = logoInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        logoImg = img;
+        logoName.textContent = file.name;
+        clearLogoBtn.style.display = 'inline-flex';
+        renderQR();
+        showToast('🖼️ Đã gắn Logo vào giữa mã QR');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  clearLogoBtn.addEventListener('click', () => {
+    logoImg = null;
+    logoInput.value = '';
+    logoName.textContent = 'Chưa gắn Logo';
+    clearLogoBtn.style.display = 'none';
+    renderQR();
+  });
+
+  downloadBtn.addEventListener('click', () => {
+    try {
+      const url = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cloneshare-qr-${canvas.width}px.png`;
+      a.click();
+      showToast('⬇ Đã tải xuống ảnh QR PNG nét căng!');
+    } catch (e) {
+      showToast('⚠️ Lỗi xuất ảnh PNG');
+    }
+  });
+
+  renderQR();
+})();
+</script>
+<script src="/contact-bubble.js" defer></script>
+</body>
+</html>

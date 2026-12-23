@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer" />
+<title>CLONE SHARE · Cắt / Nén / Đổi Đuôi Ảnh Hàng Loạt</title>
+<meta name="description" content="Cắt khung chuẩn FB/IG, nén dung lượng, đổi đuôi JPG/PNG/WEBP và tự động xóa EXIF/GPS hàng loạt 100% trên trình duyệt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #08070B;
+  --bg-elev: #110E18;
+  --surface: rgba(22, 18, 30, 0.78);
+  --surface-solid: #16121E;
+  --surface-hover: rgba(34, 27, 46, 0.9);
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.17);
+  --text: #FAF8F5;
+  --text-muted: #A9A2B8;
+  --text-dim: #736B84;
+  --accent: #F59E0B;
+  --accent-2: #F43F5E;
+  --accent-3: #FBBF24;
+  --emerald: #10B981;
+  --coral: #F43F5E;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --emerald-soft: rgba(16, 185, 129, 0.14);
+  --coral-soft: rgba(244, 63, 94, 0.14);
+  --dot-color: rgba(251, 191, 36, 0.06);
+  --nav-bg: rgba(12, 10, 18, 0.8);
+  --radius-xl: 22px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+[data-theme="light"] {
+  --bg: #FAF8F5;
+  --bg-elev: #FFFFFF;
+  --surface: rgba(255, 255, 255, 0.9);
+  --surface-solid: #FFFFFF;
+  --surface-hover: rgba(245, 240, 232, 0.96);
+  --border: rgba(24, 18, 32, 0.09);
+  --border-strong: rgba(24, 18, 32, 0.18);
+  --text: #16121E;
+  --text-muted: #524B61;
+  --text-dim: #78708A;
+  --accent: #D97706;
+  --accent-2: #E11D48;
+  --accent-3: #F59E0B;
+  --emerald: #059669;
+  --coral: #E11D48;
+  --accent-soft: rgba(217, 119, 6, 0.11);
+  --emerald-soft: rgba(5, 150, 105, 0.11);
+  --coral-soft: rgba(225, 29, 72, 0.11);
+  --dot-color: rgba(24, 18, 32, 0.06);
+  --nav-bg: rgba(255, 255, 255, 0.86);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans); background: var(--bg); color: var(--text);
+  line-height: 1.55; min-height: 100vh; overflow-x: hidden;
+  -webkit-font-smoothing: antialiased; transition: background 0.3s ease, color 0.3s ease;
+}
+.bg-layer {
+  position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 55% at 50% -10%, rgba(245, 158, 11, 0.2), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 88% 18%, rgba(244, 63, 94, 0.14), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 10% 35%, rgba(16, 185, 129, 0.12), transparent 60%);
+}
+[data-theme="light"] .bg-layer {
+  background:
+    radial-gradient(ellipse 75% 55% at 50% -10%, rgba(217, 119, 6, 0.12), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 88% 18%, rgba(225, 29, 72, 0.08), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 10% 35%, rgba(5, 150, 105, 0.08), transparent 60%);
+}
+.dot-grid {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
+  background-size: 24px 24px;
+}
+.container { width: 100%; max-width: 1220px; margin: 0 auto; padding: 0 20px; }
+
+/* Navbar */
+.nav-wrap { position: sticky; top: 14px; z-index: 100; padding: 0 16px; margin-top: 14px; }
+.navbar {
+  max-width: 1180px; margin: 0 auto; height: 58px; padding: 0 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--nav-bg); backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--border); border-radius: 999px;
+  box-shadow: 0 10px 32px -12px rgba(0, 0, 0, 0.45);
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
+  color: var(--text); font-weight: 800; font-size: 14.5px; letter-spacing: -0.02em; flex-shrink: 0;
+}
+.brand-mark {
+  width: 30px; height: 30px; border-radius: 9px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  display: grid; place-items: center; box-shadow: 0 6px 18px -4px rgba(245, 158, 11, 0.65);
+}
+.nav-links { display: flex; align-items: center; gap: 4px; overflow: visible; }
+.nav-link {
+  text-decoration: none; color: var(--text-muted); font-size: 13px; font-weight: 600;
+  padding: 7px 12px; border-radius: 999px; white-space: nowrap; transition: all 0.2s ease;
+}
+.nav-link:hover { color: var(--text); background: var(--surface-hover); }
+.nav-dropdown { position: relative; }
+.nav-drop-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--text-muted); font-size: 13px; font-weight: 600;
+  padding: 7px 12px; border-radius: 999px; white-space: nowrap;
+  background: transparent; border: none; font-family: inherit; cursor: pointer; transition: all 0.2s ease;
+}
+.nav-drop-btn:hover, .nav-drop-btn.active, .nav-dropdown.open .nav-drop-btn { color: var(--accent); background: var(--accent-soft); }
+.nav-drop-menu {
+  position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%) translateY(6px);
+  min-width: 225px; padding: 8px;
+  background: var(--surface-solid); border: 1px solid var(--border-strong);
+  border-radius: 16px; box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.6);
+  opacity: 0; visibility: hidden; pointer-events: none; transition: all 0.18s ease; z-index: 250;
+}
+.nav-dropdown:hover .nav-drop-menu, .nav-dropdown.open .nav-drop-menu {
+  opacity: 1; visibility: visible; pointer-events: auto; transform: translateX(-50%) translateY(0);
+}
+.nav-drop-item {
+  display: flex; align-items: center; gap: 9px; padding: 8px 11px; border-radius: 10px;
+  text-decoration: none; color: var(--text-muted); font-size: 13px; font-weight: 600; transition: all 0.16s ease;
+}
+.nav-drop-item:hover { background: var(--surface-hover); color: var(--text); }
+.nav-drop-item.active { background: var(--accent-soft); color: var(--accent); }
+.nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.icon-btn {
+  width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); display: grid; place-items: center;
+  cursor: pointer; font-size: 15px; transition: all 0.2s ease;
+}
+.icon-btn:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+.monkey-toggle {
+  display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px;
+  border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text-muted); font-family: var(--font-sans); font-size: 12px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
+}
+.monkey-toggle.active { border-color: rgba(245, 158, 11, 0.45); background: var(--accent-soft); color: var(--accent); }
+
+/* Hero */
+.hero { padding: 34px 0 22px; text-align: center; }
+.pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid rgba(16, 185, 129, 0.35); background: var(--emerald-soft);
+  color: var(--emerald); font-size: 12px; font-weight: 700; margin-bottom: 12px;
+}
+.hero h1 { font-size: clamp(26px, 4vw, 40px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 10px; }
+.hero h1 span {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero p { color: var(--text-muted); font-size: 14.5px; max-width: 700px; margin: 0 auto; }
+
+/* Panels */
+.panel {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-xl); padding: 20px; backdrop-filter: blur(14px); margin-bottom: 16px;
+}
+.dropzone {
+  border: 2px dashed var(--border-strong); border-radius: var(--radius-lg);
+  padding: 36px 20px; text-align: center; cursor: pointer;
+  background: var(--bg-elev); transition: all 0.2s ease;
+}
+.dropzone:hover, .dropzone.dragover {
+  border-color: var(--accent); background: var(--accent-soft);
+}
+.dropzone-icon { font-size: 38px; margin-bottom: 8px; }
+.dropzone h3 { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+.dropzone p { font-size: 13px; color: var(--text-muted); }
+
+.controls-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px; margin-top: 16px; align-items: end;
+}
+.field label {
+  display: block; font-size: 12px; font-weight: 700; color: var(--text-muted);
+  margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.input, .select {
+  width: 100%; height: 40px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--bg-elev); color: var(--text);
+  font-family: var(--font-sans); font-size: 13.5px; font-weight: 600; outline: none;
+}
+.input:focus, .select:focus { border-color: var(--accent); }
+.range-row { display: flex; align-items: center; gap: 10px; height: 40px; }
+.range-row input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+.range-val { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--accent); min-width: 42px; text-align: right; }
+
+.custom-dims { display: none; grid-template-columns: 1fr 1fr; gap: 8px; }
+.custom-dims.show { display: grid; }
+
+.action-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);
+}
+.btn-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
+  border-radius: 10px; border: 1px solid var(--border); background: var(--bg-elev);
+  color: var(--text); font-family: var(--font-sans); font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s ease;
+}
+.btn:hover { border-color: var(--border-strong); background: var(--surface-hover); transform: translateY(-1px); }
+.btn:disabled { opacity: 0.45; pointer-events: none; }
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border-color: transparent; color: #fff;
+  box-shadow: 0 8px 22px -8px rgba(245, 158, 11, 0.7);
+}
+.btn-emerald { background: var(--emerald-soft); border-color: rgba(16, 185, 129, 0.4); color: var(--emerald); }
+.btn-coral { background: var(--coral-soft); border-color: rgba(244, 63, 94, 0.4); color: var(--coral); }
+
+/* Preview Grid */
+.preview-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px;
+}
+.img-card {
+  background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column;
+}
+.img-thumb {
+  width: 100%; height: 170px; object-fit: cover; background: #0d0b14;
+  border-bottom: 1px solid var(--border);
+}
+.img-meta { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.img-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.img-stats {
+  font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted);
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+}
+.pill-save {
+  padding: 2px 7px; border-radius: 999px; font-weight: 700;
+  background: var(--emerald-soft); color: var(--emerald);
+}
+.img-card .btn { width: 100%; justify-content: center; margin-top: auto; padding: 7px 10px; font-size: 12.5px; }
+
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--surface-solid); border: 1px solid var(--accent);
+  color: var(--text); padding: 10px 18px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+  opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 999;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+footer { text-align: center; padding: 34px 20px 44px; color: var(--text-dim); font-size: 12.5px; }
+footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+.banana-particle {
+  position: fixed; pointer-events: none; z-index: 9999; font-size: 20px;
+  will-change: transform, opacity; animation: bananaFly 0.85s cubic-bezier(.2,.8,.3,1) forwards;
+}
+@keyframes bananaFly {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.7) rotate(0deg); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(var(--rot)); }
+}
+@media (max-width: 820px) { .nav-links { display: none; } }
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+<div class="dot-grid"></div>
+
+<div class="nav-wrap">
+  <nav class="navbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+          <line x1="12" y1="22" x2="12" y2="12"></line>
+          <polyline points="22 8.5 12 12 2 8.5"></polyline>
+        </svg>
+      </span>
+      <span>CLONE SHARE</span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-link" href="/mail/">Mail Ảo</a>
+      <a class="nav-link" href="/check/">Check FB/IG</a>
+      <a class="nav-link" href="/2fa/">2FA</a>
+      <a class="nav-link" href="/note/">Notepad</a>
+      <div class="nav-dropdown" id="toolsDropdown">
+        <button class="nav-drop-btn active" id="toolsDropBtn" type="button" aria-expanded="false">Tiện ích ▾</button>
+        <div class="nav-drop-menu" role="menu">
+          <a class="nav-drop-item" href="/format/">🧹 Lọc Acc</a>
+          <a class="nav-drop-item" href="/diff/">⚖️ So Sánh Danh Sách</a>
+          <a class="nav-drop-item" href="/proxy/">🌐 Check Proxy</a>
+          <a class="nav-drop-item" href="/cookie/">🍪 Cookie</a>
+          <a class="nav-drop-item" href="/gen/">🪪 Tạo Info</a>
+          <a class="nav-drop-item" href="/spin/">🎲 Spin Text</a>
+          <a class="nav-drop-item" href="/burn/">🔥 Ghi Chú Tự Hủy</a>
+          <a class="nav-drop-item" href="/time/">🕒 Giờ &amp; Timezone BM</a>
+          <a class="nav-drop-item active" href="/resize/">🖼️ Nén &amp; Cắt Ảnh</a>
+          <a class="nav-drop-item" href="/qr/">📱 Tạo QR Gắn Logo</a>
+          <a class="nav-drop-item" href="/workspace/">🖥️ Chia Màn Hình</a>
+        </div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button id="monkeyToggle" class="monkey-toggle active" type="button">🐒 Khỉ: Bật</button>
+      <button id="themeToggle" class="icon-btn" type="button">🌙</button>
+    </div>
+  </nav>
+</div>
+
+<main class="container">
+  <section class="hero">
+    <div class="pill">🛡️ 100% CLIENT-SIDE · TỰ ĐỘNG XÓA EXIF &amp; GPS</div>
+    <h1>Cắt / Nén / <span>Đổi Đuôi Ảnh</span> Hàng Loạt</h1>
+    <p>Xử lý 1–30 ảnh cùng lúc bằng HTML5 Canvas. Chuẩn khung Avatar FB/IG, Story/Reels, Bìa Page và tự động gỡ sạch siêu dữ liệu EXIF/GPS.</p>
+  </section>
+
+  <section class="panel">
+    <div class="dropzone" id="dropzone">
+      <div class="dropzone-icon">🖼️</div>
+      <h3>Kéo thả ảnh vào đây hoặc nhấn để chọn (1–30 ảnh)</h3>
+      <p>Hỗ trợ JPG, PNG, WEBP, GIF, BMP · Không tải ảnh lên máy chủ</p>
+      <input type="file" id="fileInput" accept="image/*" multiple hidden>
+    </div>
+
+    <div class="controls-grid">
+      <div class="field">
+        <label for="formatSel">Định dạng đầu ra</label>
+        <select id="formatSel" class="select">
+          <option value="image/jpeg">JPG (.jpg)</option>
+          <option value="image/webp" selected>WEBP (.webp) — Siêu nhẹ</option>
+          <option value="image/png">PNG (.png) — Không nén mất nét</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="qualityRange">Chất lượng nén</label>
+        <div class="range-row">
+          <input type="range" id="qualityRange" min="50" max="100" value="85">
+          <span class="range-val" id="qualityVal">85%</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="presetSel">Khung chuẩn</label>
+        <select id="presetSel" class="select">
+          <option value="orig">Giữ nguyên tỉ lệ</option>
+          <option value="1080x1080">Avatar FB/IG 1:1 (1080×1080)</option>
+          <option value="1080x1920">Story/Reels 9:16 (1080×1920)</option>
+          <option value="820x312">Bìa Page (820×312)</option>
+          <option value="custom">Tùy chỉnh W×H</option>
+        </select>
+      </div>
+
+      <div class="field custom-dims" id="customDims">
+        <div>
+          <label for="customW">Rộng (px)</label>
+          <input type="number" id="customW" class="input" value="1080" min="16" max="8000">
+        </div>
+        <div>
+          <label for="customH">Cao (px)</label>
+          <input type="number" id="customH" class="input" value="1080" min="16" max="8000">
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <div style="font-size:13px;font-weight:700;color:var(--text-muted);" id="queueInfo">Chưa chọn ảnh nào.</div>
+      <div class="btn-group">
+        <button class="btn btn-coral" id="clearBtn" type="button" disabled>🗑️ Xóa danh sách</button>
+        <button class="btn btn-primary" id="processBtn" type="button" disabled>⚡ Xử Lý Hàng Loạt</button>
+        <button class="btn btn-emerald" id="downloadAllBtn" type="button" disabled>⬇ Tải Tất Cả Ảnh</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="resultPanel" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+      <div style="font-weight:800;font-size:15px;">✨ Kết quả đã xử lý (Đã xóa EXIF/GPS)</div>
+      <div style="font-family:var(--font-mono);font-size:12.5px;color:var(--emerald);" id="totalSaved"></div>
+    </div>
+    <div class="preview-grid" id="previewGrid"></div>
+  </section>
+</main>
+
+<footer>
+  <div>© <span id="year"></span> CLONE SHARE · ledinhlinh.cv — Xử lý ảnh 100% cục bộ bằng HTML5 Canvas.</div>
+  <div style="margin-top:6px;"><a href="/">← Về trang chủ</a> · <a href="/terms/">Điều khoản &amp; Bảo mật</a></div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Theme
+  const html = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  function applyTheme(t) {
+    html.setAttribute('data-theme', t);
+    localStorage.setItem('theme', t);
+    themeBtn.textContent = t === 'light' ? '☀️' : '🌙';
+  }
+  applyTheme(localStorage.getItem('theme') || 'dark');
+  themeBtn.addEventListener('click', () => applyTheme(html.getAttribute('data-theme') === 'light' ? 'dark' : 'light'));
+
+  // Dropdown
+  const drop = document.getElementById('toolsDropdown');
+  const dropBtn = document.getElementById('toolsDropBtn');
+  dropBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = drop.classList.toggle('open');
+    dropBtn.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', () => { drop.classList.remove('open'); dropBtn.setAttribute('aria-expanded', 'false'); });
+
+  // Monkey FX
+  let monkeyOn = localStorage.getItem('monkeyFX') !== 'off';
+  const monkeyBtn = document.getElementById('monkeyToggle');
+  function syncMonkey() {
+    monkeyBtn.classList.toggle('active', monkeyOn);
+    monkeyBtn.textContent = monkeyOn ? '🐒 Khỉ: Bật' : '🐒 Khỉ: Tắt';
+  }
+  syncMonkey();
+  monkeyBtn.addEventListener('click', () => {
+    monkeyOn = !monkeyOn;
+    localStorage.setItem('monkeyFX', monkeyOn ? 'on' : 'off');
+    syncMonkey();
+  });
+  document.addEventListener('click', (e) => {
+    if (!monkeyOn || e.target.closest('input, select')) return;
+    const emojis = ['🍌', '🐒', '✨'];
+    for (let i = 0; i < 3; i++) {
+      const el = document.createElement('span');
+      el.className = 'banana-particle';
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.left = (e.clientX - 10) + 'px';
+      el.style.top = (e.clientY - 10) + 'px';
+      el.style.setProperty('--dx', ((Math.random() - 0.5) * 90) + 'px');
+      el.style.setProperty('--dy', (-30 - Math.random() * 60) + 'px');
+      el.style.setProperty('--rot', ((Math.random() - 0.5) * 180) + 'deg');
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 860);
+    }
+  });
+
+  // Toast
+  const toastEl = document.getElementById('toast');
+  let toastTimer;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2300);
+  }
+
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const formatSel = document.getElementById('formatSel');
+  const qualityRange = document.getElementById('qualityRange');
+  const qualityVal = document.getElementById('qualityVal');
+  const presetSel = document.getElementById('presetSel');
+  const customDims = document.getElementById('customDims');
+  const customW = document.getElementById('customW');
+  const customH = document.getElementById('customH');
+  const queueInfo = document.getElementById('queueInfo');
+  const clearBtn = document.getElementById('clearBtn');
+  const processBtn = document.getElementById('processBtn');
+  const downloadAllBtn = document.getElementById('downloadAllBtn');
+  const resultPanel = document.getElementById('resultPanel');
+  const previewGrid = document.getElementById('previewGrid');
+  const totalSaved = document.getElementById('totalSaved');
+
+  let files = [];
+  let outputs = [];
+
+  qualityRange.addEventListener('input', () => { qualityVal.textContent = qualityRange.value + '%'; });
+  presetSel.addEventListener('change', () => { customDims.classList.toggle('show', presetSel.value === 'custom'); });
+
+  dropzone.addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('dragover');
+    addFiles(e.dataTransfer.files);
+  });
+  fileInput.addEventListener('change', () => { addFiles(fileInput.files); fileInput.value = ''; });
+
+  function addFiles(fileList) {
+    const incoming = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+    if (!incoming.length) return showToast('⚠️ Vui lòng chọn tệp hình ảnh hợp lệ');
+    files = files.concat(incoming).slice(0, 30);
+    queueInfo.textContent = `Đã chọn ${files.length} ảnh (tối đa 30 ảnh).`;
+    clearBtn.disabled = false;
+    processBtn.disabled = false;
+    showToast(`📸 Đã thêm ${incoming.length} ảnh vào hàng đợi`);
+  }
+
+  clearBtn.addEventListener('click', () => {
+    outputs.forEach(o => URL.revokeObjectURL(o.url));
+    files = [];
+    outputs = [];
+    previewGrid.innerHTML = '';
+    resultPanel.style.display = 'none';
+    queueInfo.textContent = 'Chưa chọn ảnh nào.';
+    clearBtn.disabled = true;
+    processBtn.disabled = true;
+    downloadAllBtn.disabled = true;
+  });
+
+  function formatKB(bytes) {
+    return (bytes / 1024).toFixed(1) + ' KB';
+  }
+
+  function loadImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = (err) => { URL.revokeObjectURL(url); reject(err); };
+      img.src = url;
+    });
+  }
+
+  async function processSingle(file, mime, quality, targetW, targetH) {
+    const img = await loadImage(file);
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+
+    const w = targetW || img.naturalWidth;
+    const h = targetH || img.naturalHeight;
+    canvas.width = w;
+    canvas.height = h;
+
+    if (mime === 'image/jpeg') {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    // Center-crop cover when target dimensions are specified
+    if (targetW && targetH) {
+      const srcRatio = img.naturalWidth / img.naturalHeight;
+      const dstRatio = w / h;
+      let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+      if (srcRatio > dstRatio) {
+        sw = img.naturalHeight * dstRatio;
+        sx = (img.naturalWidth - sw) / 2;
+      } else {
+        sh = img.naturalWidth / dstRatio;
+        sy = (img.naturalHeight - sh) / 2;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+    } else {
+      ctx.drawImage(img, 0, 0, w, h);
+    }
+
+    const blob = await new Promise(res => canvas.toBlob(res, mime, quality));
+    const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
+    const baseName = file.name.replace(/\.[^.]+$/, '');
+    return {
+      name: `${baseName}-${w}x${h}.${ext}`,
+      origSize: file.size,
+      newSize: blob.size,
+      width: w,
+      height: h,
+      url: URL.createObjectURL(blob)
+    };
+  }
+
+  processBtn.addEventListener('click', async () => {
+    if (!files.length) return;
+    processBtn.disabled = true;
+    processBtn.textContent = '⏳ Đang xử lý...';
+    outputs.forEach(o => URL.revokeObjectURL(o.url));
+    outputs = [];
+    previewGrid.innerHTML = '';
+
+    const mime = formatSel.value;
+    const quality = Number(qualityRange.value) / 100;
+    let targetW = null, targetH = null;
+    if (presetSel.value === 'custom') {
+      targetW = Math.max(16, Number(customW.value) || 1080);
+      targetH = Math.max(16, Number(customH.value) || 1080);
+    } else if (presetSel.value !== 'orig') {
+      const [pw, ph] = presetSel.value.split('x').map(Number);
+      targetW = pw; targetH = ph;
+    }
+
+    let origTotal = 0, newTotal = 0;
+    for (const f of files) {
+      try {
+        const res = await processSingle(f, mime, quality, targetW, targetH);
+        outputs.push(res);
+        origTotal += res.origSize;
+        newTotal += res.newSize;
+
+        const diffPct = Math.round((1 - res.newSize / Math.max(1, res.origSize)) * 100);
+        const card = document.createElement('div');
+        card.className = 'img-card';
+        card.innerHTML = `
+          <img class="img-thumb" src="${res.url}" alt="${res.name}">
+          <div class="img-meta">
+            <div class="img-name" title="${res.name}">${res.name}</div>
+            <div class="img-stats">
+              <span>${res.width}×${res.height}</span> ·
+              <span>${formatKB(res.origSize)} → <strong>${formatKB(res.newSize)}</strong></span>
+              <span class="pill-save">${diffPct >= 0 ? '-' + diffPct + '%' : '+' + Math.abs(diffPct) + '%'}</span>
+            </div>
+            <a class="btn btn-emerald" href="${res.url}" download="${res.name}">⬇ Tải xuống</a>
+          </div>
+        `;
+        previewGrid.appendChild(card);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    resultPanel.style.display = 'block';
+    const pctTotal = Math.round((1 - newTotal / Math.max(1, origTotal)) * 100);
+    totalSaved.textContent = `Tổng: ${formatKB(origTotal)} → ${formatKB(newTotal)} (${pctTotal >= 0 ? 'Giảm ' + pctTotal + '%' : 'Tăng ' + Math.abs(pctTotal) + '%'})`;
+    processBtn.disabled = false;
+    processBtn.textContent = '⚡ Xử Lý Hàng Loạt';
+    downloadAllBtn.disabled = outputs.length === 0;
+    showToast(`✅ Đã xử lý xong ${outputs.length} ảnh!`);
+  });
+
+  downloadAllBtn.addEventListener('click', () => {
+    if (!outputs.length) return;
+    outputs.forEach((item, idx) => {
+      setTimeout(() => {
+        const a = document.createElement('a');
+        a.href = item.url;
+        a.download = item.name;
+        a.click();
+      }, idx * 140);
+    });
+    showToast(`⬇ Đang tải xuống ${outputs.length} ảnh...`);
+  });
+})();
+</script>
+<script src="/contact-bubble.js" defer></script>
+</body>
+</html>
