@@ -301,6 +301,72 @@ export default {
       return jsonResponse({ ok: false, error: "Method not allowed" }, 405, corsHeaders);
     }
 
+    // Instagram Live Checker Proxy API (POST/GET /api/ig-check)
+    if (url.pathname === "/api/ig-check") {
+      if (request.method === "POST") {
+        let body;
+        try {
+          body = await request.json();
+        } catch (_) {
+          return jsonResponse({ ok: false, error: "Dữ liệu không hợp lệ." }, 400, corsHeaders);
+        }
+
+        const rawList = body && Array.isArray(body.usernames) ? body.usernames : null;
+        if (!rawList || rawList.length === 0) {
+          return jsonResponse({ ok: false, error: "Danh sách username trống." }, 400, corsHeaders);
+        }
+
+        const usernames = rawList
+          .map((u) => String(u || "").trim())
+          .filter((u) => u.length > 0)
+          .slice(0, 100);
+
+        if (usernames.length === 0) {
+          return jsonResponse({ ok: false, error: "Không có username hợp lệ." }, 400, corsHeaders);
+        }
+
+        try {
+          const upstream = await fetch("https://api.hstockplus.com/api/tools/ig-check", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Origin": "https://hstockplus.com",
+              "Referer": "https://hstockplus.com/instagram-checker",
+              "User-Agent": "Mozilla/5.0",
+            },
+            body: JSON.stringify({ usernames }),
+          });
+          const data = await upstream.json();
+          return jsonResponse(data, upstream.status, corsHeaders);
+        } catch (_) {
+          return jsonResponse({ ok: false, error: "Lỗi kết nối máy chủ kiểm tra." }, 502, corsHeaders);
+        }
+      }
+
+      if (request.method === "GET") {
+        const id = String(url.searchParams.get("id") || "").trim();
+        if (!/^[a-zA-Z0-9-]{8,64}$/.test(id)) {
+          return jsonResponse({ ok: false, error: "Mã phiên kiểm tra không hợp lệ." }, 400, corsHeaders);
+        }
+
+        try {
+          const upstream = await fetch("https://api.hstockplus.com/api/tools/ig-check/" + id, {
+            headers: {
+              "Origin": "https://hstockplus.com",
+              "Referer": "https://hstockplus.com/instagram-checker",
+              "User-Agent": "Mozilla/5.0",
+            },
+          });
+          const data = await upstream.json();
+          return jsonResponse(data, upstream.status, corsHeaders);
+        } catch (_) {
+          return jsonResponse({ ok: false, error: "Lỗi kết nối máy chủ kiểm tra." }, 502, corsHeaders);
+        }
+      }
+
+      return jsonResponse({ ok: false, error: "Method not allowed" }, 405, corsHeaders);
+    }
+
     return new Response("ledinhlinh.cv Mail API OK", { headers: corsHeaders });
   },
 };
