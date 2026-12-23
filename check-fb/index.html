@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer" />
 <title>CLONE SHARE · Check Live Facebook Tốc Độ Cao</title>
-<meta name="description" content="Công cụ kiểm tra Live/Die Facebook UID tốc độ cao, tự động bóc tách UID từ mọi định dạng.">
+<meta name="description" content="Công cụ kiểm tra Live/Die Facebook UID tốc độ cao , tự động bóc tách UID từ mọi định dạng.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -503,143 +503,6 @@ body {
 .btn-stop.show { display: inline-flex; }
 .btn-stop:hover { background: rgba(244, 63, 94, 0.24); }
 
-.btn-all {
-  height: 44px;
-  padding: 0 20px;
-  border-radius: 12px;
-  border: 1px solid rgba(16, 185, 129, 0.45);
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(245, 158, 11, 0.16));
-  color: var(--emerald);
-  font-family: inherit;
-  font-size: 13.5px;
-  font-weight: 800;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s;
-}
-.btn-all:hover {
-  transform: translateY(-1px);
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.32), rgba(245, 158, 11, 0.22));
-  box-shadow: 0 10px 24px -10px rgba(16, 185, 129, 0.55);
-}
-
-/* Multi-Tab Bar */
-.tab-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border);
-}
-.tab-list {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-wrap: wrap;
-  flex: 1;
-}
-.tab-pill {
-  height: 36px;
-  padding: 0 13px;
-  border-radius: 11px;
-  border: 1px solid var(--border);
-  background: var(--bg-elev);
-  color: var(--text-muted);
-  font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  transition: all 0.18s ease;
-  user-select: none;
-}
-.tab-pill:hover {
-  border-color: var(--border-strong);
-  color: var(--text);
-  background: var(--surface-hover);
-}
-.tab-pill.active {
-  border-color: rgba(245, 158, 11, 0.55);
-  background: var(--accent-soft);
-  color: var(--accent);
-  box-shadow: 0 6px 18px -10px rgba(245, 158, 11, 0.65);
-}
-.tab-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--emerald);
-  box-shadow: 0 0 8px var(--emerald);
-  animation: pulse 1.2s infinite;
-  display: none;
-}
-.tab-pill.running .tab-dot { display: inline-block; }
-.tab-badge {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
-  color: var(--text-muted);
-}
-[data-theme="light"] .tab-badge { background: rgba(24, 18, 32, 0.07); }
-.tab-pill.active .tab-badge {
-  background: rgba(245, 158, 11, 0.22);
-  color: var(--accent);
-}
-.tab-close {
-  border: none;
-  background: transparent;
-  color: inherit;
-  opacity: 0.55;
-  font-size: 14px;
-  line-height: 1;
-  padding: 0 2px;
-  cursor: pointer;
-  border-radius: 4px;
-}
-.tab-close:hover { opacity: 1; background: rgba(244, 63, 94, 0.18); color: var(--coral); }
-.tab-add-btn {
-  height: 36px;
-  padding: 0 13px;
-  border-radius: 11px;
-  border: 1px dashed var(--border-strong);
-  background: transparent;
-  color: var(--text-muted);
-  font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  transition: all 0.18s ease;
-}
-.tab-add-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-.table-cap-note {
-  display: none;
-  margin-bottom: 10px;
-  padding: 9px 14px;
-  border-radius: 11px;
-  background: var(--accent-soft);
-  border: 1px solid rgba(245, 158, 11, 0.3);
-  color: var(--accent);
-  font-size: 12.5px;
-  font-weight: 700;
-}
-.table-cap-note.show { display: block; }
-
 /* Stats Grid */
 .stats-grid {
   display: grid;
@@ -1015,11 +878,6 @@ footer {
 
   <section class="beam-card">
     <div class="card-inner">
-      <div class="tab-bar">
-        <div class="tab-list" id="tabList" role="tablist"></div>
-        <button class="tab-add-btn" id="btnAddTab" type="button">+ Thêm Tab</button>
-      </div>
-
       <div class="input-head">
         <div class="input-title">
           <span>Danh sách UID Facebook</span>
@@ -1037,7 +895,6 @@ footer {
         <div class="btn-group">
           <button class="btn-stop" id="btnStop" type="button">⏹ Dừng lại</button>
           <button class="btn-primary" id="btnStart" type="button">🚀 Bắt đầu kiểm tra FB</button>
-          <button class="btn-all" id="btnStartAll" type="button">⚡ Chạy tất cả Tab</button>
         </div>
       </div>
     </div>
@@ -1087,8 +944,6 @@ footer {
       </div>
     </div>
 
-    <div class="table-cap-note" id="tableCapNote"></div>
-
     <div class="table-wrap">
       <table>
         <thead>
@@ -1120,7 +975,6 @@ footer {
   const CHUNK_SIZE = 40;
   const PARALLEL_WORKERS = 25;
   const RENDER_THROTTLE_MS = 400;
-  const MAX_VISIBLE_ROWS = 200;
 
   // XOR-obfuscated API endpoints (fast failover)
   const _apiBases = [
@@ -1146,38 +1000,17 @@ footer {
     throw lastErr || new Error('Network error');
   }
 
-  let nextTabNum = 4;
-  function createTab(num) {
-    return {
-      id: num,
-      label: 'Tab ' + num,
-      inputText: '',
-      items: [],
-      running: false,
-      abortFlag: false,
-      filter: 'all',
-      liveCount: 0,
-      dieCount: 0
-    };
-  }
-
-  const tabs = [createTab(1), createTab(2), createTab(3)];
-  let activeTabId = 1;
-
-  function getActiveTab() {
-    return tabs.find(t => t.id === activeTabId) || tabs[0];
-  }
+  let filter = 'all';
+  let running = false;
+  let abortFlag = false;
+  let items = [];
 
   const $ = (id) => document.getElementById(id);
-  const tabList = $('tabList');
-  const btnAddTab = $('btnAddTab');
   const inputList = $('inputList');
   const lineCount = $('lineCount');
   const btnStart = $('btnStart');
-  const btnStartAll = $('btnStartAll');
   const btnStop = $('btnStop');
   const resultsBody = $('resultsBody');
-  const tableCapNote = $('tableCapNote');
   const progressBar = $('progressBar');
   const progressText = $('progressText');
   const progressPct = $('progressPct');
@@ -1223,85 +1056,9 @@ footer {
   }
 
   function updateLineCount() {
-    const tab = getActiveTab();
-    tab.inputText = inputList.value;
-    const lines = tab.inputText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const lines = inputList.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     lineCount.textContent = lines.length + ' dòng';
   }
-
-  function renderTabs() {
-    tabList.innerHTML = tabs.map(t => {
-      const done = t.liveCount + t.dieCount;
-      const total = t.items.length;
-      const isActive = t.id === activeTabId;
-      const badgeHtml = total > 0
-        ? `<span class="tab-badge">${done}/${total}</span>`
-        : '';
-      const closeHtml = tabs.length > 1
-        ? `<button class="tab-close" data-close-tab="${t.id}" type="button" title="Đóng ${escapeHtml(t.label)}">×</button>`
-        : '';
-      return `<div class="tab-pill${isActive ? ' active' : ''}${t.running ? ' running' : ''}" data-tab-id="${t.id}" role="tab" aria-selected="${isActive}">
-        <span class="tab-dot"></span>
-        <span>${escapeHtml(t.label)}</span>
-        ${badgeHtml}
-        ${closeHtml}
-      </div>`;
-    }).join('');
-  }
-
-  function syncActiveTabUI() {
-    const tab = getActiveTab();
-    inputList.value = tab.inputText;
-    const lines = tab.inputText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    lineCount.textContent = lines.length + ' dòng';
-
-    btnStart.disabled = tab.running;
-    btnStop.classList.toggle('show', tab.running);
-
-    document.querySelectorAll('.filter-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.filter === tab.filter);
-    });
-
-    renderTabs();
-    updateStats();
-    renderTable();
-  }
-
-  tabList.addEventListener('click', (e) => {
-    const closeBtn = e.target.closest('[data-close-tab]');
-    if (closeBtn) {
-      e.stopPropagation();
-      const id = Number(closeBtn.dataset.closeTab);
-      const idx = tabs.findIndex(t => t.id === id);
-      if (idx === -1 || tabs.length <= 1) return;
-      if (tabs[idx].running) {
-        showToast(`Vui lòng dừng ${tabs[idx].label} trước khi đóng.`);
-        return;
-      }
-      tabs.splice(idx, 1);
-      if (activeTabId === id) {
-        activeTabId = tabs[Math.max(0, idx - 1)].id;
-      }
-      syncActiveTabUI();
-      return;
-    }
-
-    const pill = e.target.closest('[data-tab-id]');
-    if (!pill) return;
-    const id = Number(pill.dataset.tabId);
-    if (id === activeTabId) return;
-    getActiveTab().inputText = inputList.value;
-    activeTabId = id;
-    syncActiveTabUI();
-  });
-
-  btnAddTab.addEventListener('click', () => {
-    getActiveTab().inputText = inputList.value;
-    const t = createTab(nextTabNum++);
-    tabs.push(t);
-    activeTabId = t.id;
-    syncActiveTabUI();
-  });
 
   inputList.addEventListener('input', updateLineCount);
 
@@ -1322,20 +1079,21 @@ footer {
 
   document.querySelectorAll('.filter-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      const tab = getActiveTab();
-      tab.filter = btn.dataset.filter;
+      filter = btn.dataset.filter;
       document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
       renderTable();
     });
   });
 
   function updateStats() {
-    const tab = getActiveTab();
-    const total = tab.items.length;
-    const live = tab.liveCount;
-    const die = tab.dieCount;
+    const total = items.length;
+    let live = 0, die = 0, checking = 0;
+    for (const it of items) {
+      if (it.status === 'live') live++;
+      else if (it.status === 'die') die++;
+      else checking++;
+    }
     const done = live + die;
-    const checking = Math.max(0, total - done);
     const pct = total > 0 ? Math.round((done / total) * 100) : 0;
 
     stTotal.textContent = total;
@@ -1349,36 +1107,24 @@ footer {
     progressBar.style.width = pct + '%';
     progressPct.textContent = pct + '%';
     if (total === 0) {
-      progressText.textContent = `${tab.label} · Sẵn sàng kiểm tra`;
-    } else if (tab.running) {
-      progressText.textContent = `${tab.label} · Đang kiểm tra ${done}/${total} UID...`;
-    } else if (tab.abortFlag) {
-      progressText.textContent = `${tab.label} · Đã dừng tại ${done}/${total} UID`;
+      progressText.textContent = 'Sẵn sàng kiểm tra';
+    } else if (running) {
+      progressText.textContent = `Đang kiểm tra ${done}/${total} UID...`;
+    } else if (abortFlag) {
+      progressText.textContent = `Đã dừng tại ${done}/${total} UID`;
     } else {
-      progressText.textContent = `${tab.label} · Hoàn tất ${done}/${total} UID (${live} Live · ${die} Die)`;
+      progressText.textContent = `Hoàn tất ${done}/${total} UID (${live} Live · ${die} Die)`;
     }
   }
 
   function renderTable() {
-    const tab = getActiveTab();
-    const visible = tab.items.filter(it => tab.filter === 'all' || it.status === tab.filter);
+    const visible = items.filter(it => filter === 'all' || it.status === filter);
     if (visible.length === 0) {
-      tableCapNote.classList.remove('show');
-      tableCapNote.textContent = '';
       resultsBody.innerHTML = '<tr><td colspan="4" class="empty-state">Không có kết quả nào trong mục này.</td></tr>';
       return;
     }
 
-    if (visible.length > MAX_VISIBLE_ROWS) {
-      tableCapNote.textContent = `Đang hiển thị ${MAX_VISIBLE_ROWS}/${visible.length} kết quả đầu tiên — bấm Copy/Xuất để lấy đủ 100%`;
-      tableCapNote.classList.add('show');
-    } else {
-      tableCapNote.classList.remove('show');
-      tableCapNote.textContent = '';
-    }
-
-    const slice = visible.slice(0, MAX_VISIBLE_ROWS);
-    const rows = slice.map((it) => {
+    const rows = visible.map((it) => {
       let badge = '<span class="status-badge st-checking">⏳ ĐANG CHECK</span>';
       if (it.status === 'live') badge = '<span class="status-badge st-live">● LIVE</span>';
       else if (it.status === 'die') badge = '<span class="status-badge st-die">✕ DIE</span>';
@@ -1404,28 +1150,25 @@ footer {
     resultsBody.innerHTML = rows;
   }
 
-  async function runTabFacebookCheck(tab) {
+  async function runFacebookCheck() {
     const batches = [];
-    for (let start = 0; start < tab.items.length; start += CHUNK_SIZE) {
-      batches.push(tab.items.slice(start, start + CHUNK_SIZE));
+    for (let start = 0; start < items.length; start += CHUNK_SIZE) {
+      batches.push(items.slice(start, start + CHUNK_SIZE));
     }
     let idx = 0;
     let lastRender = 0;
 
     function maybeRender(force) {
       const now = Date.now();
+      updateStats();
       if (force || now - lastRender > RENDER_THROTTLE_MS) {
         lastRender = now;
-        renderTabs();
-        if (tab.id === activeTabId) {
-          updateStats();
-          renderTable();
-        }
+        renderTable();
       }
     }
 
     async function worker() {
-      while (idx < batches.length && !tab.abortFlag) {
+      while (idx < batches.length && !abortFlag) {
         const batchItems = batches[idx++];
         const uids = batchItems.map(it => it.id);
         try {
@@ -1434,7 +1177,7 @@ footer {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ uids })
           });
-          if (tab.abortFlag) break;
+          if (abortFlag) break;
 
           const map = new Map();
           if (res && Array.isArray(res.results)) {
@@ -1446,19 +1189,13 @@ footer {
           }
 
           for (const it of batchItems) {
-            if (it.status !== 'checking') continue;
             const st = map.get(it.id) || 'die';
             it.status = st;
             it.avatar = '';
-            if (st === 'live') tab.liveCount++;
-            else tab.dieCount++;
           }
         } catch (_) {
           for (const it of batchItems) {
-            if (it.status === 'checking') {
-              it.status = 'die';
-              tab.dieCount++;
-            }
+            if (it.status === 'checking') it.status = 'die';
           }
         }
         maybeRender(false);
@@ -1469,15 +1206,12 @@ footer {
     maybeRender(true);
   }
 
-  async function startTabCheck(tab, silentEmpty) {
-    if (tab.running) return false;
-    if (tab.id === activeTabId) {
-      tab.inputText = inputList.value;
-    }
-    const rawLines = tab.inputText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  btnStart.addEventListener('click', async () => {
+    if (running) return;
+    const rawLines = inputList.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     if (rawLines.length === 0) {
-      if (!silentEmpty) showToast(`Vui lòng nhập ít nhất 1 UID Facebook vào ${tab.label}.`);
-      return false;
+      showToast('Vui lòng nhập ít nhất 1 UID Facebook để kiểm tra.');
+      return;
     }
 
     const parsed = [];
@@ -1497,70 +1231,43 @@ footer {
     }
 
     if (parsed.length === 0) {
-      if (!silentEmpty) showToast(`Không tìm thấy UID Facebook hợp lệ trong ${tab.label}.`);
-      return false;
-    }
-
-    tab.items = parsed;
-    tab.liveCount = 0;
-    tab.dieCount = 0;
-    tab.running = true;
-    tab.abortFlag = false;
-
-    renderTabs();
-    if (tab.id === activeTabId) {
-      btnStart.disabled = true;
-      btnStop.classList.add('show');
-      updateStats();
-      renderTable();
-    }
-
-    try {
-      await runTabFacebookCheck(tab);
-    } finally {
-      tab.running = false;
-      renderTabs();
-      if (tab.id === activeTabId) {
-        btnStart.disabled = false;
-        btnStop.classList.remove('show');
-        updateStats();
-        renderTable();
-      }
-      if (!tab.abortFlag) showToast(`Đã hoàn tất kiểm tra ${tab.label} (${tab.liveCount} Live · ${tab.dieCount} Die)!`);
-    }
-    return true;
-  }
-
-  btnStart.addEventListener('click', () => {
-    startTabCheck(getActiveTab(), false);
-  });
-
-  btnStartAll.addEventListener('click', () => {
-    getActiveTab().inputText = inputList.value;
-    const readyTabs = tabs.filter(t => !t.running && t.inputText.trim().length > 0);
-    if (readyTabs.length === 0) {
-      showToast('Không có Tab nào sẵn sàng (chưa có dữ liệu hoặc đang chạy).');
+      showToast('Không tìm thấy UID Facebook hợp lệ trong danh sách.');
       return;
     }
-    showToast(`⚡ Đang chạy song song ${readyTabs.length} Tab!`);
-    readyTabs.forEach(t => startTabCheck(t, true));
+
+    items = parsed;
+    running = true;
+    abortFlag = false;
+    btnStart.disabled = true;
+    btnStop.classList.add('show');
+    updateStats();
+    renderTable();
+
+    try {
+      await runFacebookCheck();
+    } finally {
+      running = false;
+      btnStart.disabled = false;
+      btnStop.classList.remove('show');
+      updateStats();
+      renderTable();
+      if (!abortFlag) showToast('Đã hoàn tất kiểm tra danh sách Facebook!');
+    }
   });
 
   btnStop.addEventListener('click', () => {
-    const tab = getActiveTab();
-    tab.abortFlag = true;
-    showToast(`Đang dừng ${tab.label}...`);
+    abortFlag = true;
+    showToast('Đang dừng phiên kiểm tra...');
   });
 
   function copyByStatus(targetStatus) {
-    const tab = getActiveTab();
-    const list = tab.items.filter(it => it.status === targetStatus).map(it => it.raw);
+    const list = items.filter(it => it.status === targetStatus).map(it => it.raw);
     if (list.length === 0) {
       showToast(`Không có tài khoản ${targetStatus.toUpperCase()} để sao chép.`);
       return;
     }
     navigator.clipboard.writeText(list.join('\n')).then(() => {
-      showToast(`Đã sao chép ${list.length} tài khoản ${targetStatus.toUpperCase()} (${tab.label})!`);
+      showToast(`Đã sao chép ${list.length} tài khoản ${targetStatus.toUpperCase()}!`);
     }).catch(() => {
       showToast('Không thể sao chép tự động, vui lòng thử lại.');
     });
@@ -1570,8 +1277,7 @@ footer {
   $('btnCopyDie').addEventListener('click', () => copyByStatus('die'));
 
   $('btnExportLive').addEventListener('click', () => {
-    const tab = getActiveTab();
-    const list = tab.items.filter(it => it.status === 'live').map(it => it.raw);
+    const list = items.filter(it => it.status === 'live').map(it => it.raw);
     if (list.length === 0) {
       showToast('Không có tài khoản LIVE để xuất tệp.');
       return;
@@ -1579,7 +1285,7 @@ footer {
     const blob = new Blob([list.join('\n')], { type: 'text/plain;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `cloneshare_fb_live_tab${tab.id}_${Date.now()}.txt`;
+    a.download = `cloneshare_fb_live_${Date.now()}.txt`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -1588,21 +1294,15 @@ footer {
   });
 
   $('btnClearResults').addEventListener('click', () => {
-    const tab = getActiveTab();
-    if (tab.running) {
+    if (running) {
       showToast('Vui lòng dừng kiểm tra trước khi xóa danh sách.');
       return;
     }
-    tab.items = [];
-    tab.liveCount = 0;
-    tab.dieCount = 0;
-    renderTabs();
+    items = [];
     updateStats();
     renderTable();
-    showToast(`Đã xóa danh sách kết quả (${tab.label}).`);
+    showToast('Đã xóa danh sách kết quả.');
   });
-
-  syncActiveTabUI();
 
   // Theme Toggle
   const root = document.documentElement;
