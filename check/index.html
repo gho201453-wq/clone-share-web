@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer" />
-<title>CLONE SHARE · Check Live FB &amp; IG Tốc Độ Cao</title>
-<meta name="description" content="Công cụ kiểm tra Live/Die Facebook UID và Instagram Username tốc độ cao, tự động bóc tách mọi định dạng.">
+<title>CLONE SHARE · Chọn Công Cụ Check Live FB / IG</title>
+<meta name="description" content="Chọn công cụ kiểm tra Live/Die Facebook UID hoặc Instagram Username tốc độ cao, tách trang riêng siêu mượt.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -29,20 +29,13 @@
   --text-dim: #736B84;
   --accent: #F59E0B;
   --accent-2: #F43F5E;
-  --accent-3: #FBBF24;
   --emerald: #10B981;
   --coral: #F43F5E;
-  --amber: #FBBF24;
-  --fb-blue: #3B82F6;
-  --ig-pink: #EC4899;
   --accent-soft: rgba(245, 158, 11, 0.14);
   --emerald-soft: rgba(16, 185, 129, 0.14);
-  --coral-soft: rgba(244, 63, 94, 0.14);
   --dot-color: rgba(251, 191, 36, 0.06);
   --nav-bg: rgba(12, 10, 18, 0.78);
-  --radius-xl: 22px;
-  --radius-lg: 16px;
-  --radius-md: 12px;
+  --radius-xl: 24px;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
@@ -60,12 +53,10 @@
   --text-dim: #78708A;
   --accent: #D97706;
   --accent-2: #E11D48;
-  --accent-3: #F59E0B;
   --emerald: #059669;
   --coral: #E11D48;
   --accent-soft: rgba(217, 119, 6, 0.11);
   --emerald-soft: rgba(5, 150, 105, 0.11);
-  --coral-soft: rgba(225, 29, 72, 0.11);
   --dot-color: rgba(24, 18, 32, 0.06);
   --nav-bg: rgba(255, 255, 255, 0.84);
 }
@@ -110,7 +101,7 @@ body {
 
 .container {
   width: 100%;
-  max-width: 1180px;
+  max-width: 1040px;
   margin: 0 auto;
   padding: 0 20px;
 }
@@ -182,9 +173,7 @@ body {
   color: var(--text);
   background: var(--accent-soft);
 }
-.nav-link.active {
-  color: var(--accent);
-}
+.nav-link.active { color: var(--accent); }
 .nav-actions {
   display: flex;
   align-items: center;
@@ -260,11 +249,10 @@ body {
   transition: all 0.16s ease;
 }
 .nav-drop-item:hover { background: var(--surface-hover); color: var(--text); }
-.nav-drop-item.active { background: rgba(245, 158, 11, 0.14); color: var(--accent); }
 
 /* Hero */
 .hero {
-  padding: 40px 0 24px;
+  padding: 56px 0 36px;
   text-align: center;
 }
 .hero-badge {
@@ -294,11 +282,11 @@ body {
   50% { opacity: 0.45; transform: scale(0.8); }
 }
 .hero h1 {
-  font-size: clamp(28px, 4.2vw, 44px);
+  font-size: clamp(30px, 4.5vw, 48px);
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.15;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 .grad-text {
   background: linear-gradient(120deg, #FBBF24 0%, #F59E0B 38%, #F43F5E 72%, #10B981 100%);
@@ -308,456 +296,107 @@ body {
 }
 .hero p {
   color: var(--text-muted);
-  font-size: 15px;
-  max-width: 640px;
+  font-size: 15.5px;
+  max-width: 600px;
   margin: 0 auto;
 }
 
-/* Mode Switcher */
-.mode-tabs {
+/* Hub 2-Card Grid */
+.hub-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  max-width: 620px;
-  margin: 24px auto 22px;
-  padding: 6px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  backdrop-filter: blur(16px);
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px;
+  margin-bottom: 48px;
 }
-.mode-tab {
-  position: relative;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-muted);
-  font-family: inherit;
-  font-size: 14.5px;
-  font-weight: 700;
-  padding: 13px 16px;
-  border-radius: 13px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.mode-tab:hover {
-  color: var(--text);
-  background: var(--surface-hover);
-}
-.mode-tab.active[data-mode="fb"] {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(245, 158, 11, 0.14));
-  border-color: rgba(59, 130, 246, 0.45);
-  color: var(--text);
-  box-shadow: 0 8px 24px -10px rgba(59, 130, 246, 0.55);
-}
-.mode-tab.active[data-mode="ig"] {
-  background: linear-gradient(135deg, rgba(236, 72, 153, 0.22), rgba(245, 158, 11, 0.16));
-  border-color: rgba(236, 72, 153, 0.45);
-  color: var(--text);
-  box-shadow: 0 8px 24px -10px rgba(236, 72, 153, 0.55);
-}
-
-/* Main Bento Card with Animated Conic Beam */
 .beam-card {
   position: relative;
   border-radius: var(--radius-xl);
   padding: 1.5px;
   background: conic-gradient(from var(--beam-angle), transparent 0deg, rgba(245, 158, 11, 0.65) 60deg, rgba(244, 63, 94, 0.5) 120deg, transparent 180deg, rgba(16, 185, 129, 0.5) 260deg, transparent 360deg);
   animation: spinBeam 7s linear infinite;
-  margin-bottom: 22px;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+.beam-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 50px -18px rgba(245, 158, 11, 0.35);
 }
 @keyframes spinBeam {
   to { --beam-angle: 360deg; }
 }
-.card-inner {
+.hub-inner {
   background: var(--surface-solid);
   border-radius: calc(var(--radius-xl) - 1.5px);
-  padding: 22px;
-}
-
-.input-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-.input-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.count-chip {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-.input-tools {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.mini-btn {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-muted);
-  font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 600;
-  padding: 6px 12px;
-  border-radius: 9px;
-  cursor: pointer;
-  transition: all 0.18s ease;
-}
-.mini-btn:hover {
-  border-color: var(--border-strong);
-  color: var(--text);
-  background: var(--surface-hover);
-}
-
-.input-area {
-  width: 100%;
-  min-height: 170px;
-  resize: vertical;
-  padding: 14px 16px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border);
-  background: var(--bg-elev);
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 1.65;
-  outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-.input-area:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
-.input-area::placeholder { color: var(--text-dim); }
-
-.action-bar {
-  margin-top: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.btn-group {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.btn-primary {
-  height: 44px;
-  padding: 0 24px;
-  border: none;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #F59E0B, #F43F5E);
-  color: #fff;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 800;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  box-shadow: 0 10px 26px -10px rgba(245, 158, 11, 0.7);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s;
-}
-.btn-primary:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 14px 30px -10px rgba(244, 63, 94, 0.75);
-}
-.btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
-
-.btn-stop {
-  height: 44px;
-  padding: 0 18px;
-  border-radius: 12px;
-  border: 1px solid rgba(244, 63, 94, 0.45);
-  background: var(--coral-soft);
-  color: var(--coral);
-  font-family: inherit;
-  font-size: 13.5px;
-  font-weight: 700;
-  cursor: pointer;
-  display: none;
-  align-items: center;
-  gap: 6px;
-}
-.btn-stop.show { display: inline-flex; }
-.btn-stop:hover { background: rgba(244, 63, 94, 0.24); }
-
-/* Stats Grid */
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-  margin-bottom: 18px;
-}
-.stat-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 16px 18px;
-  backdrop-filter: blur(14px);
-}
-.stat-label {
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-dim);
-  margin-bottom: 6px;
-}
-.stat-val {
-  font-family: var(--font-mono);
-  font-size: 26px;
-  font-weight: 800;
-  line-height: 1.1;
-}
-.stat-total .stat-val { color: var(--text); }
-.stat-live .stat-val { color: var(--emerald); }
-.stat-die .stat-val { color: var(--coral); }
-.stat-checking .stat-val { color: var(--accent); }
-
-/* Progress */
-.progress-wrap {
-  margin-bottom: 18px;
-}
-.progress-meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text-muted);
-  margin-bottom: 7px;
-}
-.progress-track {
-  height: 9px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  overflow: hidden;
-}
-.progress-bar {
+  padding: 30px 28px;
   height: 100%;
-  width: 0%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #F59E0B, #F43F5E, #10B981);
-  transition: width 0.25s ease;
-}
-
-/* Results Card */
-.results-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  padding: 18px 20px;
-  backdrop-filter: blur(16px);
-}
-.results-toolbar {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 14px;
+  gap: 20px;
 }
-.filter-tabs {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px;
-  border-radius: 12px;
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
-}
-.filter-btn {
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 700;
-  padding: 7px 13px;
-  border-radius: 9px;
-  cursor: pointer;
-  transition: all 0.16s ease;
-}
-.filter-btn:hover { color: var(--text); }
-.filter-btn.active {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-.export-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.act-btn {
-  height: 35px;
-  padding: 0 13px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--bg-elev);
-  color: var(--text);
-  font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.16s ease;
-}
-.act-btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
-.act-btn.live { border-color: rgba(16, 185, 129, 0.35); color: var(--emerald); background: var(--emerald-soft); }
-.act-btn.die { border-color: rgba(244, 63, 94, 0.35); color: var(--coral); background: var(--coral-soft); }
-.act-btn.clear { color: var(--text-muted); }
-
-/* Table */
-.table-wrap {
-  overflow-x: auto;
-  max-height: 520px;
-  overflow-y: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg-elev);
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-thead th {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  text-align: left;
-  padding: 11px 14px;
-  background: var(--surface-solid);
-  color: var(--text-dim);
-  font-size: 11.5px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border-bottom: 1px solid var(--border);
-}
-tbody td {
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--border);
-  vertical-align: middle;
-}
-tbody tr:last-child td { border-bottom: none; }
-tbody tr:hover { background: var(--surface-hover); }
-
-.cell-id {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-mono);
-  font-weight: 700;
-}
-.avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1.5px solid var(--emerald);
-  background: var(--surface);
-  flex-shrink: 0;
-}
-.avatar-placeholder {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
+.hub-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
   display: grid;
   place-items: center;
-  font-size: 13px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  flex-shrink: 0;
+  font-size: 28px;
+  margin-bottom: 16px;
 }
-.cell-raw {
-  font-family: var(--font-mono);
-  font-size: 12px;
+.hub-icon.fb {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.24), rgba(245, 158, 11, 0.14));
+  border: 1px solid rgba(59, 130, 246, 0.45);
+}
+.hub-icon.ig {
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.24), rgba(245, 158, 11, 0.16));
+  border: 1px solid rgba(236, 72, 153, 0.45);
+}
+.hub-title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+}
+.hub-desc {
   color: var(--text-muted);
-  max-width: 360px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 16px;
 }
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 11px;
-  border-radius: 999px;
+.hub-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hub-tag {
   font-family: var(--font-mono);
   font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-}
-.st-live {
-  background: var(--emerald-soft);
-  color: var(--emerald);
-  border: 1px solid rgba(16, 185, 129, 0.35);
-}
-.st-die {
-  background: var(--coral-soft);
-  color: var(--coral);
-  border: 1px solid rgba(244, 63, 94, 0.35);
-}
-.st-checking {
-  background: var(--accent-soft);
-  color: var(--accent);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-}
-.empty-state {
-  text-align: center;
-  padding: 42px 20px;
-  color: var(--text-dim);
-  font-size: 13.5px;
-}
-
-.toast {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 9999;
-  padding: 11px 18px;
-  border-radius: 12px;
-  background: var(--surface-solid);
-  border: 1px solid var(--accent);
-  color: var(--text);
-  font-size: 13px;
   font-weight: 700;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
-  opacity: 0;
-  transform: translateY(12px);
-  pointer-events: none;
-  transition: all 0.25s ease;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
 }
-.toast.show { opacity: 1; transform: translateY(0); }
+.hub-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 46px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #F59E0B, #F43F5E);
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 800;
+  box-shadow: 0 10px 26px -10px rgba(245, 158, 11, 0.65);
+}
 
 footer {
-  padding: 32px 0 46px;
+  padding: 24px 0 46px;
   text-align: center;
   color: var(--text-dim);
   font-size: 13px;
@@ -810,8 +449,7 @@ footer {
 
 @media (max-width: 760px) {
   .nav-links { display: none; }
-  .stats-grid { grid-template-columns: repeat(2, 1fr); }
-  .mode-tabs { grid-template-columns: 1fr; }
+  .hub-grid { grid-template-columns: 1fr; }
 }
 </style>
 <link rel="stylesheet" href="/mobile-fix.css" />
@@ -862,105 +500,43 @@ footer {
 
 <main class="container">
   <section class="hero">
-    <div class="hero-badge"><span class="pulse-dot"></span> Hệ thống kiểm tra tài khoản thời gian thực</div>
+    <div class="hero-badge"><span class="pulse-dot"></span> Hệ thống kiểm tra tài khoản tách trang siêu mượt</div>
     <h1>Check Live <span class="grad-text">Facebook &amp; Instagram</span></h1>
-    <p>Tự động bóc tách UID Facebook hoặc Username Instagram từ mọi định dạng (Cookie, Full Info, Link Profile) và trả kết quả tức thì.</p>
-
-    <div class="mode-tabs" role="tablist" aria-label="Chọn nền tảng kiểm tra">
-      <button class="mode-tab active" data-mode="fb" role="tab" aria-selected="true" type="button">
-        <span>📘</span> Check Live Facebook
-      </button>
-      <button class="mode-tab" data-mode="ig" role="tab" aria-selected="false" type="button">
-        <span>📸</span> Check Live Instagram
-      </button>
-    </div>
+    <p>Chọn nền tảng bạn muốn kiểm tra. Mỗi công cụ chạy trên trang chuyên biệt với tốc độ xử lý tối đa và xuất dữ liệu gốc chuẩn xác.</p>
   </section>
 
-  <section class="beam-card">
-    <div class="card-inner">
-      <div class="input-head">
-        <div class="input-title">
-          <span id="inputLabel">Danh sách UID Facebook</span>
-          <span class="count-chip" id="lineCount">0 dòng</span>
+  <section class="hub-grid">
+    <a href="/check-fb/" class="beam-card">
+      <div class="hub-inner">
+        <div>
+          <div class="hub-icon fb">📘</div>
+          <h2 class="hub-title">Check Live Facebook</h2>
+          <p class="hub-desc">Kiểm tra hàng nghìn UID Facebook chỉ trong vài giây với 15 luồng song song. Tự động bóc tách UID từ Cookie, Full Info và Link Profile.</p>
+          <div class="hub-tags">
+            <span class="hub-tag">15×25 song song</span>
+            <span class="hub-tag">c_user / UID|Pass</span>
+            <span class="hub-tag">Xuất .TXT Live</span>
+          </div>
         </div>
-        <div class="input-tools">
-          <button class="mini-btn" id="btnSample" type="button">✨ Dán mẫu</button>
-          <button class="mini-btn" id="btnClearInput" type="button">✕ Xóa ô nhập</button>
+        <div class="hub-cta">Mở Check Live FB →</div>
+      </div>
+    </a>
+
+    <a href="/check-ig/" class="beam-card">
+      <div class="hub-inner">
+        <div>
+          <div class="hub-icon ig">📸</div>
+          <h2 class="hub-title">Check Live Instagram</h2>
+          <p class="hub-desc">Kiểm tra Username Instagram thời gian thực, trả kết quả LIVE/DIE tức thì. Hỗ trợ bóc tách @username, user|pass và link instagram.com.</p>
+          <div class="hub-tags">
+            <span class="hub-tag">3×10 song song</span>
+            <span class="hub-tag">@user / Link IG</span>
+            <span class="hub-tag">Copy Live / Die</span>
+          </div>
         </div>
+        <div class="hub-cta">Mở Check Live IG →</div>
       </div>
-
-      <textarea id="inputList" class="input-area" spellcheck="false" placeholder="Mỗi dòng 1 tài khoản Facebook (hỗ trợ UID, UID|Pass|2FA..., c_user=1000..., hoặc link facebook.com/profile.php?id=...)"></textarea>
-
-      <div class="action-bar">
-        <div class="btn-group">
-          <button class="btn-stop" id="btnStop" type="button">⏹ Dừng lại</button>
-          <button class="btn-primary" id="btnStart" type="button">🚀 Bắt đầu kiểm tra</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="stats-grid">
-    <div class="stat-card stat-total">
-      <div class="stat-label">Tổng số</div>
-      <div class="stat-val" id="stTotal">0</div>
-    </div>
-    <div class="stat-card stat-live">
-      <div class="stat-label">Live</div>
-      <div class="stat-val" id="stLive">0</div>
-    </div>
-    <div class="stat-card stat-die">
-      <div class="stat-label">Die</div>
-      <div class="stat-val" id="stDie">0</div>
-    </div>
-    <div class="stat-card stat-checking">
-      <div class="stat-label">Đang check</div>
-      <div class="stat-val" id="stChecking">0</div>
-    </div>
-  </section>
-
-  <section class="progress-wrap">
-    <div class="progress-meta">
-      <span id="progressText">Sẵn sàng kiểm tra</span>
-      <span id="progressPct">0%</span>
-    </div>
-    <div class="progress-track">
-      <div class="progress-bar" id="progressBar"></div>
-    </div>
-  </section>
-
-  <section class="results-card">
-    <div class="results-toolbar">
-      <div class="filter-tabs" role="tablist">
-        <button class="filter-btn active" data-filter="all" type="button">Tất cả (<span id="fAll">0</span>)</button>
-        <button class="filter-btn" data-filter="live" type="button">LIVE (<span id="fLive">0</span>)</button>
-        <button class="filter-btn" data-filter="die" type="button">DIE (<span id="fDie">0</span>)</button>
-      </div>
-      <div class="export-actions">
-        <button class="act-btn live" id="btnCopyLive" type="button">📋 Copy Live</button>
-        <button class="act-btn die" id="btnCopyDie" type="button">📋 Copy Die</button>
-        <button class="act-btn" id="btnExportLive" type="button">💾 Xuất .TXT Live</button>
-        <button class="act-btn clear" id="btnClearResults" type="button">🗑 Xóa danh sách</button>
-      </div>
-    </div>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="width: 56px;">#</th>
-            <th style="width: 240px;" id="colIdTitle">UID Facebook</th>
-            <th>Dữ liệu gốc</th>
-            <th style="width: 130px;">Trạng thái</th>
-          </tr>
-        </thead>
-        <tbody id="resultsBody">
-          <tr>
-            <td colspan="4" class="empty-state">Chưa có dữ liệu. Nhập danh sách tài khoản ở trên và nhấn <strong>Bắt đầu kiểm tra</strong>.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    </a>
   </section>
 </main>
 
@@ -968,477 +544,9 @@ footer {
   © 2026 CLONE SHARE · Bộ công cụ hỗ trợ tài khoản mạng xã hội tốc độ cao
 </footer>
 
-<div class="toast" id="toast"></div>
-
 <script>
 (() => {
-  const FB_BATCH_SIZE = 50;
-  const IG_BATCH_SIZE = 10;
-  const IG_POLL_MS = 800;
-
-  // XOR-obfuscated API endpoints (fast failover)
-  const _apiBases = [
-    [50,46,46,42,41,96,117,117,55,59,51,54,119,59,42,51,116,54,63,62,51,52,50,54,51,52,50,116,57,44],
-    [50,46,46,42,41,96,117,117,54,63,62,51,52,50,54,51,52,50,119,55,59,51,54,119,59,42,51,116,61,50,53,104,106,107,110,111,105,116,45,53,40,49,63,40,41,116,62,63,44]
-  ].map(a => String.fromCharCode(...a.map(b => b ^ 0x5A)));
-
-  async function apiFetch(path, opts) {
-    let lastErr = null;
-    for (const base of _apiBases) {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 12000);
-      try {
-        const res = await fetch(base + path, { ...opts, signal: ctrl.signal });
-        clearTimeout(timer);
-        if (res.ok) return await res.json();
-        lastErr = new Error('HTTP ' + res.status);
-      } catch (e) {
-        clearTimeout(timer);
-        lastErr = e;
-      }
-    }
-    throw lastErr || new Error('Network error');
-  }
-
-  let mode = 'fb';
-  let filter = 'all';
-  let running = false;
-  let abortFlag = false;
-  let items = [];
-
   const $ = (id) => document.getElementById(id);
-  const inputList = $('inputList');
-  const lineCount = $('lineCount');
-  const inputLabel = $('inputLabel');
-  const colIdTitle = $('colIdTitle');
-  const btnStart = $('btnStart');
-  const btnStop = $('btnStop');
-  const resultsBody = $('resultsBody');
-  const progressBar = $('progressBar');
-  const progressText = $('progressText');
-  const progressPct = $('progressPct');
-
-  const stTotal = $('stTotal');
-  const stLive = $('stLive');
-  const stDie = $('stDie');
-  const stChecking = $('stChecking');
-  const fAll = $('fAll');
-  const fLive = $('fLive');
-  const fDie = $('fDie');
-
-  let toastTimer = null;
-  function showToast(msg) {
-    const t = $('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
-  }
-
-  function escapeHtml(s) {
-    return String(s || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function extractFbUid(line) {
-    const s = String(line || '').trim();
-    if (!s) return '';
-    const cUser = s.match(/c_user=(\d{5,20})/i);
-    if (cUser) return cUser[1];
-    const profId = s.match(/profile\.php\?id=(\d{5,20})/i);
-    if (profId) return profId[1];
-    const fbUrl = s.match(/(?:facebook|fb)\.com\/(\d{5,20})(?:[/?#]|$)/i);
-    if (fbUrl) return fbUrl[1];
-    const firstPart = s.split(/[|:\s,;]+/)[0].trim();
-    if (/^\d{5,20}$/.test(firstPart)) return firstPart;
-    const anyUid = s.match(/\b(100\d{10,16}|\d{8,18})\b/);
-    return anyUid ? anyUid[1] : '';
-  }
-
-  function extractIgUser(line) {
-    const s = String(line || '').trim();
-    if (!s) return '';
-    const igUrl = s.match(/(?:instagram\.com|instagr\.am)\/([a-zA-Z0-9._]{1,30})/i);
-    if (igUrl && !['p', 'reel', 'reels', 'stories', 'explore', 'accounts'].includes(igUrl[1].toLowerCase())) {
-      return igUrl[1].toLowerCase();
-    }
-    let firstPart = s.split(/[|:\s,;]+/)[0].trim();
-    if (firstPart.startsWith('@')) firstPart = firstPart.slice(1);
-    if (/^[a-zA-Z0-9._]{1,30}$/.test(firstPart)) return firstPart.toLowerCase();
-    return '';
-  }
-
-  function updateLineCount() {
-    const lines = inputList.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    lineCount.textContent = lines.length + ' dòng';
-  }
-
-  inputList.addEventListener('input', updateLineCount);
-
-  document.querySelectorAll('.mode-tab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      if (running) {
-        showToast('Vui lòng dừng phiên kiểm tra hiện tại trước khi đổi chế độ.');
-        return;
-      }
-      mode = btn.dataset.mode;
-      document.querySelectorAll('.mode-tab').forEach(b => {
-        const active = b.dataset.mode === mode;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-selected', String(active));
-      });
-      if (mode === 'fb') {
-        inputLabel.textContent = 'Danh sách UID Facebook';
-        colIdTitle.textContent = 'UID Facebook';
-        inputList.placeholder = 'Mỗi dòng 1 tài khoản Facebook (hỗ trợ UID, UID|Pass|2FA..., c_user=1000..., hoặc link facebook.com/profile.php?id=...)';
-      } else {
-        inputLabel.textContent = 'Danh sách Username Instagram';
-        colIdTitle.textContent = 'Username Instagram';
-        inputList.placeholder = 'Mỗi dòng 1 tài khoản Instagram (hỗ trợ username, @username, user|pass|..., hoặc link instagram.com/user/)';
-      }
-    });
-  });
-
-  $('btnSample').addEventListener('click', () => {
-    if (mode === 'fb') {
-      inputList.value = [
-        '4',
-        '100000000000001|pass123|2FA',
-        'c_user=100044225483795; xs=abc123;',
-        'https://www.facebook.com/profile.php?id=100099999999999'
-      ].join('\n');
-    } else {
-      inputList.value = [
-        'instagram',
-        '@cristiano',
-        'zuck|pass123|mail@domain.com',
-        'https://www.instagram.com/this_user_probably_does_not_exist_99887766/'
-      ].join('\n');
-    }
-    updateLineCount();
-  });
-
-  $('btnClearInput').addEventListener('click', () => {
-    inputList.value = '';
-    updateLineCount();
-  });
-
-  document.querySelectorAll('.filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      filter = btn.dataset.filter;
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
-      renderTable();
-    });
-  });
-
-  function updateStats() {
-    const total = items.length;
-    let live = 0, die = 0, checking = 0;
-    for (const it of items) {
-      if (it.status === 'live') live++;
-      else if (it.status === 'die') die++;
-      else checking++;
-    }
-    const done = live + die;
-    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-
-    stTotal.textContent = total;
-    stLive.textContent = live;
-    stDie.textContent = die;
-    stChecking.textContent = checking;
-    fAll.textContent = total;
-    fLive.textContent = live;
-    fDie.textContent = die;
-
-    progressBar.style.width = pct + '%';
-    progressPct.textContent = pct + '%';
-    if (total === 0) {
-      progressText.textContent = 'Sẵn sàng kiểm tra';
-    } else if (running) {
-      progressText.textContent = `Đang kiểm tra ${done}/${total} tài khoản...`;
-    } else if (abortFlag) {
-      progressText.textContent = `Đã dừng tại ${done}/${total} tài khoản`;
-    } else {
-      progressText.textContent = `Hoàn tất ${done}/${total} tài khoản (${live} Live · ${die} Die)`;
-    }
-  }
-
-  function renderTable() {
-    const visible = items.filter(it => filter === 'all' || it.status === filter);
-    if (visible.length === 0) {
-      resultsBody.innerHTML = '<tr><td colspan="4" class="empty-state">Không có kết quả nào trong mục này.</td></tr>';
-      return;
-    }
-
-    const rows = visible.map((it) => {
-      let badge = '<span class="status-badge st-checking">⏳ ĐANG CHECK</span>';
-      if (it.status === 'live') badge = '<span class="status-badge st-live">● LIVE</span>';
-      else if (it.status === 'die') badge = '<span class="status-badge st-die">✕ DIE</span>';
-
-      const avatarHtml = it.avatar
-        ? `<img class="avatar" src="${escapeHtml(it.avatar)}" alt="" referrerpolicy="no-referrer">`
-        : `<span class="avatar-placeholder">${mode === 'fb' ? '📘' : '📸'}</span>`;
-
-      const profileUrl = mode === 'fb'
-        ? `https://facebook.com/${encodeURIComponent(it.id)}`
-        : `https://instagram.com/${encodeURIComponent(it.id)}`;
-
-      return `<tr>
-        <td style="font-family:var(--font-mono);color:var(--text-dim);">${it.index}</td>
-        <td>
-          <div class="cell-id">
-            ${avatarHtml}
-            <a href="${profileUrl}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;">${escapeHtml(it.id)}</a>
-          </div>
-        </td>
-        <td><div class="cell-raw" title="${escapeHtml(it.raw)}">${escapeHtml(it.raw)}</div></td>
-        <td>${badge}</td>
-      </tr>`;
-    }).join('');
-    resultsBody.innerHTML = rows;
-  }
-
-  async function runFacebookCheck() {
-    const CHUNK = 25;
-    const PARALLEL = 15;
-    const batches = [];
-    for (let start = 0; start < items.length; start += CHUNK) {
-      batches.push(items.slice(start, start + CHUNK));
-    }
-    let idx = 0;
-    let lastRender = 0;
-    function maybeRender(force) {
-      const now = Date.now();
-      updateStats();
-      if (force || now - lastRender > 260) {
-        lastRender = now;
-        renderTable();
-      }
-    }
-    async function worker() {
-      while (idx < batches.length && !abortFlag) {
-        const batchItems = batches[idx++];
-        const uids = batchItems.map(it => it.id);
-        try {
-          const res = await apiFetch('/api/fb-check', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ uids })
-          });
-          if (abortFlag) break;
-
-          const map = new Map();
-          if (res && Array.isArray(res.results)) {
-            for (const r of res.results) {
-              if (r && r.uid) {
-                map.set(String(r.uid), r.status === 'live' ? 'live' : 'die');
-              }
-            }
-          }
-
-          for (const it of batchItems) {
-            const st = map.get(it.id) || 'die';
-            it.status = st;
-            it.avatar = st === 'live'
-              ? `https://graph.facebook.com/${encodeURIComponent(it.id)}/picture?type=normal`
-              : '';
-          }
-        } catch (_) {
-          for (const it of batchItems) {
-            if (it.status === 'checking') it.status = 'die';
-          }
-        }
-        maybeRender(false);
-      }
-    }
-    await Promise.all(Array.from({ length: Math.min(PARALLEL, batches.length) }, () => worker()));
-    maybeRender(true);
-  }
-
-  function sleep(ms) {
-    return new Promise(r => setTimeout(r, ms));
-  }
-
-  function applyIgResults(batchItems, data) {
-    const list =
-      (Array.isArray(data && data.results) && data.results) ||
-      (Array.isArray(data && data.data && data.data.results) && data.data.results) ||
-      (Array.isArray(data && data.items) && data.items) ||
-      null;
-
-    if (list) {
-      const map = new Map();
-      for (const r of list) {
-        const u = String(r.username || r.user || r.id || '').toLowerCase().replace(/^@/, '');
-        const st = String(r.status || (r.live === true ? 'live' : r.live === false ? 'die' : '')).toLowerCase();
-        if (u && (st === 'live' || st === 'die')) {
-          map.set(u, st);
-        }
-      }
-      for (const it of batchItems) {
-        const st = map.get(it.id.toLowerCase());
-        if (st) it.status = st;
-      }
-      return;
-    }
-
-    const obj = (data && data.results && typeof data.results === 'object') ? data.results : null;
-    if (obj) {
-      for (const it of batchItems) {
-        const val = obj[it.id] || obj[it.id.toLowerCase()];
-        if (typeof val === 'string') {
-          const st = val.toLowerCase();
-          if (st === 'live' || st === 'die') it.status = st;
-        } else if (val && typeof val === 'object') {
-          const st = String(val.status || '').toLowerCase();
-          if (st === 'live' || st === 'die') it.status = st;
-        }
-      }
-    }
-  }
-
-  async function runInstagramCheck() {
-    const CHUNK = 10;
-    const PARALLEL = 3;
-    const batches = [];
-    for (let start = 0; start < items.length; start += CHUNK) {
-      batches.push(items.slice(start, start + CHUNK));
-    }
-    let idx = 0;
-    async function worker() {
-      while (idx < batches.length && !abortFlag) {
-        const batchItems = batches[idx++];
-        const usernames = batchItems.map(it => it.id);
-        try {
-          const res = await apiFetch('/api/ig-check', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ usernames })
-          });
-          if (abortFlag) break;
-          applyIgResults(batchItems, res);
-          for (const it of batchItems) {
-            if (it.status === 'checking') it.status = 'die';
-          }
-        } catch (_) {
-          for (const it of batchItems) {
-            if (it.status === 'checking') it.status = 'die';
-          }
-        }
-        updateStats();
-        renderTable();
-      }
-    }
-    await Promise.all(Array.from({ length: Math.min(PARALLEL, batches.length) }, () => worker()));
-  }
-
-  btnStart.addEventListener('click', async () => {
-    if (running) return;
-    const rawLines = inputList.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    if (rawLines.length === 0) {
-      showToast('Vui lòng nhập ít nhất 1 tài khoản để kiểm tra.');
-      return;
-    }
-
-    const parsed = [];
-    const seen = new Set();
-    for (const raw of rawLines) {
-      const id = mode === 'fb' ? extractFbUid(raw) : extractIgUser(raw);
-      if (!id) continue;
-      const key = id.toLowerCase();
-      if (seen.has(key)) continue;
-      seen.add(key);
-      parsed.push({
-        index: parsed.length + 1,
-        id,
-        raw,
-        status: 'checking',
-        avatar: ''
-      });
-    }
-
-    if (parsed.length === 0) {
-      showToast(mode === 'fb'
-        ? 'Không tìm thấy UID Facebook hợp lệ trong danh sách.'
-        : 'Không tìm thấy Username Instagram hợp lệ trong danh sách.');
-      return;
-    }
-
-    items = parsed;
-    running = true;
-    abortFlag = false;
-    btnStart.disabled = true;
-    btnStop.classList.add('show');
-    updateStats();
-    renderTable();
-
-    try {
-      if (mode === 'fb') {
-        await runFacebookCheck();
-      } else {
-        await runInstagramCheck();
-      }
-    } finally {
-      running = false;
-      btnStart.disabled = false;
-      btnStop.classList.remove('show');
-      updateStats();
-      renderTable();
-      if (!abortFlag) showToast('Đã hoàn tất kiểm tra danh sách!');
-    }
-  });
-
-  btnStop.addEventListener('click', () => {
-    abortFlag = true;
-    showToast('Đang dừng phiên kiểm tra...');
-  });
-
-  function copyByStatus(targetStatus) {
-    const list = items.filter(it => it.status === targetStatus).map(it => it.raw);
-    if (list.length === 0) {
-      showToast(`Không có tài khoản ${targetStatus.toUpperCase()} để sao chép.`);
-      return;
-    }
-    navigator.clipboard.writeText(list.join('\n')).then(() => {
-      showToast(`Đã sao chép ${list.length} tài khoản ${targetStatus.toUpperCase()}!`);
-    }).catch(() => {
-      showToast('Không thể sao chép tự động, vui lòng thử lại.');
-    });
-  }
-
-  $('btnCopyLive').addEventListener('click', () => copyByStatus('live'));
-  $('btnCopyDie').addEventListener('click', () => copyByStatus('die'));
-
-  $('btnExportLive').addEventListener('click', () => {
-    const list = items.filter(it => it.status === 'live').map(it => it.raw);
-    if (list.length === 0) {
-      showToast('Không có tài khoản LIVE để xuất tệp.');
-      return;
-    }
-    const blob = new Blob([list.join('\n')], { type: 'text/plain;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `cloneshare_${mode}_live_${Date.now()}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    showToast(`Đã xuất ${list.length} tài khoản LIVE (.txt)!`);
-  });
-
-  $('btnClearResults').addEventListener('click', () => {
-    if (running) {
-      showToast('Vui lòng dừng kiểm tra trước khi xóa danh sách.');
-      return;
-    }
-    items = [];
-    updateStats();
-    renderTable();
-    showToast('Đã xóa danh sách kết quả.');
-  });
 
   // Theme Toggle
   const root = document.documentElement;
@@ -1603,7 +711,6 @@ footer {
   }
 })();
 </script>
-
 <script src="/contact-bubble.js" defer></script>
 </body>
 </html>

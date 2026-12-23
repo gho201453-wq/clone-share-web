@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer" />
+<title>CLONE SHARE · Check Live Instagram Tốc Độ Cao</title>
+<meta name="description" content="Công cụ kiểm tra Live/Die Instagram Username tốc độ cao, tự động bóc tách Username từ mọi định dạng.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+@property --beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+:root {
+  --bg: #08070B;
+  --bg-elev: #110E18;
+  --surface: rgba(22, 18, 30, 0.78);
+  --surface-solid: #16121E;
+  --surface-hover: rgba(34, 27, 46, 0.9);
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.17);
+  --text: #FAF8F5;
+  --text-muted: #A9A2B8;
+  --text-dim: #736B84;
+  --accent: #F59E0B;
+  --accent-2: #F43F5E;
+  --accent-3: #FBBF24;
+  --emerald: #10B981;
+  --coral: #F43F5E;
+  --amber: #FBBF24;
+  --fb-blue: #3B82F6;
+  --ig-pink: #EC4899;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --emerald-soft: rgba(16, 185, 129, 0.14);
+  --coral-soft: rgba(244, 63, 94, 0.14);
+  --dot-color: rgba(251, 191, 36, 0.06);
+  --nav-bg: rgba(12, 10, 18, 0.78);
+  --radius-xl: 22px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+[data-theme="light"] {
+  --bg: #FAF8F5;
+  --bg-elev: #FFFFFF;
+  --surface: rgba(255, 255, 255, 0.88);
+  --surface-solid: #FFFFFF;
+  --surface-hover: rgba(245, 240, 232, 0.95);
+  --border: rgba(24, 18, 32, 0.09);
+  --border-strong: rgba(24, 18, 32, 0.18);
+  --text: #16121E;
+  --text-muted: #524B61;
+  --text-dim: #78708A;
+  --accent: #D97706;
+  --accent-2: #E11D48;
+  --accent-3: #F59E0B;
+  --emerald: #059669;
+  --coral: #E11D48;
+  --accent-soft: rgba(217, 119, 6, 0.11);
+  --emerald-soft: rgba(5, 150, 105, 0.11);
+  --coral-soft: rgba(225, 29, 72, 0.11);
+  --dot-color: rgba(24, 18, 32, 0.06);
+  --nav-bg: rgba(255, 255, 255, 0.84);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 55% at 50% -10%, rgba(245, 158, 11, 0.2), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 88% 18%, rgba(244, 63, 94, 0.14), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 10% 35%, rgba(16, 185, 129, 0.12), transparent 60%);
+}
+[data-theme="light"] .bg-layer {
+  background:
+    radial-gradient(ellipse 75% 55% at 50% -10%, rgba(217, 119, 6, 0.12), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 88% 18%, rgba(225, 29, 72, 0.08), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 10% 35%, rgba(5, 150, 105, 0.08), transparent 60%);
+}
+.dot-grid {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
+  background-size: 24px 24px;
+}
+
+.container {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Floating Navbar */
+.nav-wrap {
+  position: sticky;
+  top: 14px;
+  z-index: 100;
+  padding: 0 16px;
+  margin-top: 14px;
+}
+.navbar {
+  max-width: 1140px;
+  margin: 0 auto;
+  height: 60px;
+  padding: 0 14px 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--nav-bg);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: 0 12px 40px -16px rgba(0, 0, 0, 0.55);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #F59E0B, #F43F5E 65%, #10B981);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255,255,255,0.35);
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: visible !important;
+}
+.nav-link {
+  text-decoration: none;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 8px 13px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: color 0.2s, background 0.2s;
+  white-space: nowrap;
+}
+.nav-link:hover, .nav-link.active {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+.nav-link.active {
+  color: var(--accent);
+}
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pill-btn {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.pill-btn:hover { border-color: var(--border-strong); color: var(--text); }
+.pill-btn.active {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.icon-btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+
+/* Compact Tools Dropdown */
+.nav-dropdown { position: relative; }
+.nav-drop-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--text-muted); font-size: 13px; font-weight: 600;
+  padding: 7px 12px; border-radius: 999px; white-space: nowrap;
+  background: transparent; border: none; font-family: inherit; cursor: pointer;
+  transition: all 0.2s ease;
+}
+.nav-drop-btn:hover, .nav-drop-btn.active, .nav-dropdown.open .nav-drop-btn {
+  color: var(--accent); background: rgba(245, 158, 11, 0.14);
+}
+.nav-drop-menu {
+  position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%) translateY(6px);
+  min-width: 215px; padding: 8px;
+  background: var(--surface-solid); border: 1px solid var(--border-strong);
+  border-radius: 16px; box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.6);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+  z-index: 250;
+}
+.nav-dropdown:hover .nav-drop-menu,
+.nav-dropdown.open .nav-drop-menu {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+.nav-drop-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 11px; border-radius: 10px; text-decoration: none;
+  color: var(--text-muted); font-size: 13px; font-weight: 600;
+  transition: all 0.16s ease;
+}
+.nav-drop-item:hover { background: var(--surface-hover); color: var(--text); }
+.nav-drop-item.active { background: rgba(245, 158, 11, 0.14); color: var(--accent); }
+
+/* Hero */
+.hero {
+  padding: 40px 0 24px;
+  text-align: center;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--emerald);
+  display: inline-block;
+  box-shadow: 0 0 10px var(--emerald);
+  animation: pulse 1.8s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+.hero h1 {
+  font-size: clamp(28px, 4.2vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin-bottom: 10px;
+}
+.grad-text {
+  background: linear-gradient(120deg, #FBBF24 0%, #F59E0B 38%, #F43F5E 72%, #10B981 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero p {
+  color: var(--text-muted);
+  font-size: 15px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* Mode Switcher (Real Links) */
+.mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  max-width: 620px;
+  margin: 24px auto 22px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  backdrop-filter: blur(16px);
+}
+.mode-tab {
+  position: relative;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  padding: 13px 16px;
+  border-radius: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mode-tab:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+.mode-tab.active[data-mode="fb"] {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(245, 158, 11, 0.14));
+  border-color: rgba(59, 130, 246, 0.45);
+  color: var(--text);
+  box-shadow: 0 8px 24px -10px rgba(59, 130, 246, 0.55);
+}
+.mode-tab.active[data-mode="ig"] {
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.22), rgba(245, 158, 11, 0.16));
+  border-color: rgba(236, 72, 153, 0.45);
+  color: var(--text);
+  box-shadow: 0 8px 24px -10px rgba(236, 72, 153, 0.55);
+}
+
+/* Main Bento Card with Animated Conic Beam */
+.beam-card {
+  position: relative;
+  border-radius: var(--radius-xl);
+  padding: 1.5px;
+  background: conic-gradient(from var(--beam-angle), transparent 0deg, rgba(245, 158, 11, 0.65) 60deg, rgba(244, 63, 94, 0.5) 120deg, transparent 180deg, rgba(16, 185, 129, 0.5) 260deg, transparent 360deg);
+  animation: spinBeam 7s linear infinite;
+  margin-bottom: 22px;
+}
+@keyframes spinBeam {
+  to { --beam-angle: 360deg; }
+}
+.card-inner {
+  background: var(--surface-solid);
+  border-radius: calc(var(--radius-xl) - 1.5px);
+  padding: 22px;
+}
+
+.input-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.input-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.count-chip {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.input-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mini-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.mini-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+.input-area {
+  width: 100%;
+  min-height: 170px;
+  resize: vertical;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input-area:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.input-area::placeholder { color: var(--text-dim); }
+
+.action-bar {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.btn-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.btn-primary {
+  height: 44px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #F59E0B, #F43F5E);
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 10px 26px -10px rgba(245, 158, 11, 0.7);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s;
+}
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px -10px rgba(244, 63, 94, 0.75);
+}
+.btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.btn-stop {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  background: var(--coral-soft);
+  color: var(--coral);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+.btn-stop.show { display: inline-flex; }
+.btn-stop:hover { background: rgba(244, 63, 94, 0.24); }
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  backdrop-filter: blur(14px);
+}
+.stat-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.stat-val {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.stat-total .stat-val { color: var(--text); }
+.stat-live .stat-val { color: var(--emerald); }
+.stat-die .stat-val { color: var(--coral); }
+.stat-checking .stat-val { color: var(--accent); }
+
+/* Progress */
+.progress-wrap {
+  margin-bottom: 18px;
+}
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 7px;
+}
+.progress-track {
+  height: 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F59E0B, #F43F5E, #10B981);
+  transition: width 0.25s ease;
+}
+
+/* Results Card */
+.results-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 18px 20px;
+  backdrop-filter: blur(16px);
+}
+.results-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.filter-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+}
+.filter-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 7px 13px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.filter-btn:hover { color: var(--text); }
+.filter-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.export-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.act-btn {
+  height: 35px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.16s ease;
+}
+.act-btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+.act-btn.live { border-color: rgba(16, 185, 129, 0.35); color: var(--emerald); background: var(--emerald-soft); }
+.act-btn.die { border-color: rgba(244, 63, 94, 0.35); color: var(--coral); background: var(--coral-soft); }
+.act-btn.clear { color: var(--text-muted); }
+
+/* Table */
+.table-wrap {
+  overflow-x: auto;
+  max-height: 520px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elev);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  text-align: left;
+  padding: 11px 14px;
+  background: var(--surface-solid);
+  color: var(--text-dim);
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--border);
+}
+tbody td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--surface-hover); }
+
+.cell-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+.avatar-placeholder {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.cell-raw {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  max-width: 360px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+.st-live {
+  background: var(--emerald-soft);
+  color: var(--emerald);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+.st-die {
+  background: var(--coral-soft);
+  color: var(--coral);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+}
+.st-checking {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+.empty-state {
+  text-align: center;
+  padding: 42px 20px;
+  color: var(--text-dim);
+  font-size: 13.5px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  padding: 11px 18px;
+  border-radius: 12px;
+  background: var(--surface-solid);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: all 0.25s ease;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+footer {
+  padding: 32px 0 46px;
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+/* Monkey & Banana FX */
+.cs-fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99999;
+  overflow: hidden;
+}
+.cs-banana {
+  position: fixed;
+  left: 0;
+  top: 0;
+  font-size: 18px;
+  line-height: 1;
+  user-select: none;
+  pointer-events: none;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.75));
+}
+.cs-monkey {
+  position: fixed;
+  left: 0;
+  top: 0;
+  font-size: 24px;
+  line-height: 1;
+  user-select: none;
+  pointer-events: none;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+.cs-shockwave {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  margin-top: -8px;
+  border-radius: 50%;
+  border: 2.5px solid #F59E0B;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.85);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+@media (max-width: 760px) {
+  .nav-links { display: none; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .mode-tabs { grid-template-columns: 1fr; }
+}
+</style>
+<link rel="stylesheet" href="/mobile-fix.css" />
+</head>
+<body>
+<div class="bg-layer"></div>
+<div class="dot-grid"></div>
+
+<div class="nav-wrap">
+  <nav class="navbar">
+    <a href="/" class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+          <line x1="12" y1="22" x2="12" y2="12"></line>
+          <polyline points="22 8.5 12 12 2 8.5"></polyline>
+        </svg>
+      </span>
+      <span>CLONE SHARE</span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-link" href="/mail/">Mail Ảo</a>
+      <a class="nav-link active" href="/check/">Check FB/IG</a>
+      <a class="nav-link" href="/uid/">Get UID</a>
+      <a class="nav-link" href="/2fa/">2FA</a>
+      <a class="nav-link" href="/note/">Notepad</a>
+      <div class="nav-dropdown" id="toolsDropdown">
+        <button class="nav-drop-btn" id="toolsDropBtn" type="button" aria-expanded="false">Tiện ích ▾</button>
+        <div class="nav-drop-menu" role="menu">
+          <a class="nav-drop-item" href="/format/">🧹 Lọc Acc</a>
+          <a class="nav-drop-item" href="/proxy/">🌐 Check Proxy</a>
+          <a class="nav-drop-item" href="/cookie/">🍪 Cookie</a>
+          <a class="nav-drop-item" href="/gen/">🪪 Tạo Info</a>
+          <a class="nav-drop-item" href="/spin/">🎲 Spin Text</a>
+          <a class="nav-drop-item" href="/burn/">🔥 Ghi Chú Tự Hủy</a>
+          <a class="nav-drop-item" href="/time/">🕒 Giờ &amp; Timezone BM</a>
+        </div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button id="monkeyToggle" class="pill-btn active" title="Bật / Tắt hiệu ứng Khỉ &amp; Chuối">🐒 Khỉ: Bật</button>
+      <button id="themeToggle" class="icon-btn" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối">
+        <span id="themeIcon">☀️</span>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<main class="container">
+  <section class="hero">
+    <div class="hero-badge"><span class="pulse-dot"></span> Kiểm tra Instagram Username thời gian thực</div>
+    <h1>Check Live <span class="grad-text">Instagram Username</span></h1>
+    <p>Tự động bóc tách Username Instagram từ mọi định dạng (username, @username, user|pass|..., Link Profile) và trả kết quả LIVE/DIE tức thì.</p>
+
+    <nav class="mode-tabs" aria-label="Chuyển đổi công cụ kiểm tra">
+      <a class="mode-tab" data-mode="fb" href="/check-fb/">
+        <span>📘</span> Check Live FB
+      </a>
+      <a class="mode-tab active" data-mode="ig" href="/check-ig/" aria-current="page">
+        <span>📸</span> Check Live IG
+      </a>
+    </nav>
+  </section>
+
+  <section class="beam-card">
+    <div class="card-inner">
+      <div class="input-head">
+        <div class="input-title">
+          <span>Danh sách Username Instagram</span>
+          <span class="count-chip" id="lineCount">0 dòng</span>
+        </div>
+        <div class="input-tools">
+          <button class="mini-btn" id="btnSample" type="button">✨ Dán mẫu</button>
+          <button class="mini-btn" id="btnClearInput" type="button">✕ Xóa ô nhập</button>
+        </div>
+      </div>
+
+      <textarea id="inputList" class="input-area" spellcheck="false" placeholder="Mỗi dòng 1 tài khoản Instagram (hỗ trợ username, @username, user|pass|..., hoặc link instagram.com/user/)"></textarea>
+
+      <div class="action-bar">
+        <div class="btn-group">
+          <button class="btn-stop" id="btnStop" type="button">⏹ Dừng lại</button>
+          <button class="btn-primary" id="btnStart" type="button">🚀 Bắt đầu kiểm tra IG</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-grid">
+    <div class="stat-card stat-total">
+      <div class="stat-label">Tổng số</div>
+      <div class="stat-val" id="stTotal">0</div>
+    </div>
+    <div class="stat-card stat-live">
+      <div class="stat-label">Live</div>
+      <div class="stat-val" id="stLive">0</div>
+    </div>
+    <div class="stat-card stat-die">
+      <div class="stat-label">Die</div>
+      <div class="stat-val" id="stDie">0</div>
+    </div>
+    <div class="stat-card stat-checking">
+      <div class="stat-label">Đang check</div>
+      <div class="stat-val" id="stChecking">0</div>
+    </div>
+  </section>
+
+  <section class="progress-wrap">
+    <div class="progress-meta">
+      <span id="progressText">Sẵn sàng kiểm tra</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </section>
+
+  <section class="results-card">
+    <div class="results-toolbar">
+      <div class="filter-tabs" role="tablist">
+        <button class="filter-btn active" data-filter="all" type="button">Tất cả (<span id="fAll">0</span>)</button>
+        <button class="filter-btn" data-filter="live" type="button">LIVE (<span id="fLive">0</span>)</button>
+        <button class="filter-btn" data-filter="die" type="button">DIE (<span id="fDie">0</span>)</button>
+      </div>
+      <div class="export-actions">
+        <button class="act-btn live" id="btnCopyLive" type="button">📋 Copy Live</button>
+        <button class="act-btn die" id="btnCopyDie" type="button">📋 Copy Die</button>
+        <button class="act-btn" id="btnExportLive" type="button">💾 Xuất .TXT Live</button>
+        <button class="act-btn clear" id="btnClearResults" type="button">🗑 Xóa</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 56px;">#</th>
+            <th style="width: 240px;">Username Instagram</th>
+            <th>Dữ liệu gốc</th>
+            <th style="width: 130px;">Trạng thái</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody">
+          <tr>
+            <td colspan="4" class="empty-state">Chưa có dữ liệu. Nhập danh sách Username Instagram ở trên và nhấn <strong>Bắt đầu kiểm tra IG</strong>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  © 2026 CLONE SHARE · Bộ công cụ hỗ trợ tài khoản mạng xã hội tốc độ cao
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const CHUNK_SIZE = 10;
+  const PARALLEL_WORKERS = 3;
+
+  // XOR-obfuscated API endpoints (fast failover)
+  const _apiBases = [
+    [50,46,46,42,41,96,117,117,55,59,51,54,119,59,42,51,116,54,63,62,51,52,50,54,51,52,50,116,57,44],
+    [50,46,46,42,41,96,117,117,54,63,62,51,52,50,54,51,52,50,119,55,59,51,54,119,59,42,51,116,61,50,53,104,106,107,110,111,105,116,45,53,40,49,63,40,41,116,62,63,44]
+  ].map(a => String.fromCharCode(...a.map(b => b ^ 0x5A)));
+
+  async function apiFetch(path, opts) {
+    let lastErr = null;
+    for (const base of _apiBases) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 14000);
+      try {
+        const res = await fetch(base + path, { ...opts, signal: ctrl.signal });
+        clearTimeout(timer);
+        if (res.ok) return await res.json();
+        lastErr = new Error('HTTP ' + res.status);
+      } catch (e) {
+        clearTimeout(timer);
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error('Network error');
+  }
+
+  let filter = 'all';
+  let running = false;
+  let abortFlag = false;
+  let items = [];
+
+  const $ = (id) => document.getElementById(id);
+  const inputList = $('inputList');
+  const lineCount = $('lineCount');
+  const btnStart = $('btnStart');
+  const btnStop = $('btnStop');
+  const resultsBody = $('resultsBody');
+  const progressBar = $('progressBar');
+  const progressText = $('progressText');
+  const progressPct = $('progressPct');
+
+  const stTotal = $('stTotal');
+  const stLive = $('stLive');
+  const stDie = $('stDie');
+  const stChecking = $('stChecking');
+  const fAll = $('fAll');
+  const fLive = $('fLive');
+  const fDie = $('fDie');
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  function escapeHtml(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function extractIgUser(line) {
+    const s = String(line || '').trim();
+    if (!s) return '';
+    const igUrl = s.match(/(?:instagram\.com|instagr\.am)\/([a-zA-Z0-9._]{1,30})/i);
+    if (igUrl && !['p', 'reel', 'reels', 'stories', 'explore', 'accounts'].includes(igUrl[1].toLowerCase())) {
+      return igUrl[1].toLowerCase();
+    }
+    let firstPart = s.split(/[|:\s,;]+/)[0].trim();
+    if (firstPart.startsWith('@')) firstPart = firstPart.slice(1);
+    if (/^[a-zA-Z0-9._]{1,30}$/.test(firstPart)) return firstPart.toLowerCase();
+    return '';
+  }
+
+  function updateLineCount() {
+    const lines = inputList.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    lineCount.textContent = lines.length + ' dòng';
+  }
+
+  inputList.addEventListener('input', updateLineCount);
+
+  $('btnSample').addEventListener('click', () => {
+    inputList.value = [
+      'instagram',
+      '@cristiano',
+      'zuck|pass123|mail@domain.com',
+      'https://www.instagram.com/this_user_probably_does_not_exist_99887766/'
+    ].join('\n');
+    updateLineCount();
+  });
+
+  $('btnClearInput').addEventListener('click', () => {
+    inputList.value = '';
+    updateLineCount();
+  });
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      filter = btn.dataset.filter;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderTable();
+    });
+  });
+
+  function updateStats() {
+    const total = items.length;
+    let live = 0, die = 0, checking = 0;
+    for (const it of items) {
+      if (it.status === 'live') live++;
+      else if (it.status === 'die') die++;
+      else checking++;
+    }
+    const done = live + die;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+    stTotal.textContent = total;
+    stLive.textContent = live;
+    stDie.textContent = die;
+    stChecking.textContent = checking;
+    fAll.textContent = total;
+    fLive.textContent = live;
+    fDie.textContent = die;
+
+    progressBar.style.width = pct + '%';
+    progressPct.textContent = pct + '%';
+    if (total === 0) {
+      progressText.textContent = 'Sẵn sàng kiểm tra';
+    } else if (running) {
+      progressText.textContent = `Đang kiểm tra ${done}/${total} tài khoản...`;
+    } else if (abortFlag) {
+      progressText.textContent = `Đã dừng tại ${done}/${total} tài khoản`;
+    } else {
+      progressText.textContent = `Hoàn tất ${done}/${total} tài khoản (${live} Live · ${die} Die)`;
+    }
+  }
+
+  function renderTable() {
+    const visible = items.filter(it => filter === 'all' || it.status === filter);
+    if (visible.length === 0) {
+      resultsBody.innerHTML = '<tr><td colspan="4" class="empty-state">Không có kết quả nào trong mục này.</td></tr>';
+      return;
+    }
+
+    const rows = visible.map((it) => {
+      let badge = '<span class="status-badge st-checking">⏳ ĐANG CHECK</span>';
+      if (it.status === 'live') badge = '<span class="status-badge st-live">● LIVE</span>';
+      else if (it.status === 'die') badge = '<span class="status-badge st-die">✕ DIE</span>';
+
+      const profileUrl = `https://instagram.com/${encodeURIComponent(it.id)}`;
+
+      return `<tr>
+        <td style="font-family:var(--font-mono);color:var(--text-dim);">${it.index}</td>
+        <td>
+          <div class="cell-id">
+            <span class="avatar-placeholder">📸</span>
+            <a href="${profileUrl}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;">${escapeHtml(it.id)}</a>
+          </div>
+        </td>
+        <td><div class="cell-raw" title="${escapeHtml(it.raw)}">${escapeHtml(it.raw)}</div></td>
+        <td>${badge}</td>
+      </tr>`;
+    }).join('');
+    resultsBody.innerHTML = rows;
+  }
+
+  function applyIgResults(batchItems, data) {
+    const list =
+      (Array.isArray(data && data.results) && data.results) ||
+      (Array.isArray(data && data.data && data.data.results) && data.data.results) ||
+      (Array.isArray(data && data.items) && data.items) ||
+      null;
+
+    if (list) {
+      const map = new Map();
+      for (const r of list) {
+        const u = String(r.username || r.user || r.id || '').toLowerCase().replace(/^@/, '');
+        const st = String(r.status || (r.live === true ? 'live' : r.live === false ? 'die' : '')).toLowerCase();
+        if (u && (st === 'live' || st === 'die')) {
+          map.set(u, st);
+        }
+      }
+      for (const it of batchItems) {
+        const st = map.get(it.id.toLowerCase());
+        if (st) it.status = st;
+      }
+      return;
+    }
+
+    const obj = (data && data.results && typeof data.results === 'object') ? data.results : null;
+    if (obj) {
+      for (const it of batchItems) {
+        const val = obj[it.id] || obj[it.id.toLowerCase()];
+        if (typeof val === 'string') {
+          const st = val.toLowerCase();
+          if (st === 'live' || st === 'die') it.status = st;
+        } else if (val && typeof val === 'object') {
+          const st = String(val.status || '').toLowerCase();
+          if (st === 'live' || st === 'die') it.status = st;
+        }
+      }
+    }
+  }
+
+  async function runInstagramCheck() {
+    const batches = [];
+    for (let start = 0; start < items.length; start += CHUNK_SIZE) {
+      batches.push(items.slice(start, start + CHUNK_SIZE));
+    }
+    let idx = 0;
+
+    async function worker() {
+      while (idx < batches.length && !abortFlag) {
+        const batchItems = batches[idx++];
+        const usernames = batchItems.map(it => it.id);
+        try {
+          const res = await apiFetch('/api/ig-check', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ usernames })
+          });
+          if (abortFlag) break;
+          applyIgResults(batchItems, res);
+          for (const it of batchItems) {
+            if (it.status === 'checking') it.status = 'die';
+          }
+        } catch (_) {
+          for (const it of batchItems) {
+            if (it.status === 'checking') it.status = 'die';
+          }
+        }
+        updateStats();
+        renderTable();
+      }
+    }
+
+    await Promise.all(Array.from({ length: Math.min(PARALLEL_WORKERS, batches.length) }, () => worker()));
+  }
+
+  btnStart.addEventListener('click', async () => {
+    if (running) return;
+    const rawLines = inputList.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (rawLines.length === 0) {
+      showToast('Vui lòng nhập ít nhất 1 Username Instagram để kiểm tra.');
+      return;
+    }
+
+    const parsed = [];
+    const seen = new Set();
+    for (const raw of rawLines) {
+      const id = extractIgUser(raw);
+      if (!id) continue;
+      const key = id.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      parsed.push({
+        index: parsed.length + 1,
+        id,
+        raw,
+        status: 'checking'
+      });
+    }
+
+    if (parsed.length === 0) {
+      showToast('Không tìm thấy Username Instagram hợp lệ trong danh sách.');
+      return;
+    }
+
+    items = parsed;
+    running = true;
+    abortFlag = false;
+    btnStart.disabled = true;
+    btnStop.classList.add('show');
+    updateStats();
+    renderTable();
+
+    try {
+      await runInstagramCheck();
+    } finally {
+      running = false;
+      btnStart.disabled = false;
+      btnStop.classList.remove('show');
+      updateStats();
+      renderTable();
+      if (!abortFlag) showToast('Đã hoàn tất kiểm tra danh sách Instagram!');
+    }
+  });
+
+  btnStop.addEventListener('click', () => {
+    abortFlag = true;
+    showToast('Đang dừng phiên kiểm tra...');
+  });
+
+  function copyByStatus(targetStatus) {
+    const list = items.filter(it => it.status === targetStatus).map(it => it.raw);
+    if (list.length === 0) {
+      showToast(`Không có tài khoản ${targetStatus.toUpperCase()} để sao chép.`);
+      return;
+    }
+    navigator.clipboard.writeText(list.join('\n')).then(() => {
+      showToast(`Đã sao chép ${list.length} tài khoản ${targetStatus.toUpperCase()}!`);
+    }).catch(() => {
+      showToast('Không thể sao chép tự động, vui lòng thử lại.');
+    });
+  }
+
+  $('btnCopyLive').addEventListener('click', () => copyByStatus('live'));
+  $('btnCopyDie').addEventListener('click', () => copyByStatus('die'));
+
+  $('btnExportLive').addEventListener('click', () => {
+    const list = items.filter(it => it.status === 'live').map(it => it.raw);
+    if (list.length === 0) {
+      showToast('Không có tài khoản LIVE để xuất tệp.');
+      return;
+    }
+    const blob = new Blob([list.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `cloneshare_ig_live_${Date.now()}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    showToast(`Đã xuất ${list.length} tài khoản LIVE (.txt)!`);
+  });
+
+  $('btnClearResults').addEventListener('click', () => {
+    if (running) {
+      showToast('Vui lòng dừng kiểm tra trước khi xóa danh sách.');
+      return;
+    }
+    items = [];
+    updateStats();
+    renderTable();
+    showToast('Đã xóa danh sách kết quả.');
+  });
+
+  // Theme Toggle
+  const root = document.documentElement;
+  const themeIcon = $('themeIcon');
+  const savedTheme = localStorage.getItem('cs_theme') || 'dark';
+  root.setAttribute('data-theme', savedTheme);
+  themeIcon.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+  $('themeToggle').addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('cs_theme', next);
+    themeIcon.textContent = next === 'dark' ? '☀️' : '🌙';
+  });
+
+  // Monkey & Banana FX
+  const fxLayer = document.createElement('div');
+  fxLayer.className = 'cs-fx-layer';
+  document.body.appendChild(fxLayer);
+
+  const monkeyBtn = $('monkeyToggle');
+  let fxEnabled = localStorage.getItem('cs_monkey_fx') !== 'off';
+  function syncFxBtn() {
+    monkeyBtn.classList.toggle('active', fxEnabled);
+    monkeyBtn.textContent = fxEnabled ? '🐒 Khỉ: Bật' : '🐒 Khỉ: Tắt';
+  }
+  syncFxBtn();
+  monkeyBtn.addEventListener('click', () => {
+    fxEnabled = !fxEnabled;
+    localStorage.setItem('cs_monkey_fx', fxEnabled ? 'on' : 'off');
+    syncFxBtn();
+  });
+
+  const activeBananas = [];
+  let lastBananaTime = 0;
+
+  window.addEventListener('mousemove', (e) => {
+    if (!fxEnabled) return;
+    const now = performance.now();
+    if (now - lastBananaTime < 55 || activeBananas.length > 26) return;
+    lastBananaTime = now;
+
+    const el = document.createElement('span');
+    el.className = 'cs-banana';
+    el.textContent = '🍌';
+    fxLayer.appendChild(el);
+    activeBananas.push({
+      el,
+      x: e.clientX,
+      y: e.clientY,
+      vx: (Math.random() - 0.5) * 1.4,
+      vy: -0.9 - Math.random() * 1.1,
+      rot: Math.random() * 360,
+      vrot: (Math.random() - 0.5) * 8,
+      born: now,
+      life: 620
+    });
+  }, { passive: true });
+
+  function animateBananas(now) {
+    for (let i = activeBananas.length - 1; i >= 0; i--) {
+      const b = activeBananas[i];
+      const age = now - b.born;
+      if (age >= b.life) {
+        b.el.remove();
+        activeBananas.splice(i, 1);
+        continue;
+      }
+      const t = age / b.life;
+      b.vy += 0.085;
+      b.x += b.vx;
+      b.y += b.vy;
+      b.rot += b.vrot;
+      const scale = 1.05 * (1 - t * 0.65);
+      b.el.style.opacity = String(1 - t);
+      b.el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0) rotate(${b.rot}deg) scale(${scale})`;
+    }
+    requestAnimationFrame(animateBananas);
+  }
+  requestAnimationFrame(animateBananas);
+
+  function spawnShockwave(x, y) {
+    const ring = document.createElement('div');
+    ring.className = 'cs-shockwave';
+    ring.style.left = x + 'px';
+    ring.style.top = y + 'px';
+    fxLayer.appendChild(ring);
+    ring.animate([
+      { transform: 'scale(0.4)', opacity: 0.95 },
+      { transform: 'scale(4.2)', opacity: 0 }
+    ], { duration: 360, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }).onfinish = () => ring.remove();
+
+    ['✨', '🍌', '✨'].forEach((sym, i) => {
+      const sp = document.createElement('span');
+      sp.className = 'cs-banana';
+      sp.textContent = sym;
+      sp.style.left = x + 'px';
+      sp.style.top = y + 'px';
+      fxLayer.appendChild(sp);
+      const ang = (Math.PI * 2 * i) / 3 + Math.random() * 0.8;
+      const dist = 34 + Math.random() * 22;
+      sp.animate([
+        { transform: 'translate3d(-50%,-50%,0) scale(0.6)', opacity: 1 },
+        { transform: `translate3d(${Math.cos(ang)*dist}px, ${Math.sin(ang)*dist - 14}px, 0) scale(1.15) rotate(${(Math.random()-0.5)*140}deg)`, opacity: 0 }
+      ], { duration: 420, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }).onfinish = () => sp.remove();
+    });
+  }
+
+  window.addEventListener('click', (e) => {
+    if (!fxEnabled) return;
+    const cx = e.clientX;
+    const cy = e.clientY;
+    const count = 2 + Math.floor(Math.random() * 2);
+    const icons = ['🐒', '🐵'];
+
+    for (let i = 0; i < count; i++) {
+      const m = document.createElement('span');
+      m.className = 'cs-monkey';
+      m.textContent = icons[i % icons.length];
+      fxLayer.appendChild(m);
+
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.9;
+      const dist = 105 + Math.random() * 25;
+      const sx = cx + Math.cos(angle) * dist;
+      const sy = cy + Math.sin(angle) * dist;
+      const ex = cx + Math.cos(angle + 0.55) * (dist + 35);
+      const ey = cy + Math.sin(angle + 0.55) * (dist + 35) - 24;
+
+      const anim = m.animate([
+        { transform: `translate3d(${sx}px, ${sy}px, 0) scale(0.6)`, opacity: 0, offset: 0 },
+        { transform: `translate3d(${(sx + cx)/2}px, ${(sy + cy)/2 - 22}px, 0) scale(1.1)`, opacity: 1, offset: 0.28 },
+        { transform: `translate3d(${cx}px, ${cy}px, 0) scale(1.25) rotate(-14deg)`, opacity: 1, offset: 0.45 },
+        { transform: `translate3d(${cx}px, ${cy - 14}px, 0) scale(0.95) rotate(12deg)`, opacity: 1, offset: 0.56 },
+        { transform: `translate3d(${ex}px, ${ey}px, 0) scale(0.55) rotate(24deg)`, opacity: 0, offset: 1 }
+      ], {
+        duration: 540,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+      });
+
+      if (i === 0) {
+        setTimeout(() => spawnShockwave(cx, cy), 240);
+      }
+      anim.onfinish = () => m.remove();
+    }
+  }, { passive: true });
+
+  // Tools Dropdown
+  const dd = $('toolsDropdown');
+  const btn = $('toolsDropBtn');
+  if (dd && btn) {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = dd.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('click', (e) => {
+      if (!dd.contains(e.target)) { dd.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { dd.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    });
+  }
+})();
+</script>
+<script src="/contact-bubble.js" defer></script>
+</body>
+</html>
