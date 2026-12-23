@@ -207,6 +207,80 @@ export default {
       return jsonResponse({ email, messages }, 200, corsHeaders);
     }
 
+    // Encrypted Short Note Storage API (POST/GET /api/note)
+    if (url.pathname === "/api/note") {
+      if (request.method === "POST") {
+        let body;
+        try {
+          body = await request.json();
+        } catch (_) {
+          return jsonResponse({ ok: false, error: "Dữ liệu không hợp lệ." }, 400, corsHeaders);
+        }
+
+        const payload = body && typeof body.payload === "string" ? body.payload : "";
+        if (!payload || payload.length > 100000) {
+          return jsonResponse(
+            { ok: false, error: "Nội dung ghi chú không hợp lệ hoặc vượt quá giới hạn." },
+            400,
+            corsHeaders
+          );
+        }
+
+        const rawTtl = Number(body && body.ttl);
+        const ttl =
+          !Number.isFinite(rawTtl) || rawTtl <= 0
+            ? 86400
+            : Math.min(2592000, Math.max(60, Math.floor(rawTtl)));
+
+        const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+        const rand = new Uint8Array(6);
+        crypto.getRandomValues(rand);
+        let id = "";
+        for (let i = 0; i < 6; i++) {
+          id += chars[rand[i] % chars.length];
+        }
+
+        const record = {
+          payload,
+          burn: !!(body && body.burn),
+          createdAt: Date.now(),
+        };
+        await env.MAIL_KV.put("note:" + id, JSON.stringify(record), {
+          expirationTtl: ttl,
+        });
+
+        return jsonResponse({ ok: true, id }, 200, corsHeaders);
+      }
+
+      if (request.method === "GET") {
+        const id = String(url.searchParams.get("id") || "").trim().toLowerCase();
+        if (!/^[a-z0-9]{4,12}$/.test(id)) {
+          return jsonResponse({ ok: false, error: "ID ghi chú không hợp lệ." }, 400, corsHeaders);
+        }
+
+        const data = await env.MAIL_KV.get("note:" + id, "json");
+        if (!data || typeof data.payload !== "string") {
+          return jsonResponse(
+            { ok: false, error: "Ghi chú không tồn tại hoặc đã tự hủy." },
+            404,
+            corsHeaders
+          );
+        }
+
+        if (data.burn === true) {
+          await env.MAIL_KV.delete("note:" + id);
+        }
+
+        return jsonResponse(
+          { ok: true, payload: data.payload, burn: !!data.burn },
+          200,
+          corsHeaders
+        );
+      }
+
+      return jsonResponse({ ok: false, error: "Method not allowed" }, 405, corsHeaders);
+    }
+
     return new Response("ledinhlinh.cv Mail API OK", { headers: corsHeaders });
   },
 };

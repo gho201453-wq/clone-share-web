@@ -1078,11 +1078,36 @@ body::after {
   renderTabs();
 
   // =========================================================================
-  // SHAREABLE ENCRYPTED TEMPORARY NOTE (AES-256-GCM + PBKDF2)
+  // SHAREABLE ENCRYPTED TEMPORARY NOTE (AES-GCM + PBKDF2 + SHORT LINKS)
   // =========================================================================
   const BURNED_KEY = 'cs_note_burned_ids_v1';
   const enc = new TextEncoder();
   const dec = new TextDecoder();
+
+  const _noteEndpoints = [
+    [50,46,46,42,41,96,117,117,55,59,51,54,119,59,42,51,116,54,63,62,51,52,50,54,51,52,50,116,57,44],
+    [50,46,46,42,41,96,117,117,54,63,62,51,52,50,54,51,52,50,119,55,59,51,54,119,59,42,51,116,61,50,53,104,106,107,110,111,105,116,45,53,40,49,63,40,41,116,62,63,44]
+  ].map(a => String.fromCharCode(...a.map(b => b ^ 0x5A)));
+
+  async function fetchNoteApi(path, opts) {
+    let lastErr = null;
+    for (const base of _noteEndpoints) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 4500);
+      try {
+        const res = await fetch(base + path, { ...opts, signal: ctrl.signal });
+        clearTimeout(timer);
+        const data = await res.json().catch(() => null);
+        if (data && typeof data.ok === 'boolean') {
+          return { status: res.status, data };
+        }
+      } catch (err) {
+        clearTimeout(timer);
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error('unavailable');
+  }
 
   function b64uEncode(bytes) {
     let bin = '';
@@ -1128,6 +1153,35 @@ body::after {
     );
   }
 
+  async function createShortEncryptedPayload(text, title, password, ttlMs, burn) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const exp = ttlMs > 0 ? Date.now() + ttlMs : 0;
+    const plain = JSON.stringify({ t: title || 'Ghi chú chia sẻ', c: text });
+
+    let key, shortKey = '', extra = {};
+    if (password) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      key = await derivePasswordKey(password, salt);
+      extra = { p: 1, s: b64uEncode(salt) };
+    } else {
+      const rawKey = crypto.getRandomValues(new Uint8Array(16));
+      key = await crypto.subtle.importKey('raw', rawKey, { name: 'AES-GCM' }, false, ['encrypt']);
+      shortKey = b64uEncode(rawKey);
+      extra = { p: 0 };
+    }
+
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(plain));
+    const payload = {
+      v: 2,
+      exp,
+      burn: !!burn,
+      iv: b64uEncode(iv),
+      d: b64uEncode(new Uint8Array(ct)),
+      ...extra
+    };
+    return { payloadStr: JSON.stringify(payload), shortKey };
+  }
+
   async function createEncryptedPayload(text, title, password, ttlMs, burn) {
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const noteId = b64uEncode(crypto.getRandomValues(new Uint8Array(9)));
@@ -1158,7 +1212,7 @@ body::after {
     return b64uEncode(enc.encode(JSON.stringify(payload)));
   }
 
-  async function decryptPayload(payload, password) {
+  async function decryptPayload(payload, password, externalKeyB64) {
     const iv = b64uDecode(payload.iv);
     const ct = b64uDecode(payload.d);
     let key;
@@ -1166,7 +1220,7 @@ body::after {
       const salt = b64uDecode(payload.s);
       key = await derivePasswordKey(password, salt);
     } else {
-      const rawKey = b64uDecode(payload.k);
+      const rawKey = b64uDecode(externalKeyB64 || payload.k);
       key = await crypto.subtle.importKey('raw', rawKey, { name: 'AES-GCM' }, false, ['decrypt']);
     }
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
@@ -1212,17 +1266,47 @@ body::after {
     }
     const btn = document.getElementById('generateShareBtn');
     btn.disabled = true;
-    btn.textContent = '⏳ Đang mã hóa AES-256-GCM...';
+    btn.textContent = '⏳ Đang mã hóa & tạo link ngắn...';
     try {
       const ttlMs = Number(shareExpirySelect.value) || 0;
-      const hashToken = await createEncryptedPayload(
-        tab.content,
-        tab.title,
-        sharePassInput.value,
-        ttlMs,
-        shareBurnCheck.checked
-      );
-      const url = `https://ledinhlinh.cv/note/#${hashToken}`;
+      const ttlSec = ttlMs > 0 ? Math.floor(ttlMs / 1000) : 2592000;
+      const password = sharePassInput.value;
+      const burn = shareBurnCheck.checked;
+
+      let url = '';
+      try {
+        const { payloadStr, shortKey } = await createShortEncryptedPayload(
+          tab.content,
+          tab.title,
+          password,
+          ttlMs,
+          burn
+        );
+        const res = await fetchNoteApi('/api/note', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ payload: payloadStr, ttl: ttlSec, burn })
+        });
+        if (res.data && res.data.ok && res.data.id) {
+          url = password
+            ? `https://ledinhlinh.cv/note/#s=${res.data.id}`
+            : `https://ledinhlinh.cv/note/#s=${res.data.id}.${shortKey}`;
+        }
+      } catch (_) {
+        url = '';
+      }
+
+      if (!url) {
+        const hashToken = await createEncryptedPayload(
+          tab.content,
+          tab.title,
+          password,
+          ttlMs,
+          burn
+        );
+        url = `https://ledinhlinh.cv/note/#${hashToken}`;
+      }
+
       shareLinkOutput.value = url;
       shareResultBox.classList.add('show');
       showToast('✓ Đã tạo link chia sẻ mã hóa!');
@@ -1276,7 +1360,7 @@ body::after {
     sharedSaveTabBtn.style.display = 'inline-flex';
 
     if (payload.burn) {
-      markBurned(payload.id);
+      if (payload.id) markBurned(payload.id);
       try { history.replaceState(null, '', location.pathname); } catch (_) {}
       sharedMetaEl.textContent = '🔥 Đã tự hủy link sau khi đọc';
     } else if (payload.exp > 0) {
@@ -1300,6 +1384,75 @@ body::after {
     currentSharedPayload = null;
     currentDecryptedNote = null;
 
+    // Short encrypted link: #s=<id> or #s=<id>.<shortKey>
+    if (raw.startsWith('s=')) {
+      const spec = raw.slice(2);
+      const dotIdx = spec.indexOf('.');
+      const shortId = (dotIdx === -1 ? spec : spec.slice(0, dotIdx)).trim().toLowerCase();
+      const shortKey = dotIdx === -1 ? '' : spec.slice(dotIdx + 1).trim();
+
+      try { history.replaceState(null, '', location.pathname); } catch (_) {}
+
+      if (!/^[a-z0-9]{4,12}$/.test(shortId)) {
+        sharedTitleEl.textContent = '⚠️ Link chia sẻ không hợp lệ';
+        showSharedError('Mã ghi chú không đúng định dạng.');
+        return;
+      }
+
+      sharedTitleEl.textContent = '⏳ Đang tải ghi chú mã hóa...';
+      let res;
+      try {
+        res = await fetchNoteApi('/api/note?id=' + encodeURIComponent(shortId), { method: 'GET' });
+      } catch (_) {
+        sharedTitleEl.textContent = '⚠️ Không thể kết nối máy chủ';
+        showSharedError('Không thể tải ghi chú lúc này. Vui lòng thử lại sau.');
+        return;
+      }
+
+      if (!res.data || !res.data.ok || typeof res.data.payload !== 'string') {
+        sharedTitleEl.textContent = '🔥 Ghi chú không tồn tại hoặc đã tự hủy';
+        showSharedError((res.data && res.data.error) || 'Ghi chú không tồn tại hoặc đã tự hủy.');
+        return;
+      }
+
+      let payload;
+      try {
+        payload = JSON.parse(res.data.payload);
+        if (!payload || !payload.iv || !payload.d) throw new Error('invalid');
+      } catch (_) {
+        sharedTitleEl.textContent = '⚠️ Dữ liệu ghi chú bị hỏng';
+        showSharedError('Không thể đọc dữ liệu mã hóa của ghi chú này.');
+        return;
+      }
+
+      if (payload.exp > 0 && Date.now() > payload.exp) {
+        sharedTitleEl.textContent = '⏰ Ghi chú đã hết hạn';
+        showSharedError('Link chia sẻ này đã quá thời gian tự xóa và không thể mở lại.');
+        return;
+      }
+
+      payload.burn = !!(res.data.burn || payload.burn);
+      currentSharedPayload = payload;
+
+      if (payload.p || !shortKey) {
+        sharedTitleEl.textContent = '🔒 Ghi chú được bảo vệ bằng mật khẩu';
+        sharedMetaEl.textContent = payload.burn ? '🔥 Đã xóa khỏi máy chủ sau khi tải' : 'AES-256-GCM + PBKDF2';
+        sharedPassRow.style.display = 'flex';
+        sharedPassInput.value = '';
+        sharedPassInput.focus();
+      } else {
+        try {
+          const noteObj = await decryptPayload(payload, '', shortKey);
+          revealDecryptedNote(noteObj, payload);
+        } catch (_) {
+          sharedTitleEl.textContent = '❌ Không thể giải mã';
+          showSharedError('Khóa giải mã trong link không hợp lệ hoặc dữ liệu đã bị thay đổi.');
+        }
+      }
+      return;
+    }
+
+    // Legacy full-hash encrypted link
     let payload;
     try {
       payload = JSON.parse(dec.decode(b64uDecode(raw)));
