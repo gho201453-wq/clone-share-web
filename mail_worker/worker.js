@@ -317,27 +317,40 @@ export default {
         }
 
         const usernames = rawList
-          .map((u) => String(u || "").trim())
+          .map((u) => String(u || "").trim().replace(/^@/, ""))
           .filter((u) => u.length > 0)
-          .slice(0, 100);
+          .slice(0, 30);
 
         if (usernames.length === 0) {
           return jsonResponse({ ok: false, error: "Không có username hợp lệ." }, 400, corsHeaders);
         }
 
         try {
-          const upstream = await fetch("https://api.hstockplus.com/api/tools/ig-check", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Origin": "https://hstockplus.com",
-              "Referer": "https://hstockplus.com/instagram-checker",
-              "User-Agent": "Mozilla/5.0",
-            },
-            body: JSON.stringify({ usernames }),
-          });
-          const data = await upstream.json();
-          return jsonResponse(data, upstream.status, corsHeaders);
+          const results = await Promise.all(
+            usernames.map(async (username) => {
+              try {
+                const upstream = await fetch("https://tools.dvpro.vn/check_usname_instagram/api.php", {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                  },
+                  body: JSON.stringify({ username }),
+                });
+                if (upstream.status === 429) {
+                  return { username, status: "rate_limit" };
+                }
+                const data = await upstream.json().catch(() => ({}));
+                const st = String(data && data.status || "").toUpperCase();
+                if (st === "LIVE") return { username, status: "live" };
+                if (st === "DIE") return { username, status: "die" };
+                return { username, status: "die" };
+              } catch (_) {
+                return { username, status: "die" };
+              }
+            })
+          );
+          return jsonResponse({ ok: true, taskStatus: "done", results }, 200, corsHeaders);
         } catch (_) {
           return jsonResponse({ ok: false, error: "Lỗi kết nối máy chủ kiểm tra." }, 502, corsHeaders);
         }

@@ -1301,31 +1301,49 @@ footer {
   }
 
   async function runInstagramCheck() {
-    for (let start = 0; start < items.length; start += IG_BATCH_SIZE) {
-      if (abortFlag) break;
-      const batchItems = items.slice(start, start + IG_BATCH_SIZE);
-      const usernames = batchItems.map(it => it.id);
-
-      let taskId = '';
-      try {
-        const createRes = await apiFetch('/api/ig-check', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ usernames })
-        });
-        applyIgResults(batchItems, createRes);
+    const CHUNK = 10;
+    const PARALLEL = 3;
+    const batches = [];
+    for (let start = 0; start < items.length; start += CHUNK) {
+      batches.push(items.slice(start, start + CHUNK));
+    }
+    let idx = 0;
+    async function worker() {
+      while (idx < batches.length && !abortFlag) {
+        const batchItems = batches[idx++];
+        const usernames = batchItems.map(it => it.id);
+        try {
+          const res = await apiFetch('/api/ig-check', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ usernames })
+          });
+          if (abortFlag) break;
+          applyIgResults(batchItems, res);
+          for (const it of batchItems) {
+            if (it.status === 'checking') it.status = 'die';
+          }
+        } catch (_) {
+          for (const it of batchItems) {
+            if (it.status === 'checking') it.status = 'die';
+          }
+        }
         updateStats();
         renderTable();
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(PARALLEL, batches.length) }, () => worker()));
+  }
 
-        taskId = String(
-          (createRes && (createRes.taskId || createRes.task_id || createRes.id)) ||
-          (createRes && createRes.data && (createRes.data.taskId || createRes.data.task_id || createRes.data.id)) ||
-          ''
-        ).trim();
+  async function _unusedOldIgBlock() {
+    if (false) {
+      let taskId = '';
+      try {
+        const createRes = null;
+        taskId = '';
       } catch (err) {
         showToast('API Instagram đang tạm hết hạn mức giờ (tối đa 10 acc/lượt). Vui lòng thử lại sau ít phút!');
         abortFlag = true;
-        break;
       }
 
       if (!taskId) {
