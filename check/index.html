@@ -1201,44 +1201,51 @@ footer {
   }
 
   async function runFacebookCheck() {
-    for (let start = 0; start < items.length; start += FB_BATCH_SIZE) {
-      if (abortFlag) break;
-      const batchItems = items.slice(start, start + FB_BATCH_SIZE);
-      const uids = batchItems.map(it => it.id);
+    const CHUNK = 12;
+    const PARALLEL = 5;
+    const batches = [];
+    for (let start = 0; start < items.length; start += CHUNK) {
+      batches.push(items.slice(start, start + CHUNK));
+    }
+    let idx = 0;
+    async function worker() {
+      while (idx < batches.length && !abortFlag) {
+        const batchItems = batches[idx++];
+        const uids = batchItems.map(it => it.id);
+        try {
+          const res = await apiFetch('/api/fb-check', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ uids })
+          });
+          if (abortFlag) break;
 
-      try {
-        const res = await apiFetch('/api/fb-check', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ uids })
-        });
-        if (abortFlag) break;
-
-        const map = new Map();
-        if (res && Array.isArray(res.results)) {
-          for (const r of res.results) {
-            if (r && r.uid) {
-              map.set(String(r.uid), r.status === 'live' ? 'live' : 'die');
+          const map = new Map();
+          if (res && Array.isArray(res.results)) {
+            for (const r of res.results) {
+              if (r && r.uid) {
+                map.set(String(r.uid), r.status === 'live' ? 'live' : 'die');
+              }
             }
           }
-        }
 
-        for (const it of batchItems) {
-          const st = map.get(it.id) || 'die';
-          it.status = st;
-          it.avatar = st === 'live'
-            ? `https://graph.facebook.com/${encodeURIComponent(it.id)}/picture?type=normal`
-            : '';
+          for (const it of batchItems) {
+            const st = map.get(it.id) || 'die';
+            it.status = st;
+            it.avatar = st === 'live'
+              ? `https://graph.facebook.com/${encodeURIComponent(it.id)}/picture?type=normal`
+              : '';
+          }
+        } catch (_) {
+          for (const it of batchItems) {
+            if (it.status === 'checking') it.status = 'die';
+          }
         }
-      } catch (_) {
-        for (const it of batchItems) {
-          if (it.status === 'checking') it.status = 'die';
-        }
+        updateStats();
+        renderTable();
       }
-
-      updateStats();
-      renderTable();
     }
+    await Promise.all(Array.from({ length: Math.min(PARALLEL, batches.length) }, () => worker()));
   }
 
   function sleep(ms) {
