@@ -1,0 +1,140 @@
+/* Universal Mobile Responsive Fix for ledinhlinh.cv */
+html, body {
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+}
+
+@media (max-width: 900px) {
+  body, .app-shell, .shell, .workspace-shell, .page-shell {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+
+  /* Compact wrapping navbar on mobile */
+  nav, header, .topbar, .navbar, .ws-bar {
+    height: auto !important;
+    min-height: 48px !important;
+    padding: 10px 12px !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    margin-left: 8px !important;
+    margin-right: 8px !important;
+  }
+
+  .nav-links, .nav-center, .nav-right, .hdr-right, .topbar-right, .ws-presets {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    max-width: 100% !important;
+  }
+
+  .nav-links a, .nav-btn, .drop-btn, .pill-btn {
+    padding: 6px 10px !important;
+    font-size: 12.5px !important;
+  }
+
+  /* Keep dropdown inside mobile screen */
+  .dropdown-menu, .nav-drop-menu, .util-menu {
+    position: fixed !important;
+    top: auto !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-width: calc(100vw - 24px) !important;
+    z-index: 9999 !important;
+  }
+
+  /* Stack all multi-column layouts to 1 clean column */
+  .grid, .mail-grid, .workspace-grid, .ws-grid, .split, .split-grid,
+  .bento, .bento-grid, .stats, .stats-grid, .grid-3, .grid-2,
+  .diff-grid, .clocks-grid, .qr-grid, .tools-grid, .hub-grid {
+    grid-template-columns: 1fr !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* Reset Bento col-spans on mobile */
+  [class*="col-span-"], .span-7, .span-5, .span-4, .span-8, .span-12, .bento-wide, .bento-tall {
+    grid-column: span 1 / span 1 !important;
+  }
+
+  /* Containers & padding */
+  .wrap, .container, .main, .content, .page-wrap {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Panes, lists & iframes */
+  .pane, .sidebar, .inbox-pane, .reader-pane, .ws-col {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    border-right: none !important;
+    overflow: visible !important;
+  }
+
+  .msg-list, .hist-list {
+    max-height: 320px !important;
+    overflow-y: auto !important;
+  }
+
+  .reader-frame, .ws-col iframe {
+    min-height: 420px !important;
+    height: 62vh !important;
+  }
+
+  /* Inputs, toolbars & buttons wrap cleanly */
+  .bar, .toolbar, .controls, .cta-row, .action-row, .tabs-row, .otp-banner {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  .email-input, input[type="text"], input[type="password"], textarea, select {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    font-size: 14px !important;
+  }
+
+  /* OTP digits fit small screens */
+  .otp-digits, .otp-tiles {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+  .otp-digit, .otp-tile {
+    width: 38px !important;
+    height: 46px !important;
+    font-size: 22px !important;
+  }
+
+  /* Tables scroll smoothly horizontally inside wrapper */
+  table {
+    display: block !important;
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  /* Modals fit mobile cleanly */
+  .modal-card, .modal-box, .key-modal-card {
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: 88dvh !important;
+    overflow-y: auto !important;
+  }
+
+  /* Floating contact bubble slightly more compact */
+  .cs-fab-wrap {
+    right: 12px !important;
+    bottom: 14px !important;
+  }
+  .cs-fab-btn {
+    width: 46px !important;
+    height: 46px !important;
+    font-size: 19px !important;
+  }
+}
