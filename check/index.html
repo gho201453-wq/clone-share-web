@@ -1335,62 +1335,6 @@ footer {
     await Promise.all(Array.from({ length: Math.min(PARALLEL, batches.length) }, () => worker()));
   }
 
-  async function _unusedOldIgBlock() {
-    if (false) {
-      let taskId = '';
-      try {
-        const createRes = null;
-        taskId = '';
-      } catch (err) {
-        showToast('API Instagram đang tạm hết hạn mức giờ (tối đa 10 acc/lượt). Vui lòng thử lại sau ít phút!');
-        abortFlag = true;
-      }
-
-      if (!taskId) {
-        for (const it of batchItems) {
-          if (it.status === 'checking') it.status = 'die';
-        }
-        updateStats();
-        renderTable();
-        continue;
-      }
-
-      let attempts = 0;
-      while (!abortFlag && attempts < 60) {
-        attempts++;
-        await sleep(IG_POLL_MS);
-        if (abortFlag) break;
-
-        try {
-          const pollRes = await apiFetch('/api/ig-check?id=' + encodeURIComponent(taskId), {
-            method: 'GET'
-          });
-          applyIgResults(batchItems, pollRes);
-          updateStats();
-          renderTable();
-
-          const status = String(
-            (pollRes && (pollRes.taskStatus || pollRes.status)) ||
-            (pollRes && pollRes.data && (pollRes.data.taskStatus || pollRes.data.status)) ||
-            ''
-          ).toLowerCase();
-
-          const allDone = batchItems.every(it => it.status === 'live' || it.status === 'die');
-          if (allDone || (status && status !== 'running' && status !== 'pending' && status !== 'queued')) {
-            for (const it of batchItems) {
-              if (it.status === 'checking') it.status = 'die';
-            }
-            updateStats();
-            renderTable();
-            break;
-          }
-        } catch (_) {
-          // Retry next poll interval
-        }
-      }
-    }
-  }
-
   btnStart.addEventListener('click', async () => {
     if (running) return;
     const rawLines = inputList.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
