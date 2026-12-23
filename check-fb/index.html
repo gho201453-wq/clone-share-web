@@ -828,6 +828,7 @@ footer {
           <span>Lọc trùng</span>
         </label>
         <button class="btn-filter" id="btnFilter" type="button">🧹 Lọc</button>
+        <button class="btn-filter" id="btnExtractUidOnly" type="button">🆔 Chỉ lấy UID</button>
         <button class="btn-check" id="btnStart" type="button">🚀 Check Live</button>
         <button class="btn-stop" id="btnStop" type="button">⏹ Dừng</button>
         <button class="btn-clear" id="btnClear" type="button">🗑 Xóa</button>
@@ -1154,6 +1155,29 @@ footer {
       showToast('Không thể sao chép tự động, vui lòng thử lại.');
     });
   }
+
+  $('btnExtractUidOnly').addEventListener('click', () => {
+    const rawLines = inputList.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (!rawLines.length) {
+      showToast('Chưa có dữ liệu để tách UID.');
+      return;
+    }
+    const dedup = chkDedup.checked;
+    const seen = new Set();
+    const uids = [];
+    for (const raw of rawLines) {
+      const uid = extractFbUid(raw);
+      if (!uid) continue;
+      if (dedup) {
+        if (seen.has(uid)) continue;
+        seen.add(uid);
+      }
+      uids.push(uid);
+    }
+    inputList.value = uids.join('\n');
+    updateLineCount();
+    showToast(`Đã chuyển đổi thành ${uids.length} UID!`);
+  });
 
   $('btnToggleUidOnly').addEventListener('click', () => {
     uidOnlyMode = !uidOnlyMode;
