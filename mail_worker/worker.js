@@ -34,7 +34,7 @@ export default {
       otp,
       date: new Date().toISOString(),
     });
-    await env.MAIL_KV.put(key, JSON.stringify(existing.slice(0, 20)), { expirationTtl: 86400 });
+    await env.MAIL_KV.put(key, JSON.stringify(existing.slice(0, 20)), { expirationTtl: 3600 });
   },
 
   async fetch(request, env) {
