@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="UTF-8">
@@ -972,7 +972,7 @@ footer {
 <script>
 (() => {
   const FB_BATCH_SIZE = 50;
-  const IG_BATCH_SIZE = 30;
+  const IG_BATCH_SIZE = 10;
   const IG_POLL_MS = 800;
 
   // XOR-obfuscated API endpoints (fast failover)
@@ -1201,13 +1201,22 @@ footer {
   }
 
   async function runFacebookCheck() {
-    const CHUNK = 12;
-    const PARALLEL = 5;
+    const CHUNK = 25;
+    const PARALLEL = 15;
     const batches = [];
     for (let start = 0; start < items.length; start += CHUNK) {
       batches.push(items.slice(start, start + CHUNK));
     }
     let idx = 0;
+    let lastRender = 0;
+    function maybeRender(force) {
+      const now = Date.now();
+      updateStats();
+      if (force || now - lastRender > 260) {
+        lastRender = now;
+        renderTable();
+      }
+    }
     async function worker() {
       while (idx < batches.length && !abortFlag) {
         const batchItems = batches[idx++];
@@ -1241,11 +1250,11 @@ footer {
             if (it.status === 'checking') it.status = 'die';
           }
         }
-        updateStats();
-        renderTable();
+        maybeRender(false);
       }
     }
     await Promise.all(Array.from({ length: Math.min(PARALLEL, batches.length) }, () => worker()));
+    maybeRender(true);
   }
 
   function sleep(ms) {
@@ -1312,13 +1321,10 @@ footer {
           (createRes && createRes.data && (createRes.data.taskId || createRes.data.task_id || createRes.data.id)) ||
           ''
         ).trim();
-      } catch (_) {
-        for (const it of batchItems) {
-          if (it.status === 'checking') it.status = 'die';
-        }
-        updateStats();
-        renderTable();
-        continue;
+      } catch (err) {
+        showToast('API Instagram đang tạm hết hạn mức giờ (tối đa 10 acc/lượt). Vui lòng thử lại sau ít phút!');
+        abortFlag = true;
+        break;
       }
 
       if (!taskId) {
