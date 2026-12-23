@@ -171,12 +171,13 @@ body::after {
 .nav-dropdown { position: relative; }
 .nav-drop-btn {
   display: inline-flex; align-items: center; gap: 5px;
-  color: var(--accent); font-size: 12.5px; font-weight: 700;
+  color: var(--text-muted); font-size: 12.5px; font-weight: 700;
   padding: 6px 11px; border-radius: 999px; white-space: nowrap;
-  background: var(--accent-soft); border: 1px solid rgba(245, 158, 11, 0.4);
+  background: var(--surface); border: 1px solid var(--border);
   font-family: inherit; cursor: pointer;
   transition: all 0.2s ease;
 }
+.nav-drop-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-hover); }
 .nav-drop-menu {
   position: absolute; top: calc(100% + 10px); left: 0; transform: translateY(6px);
   min-width: 220px; padding: 8px;
@@ -366,6 +367,238 @@ body::after {
   background: var(--coral-soft);
   color: var(--coral);
 }
+.btn-share-glow {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(16, 185, 129, 0.16));
+  border-color: rgba(251, 191, 36, 0.6);
+  color: var(--accent-bright);
+  box-shadow: 0 0 18px -4px rgba(245, 158, 11, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  animation: sharePulse 2.6s ease-in-out infinite;
+}
+.btn-share-glow:hover {
+  background: linear-gradient(135deg, #F59E0B, #D97706);
+  color: #16121E;
+  border-color: rgba(251, 191, 36, 0.85);
+  box-shadow: 0 0 26px -4px rgba(245, 158, 11, 0.72);
+}
+[data-theme="light"] .btn-share-glow {
+  color: #B45309;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(16, 185, 129, 0.12));
+}
+[data-theme="light"] .btn-share-glow:hover {
+  color: #16121E;
+}
+@keyframes sharePulse {
+  0%, 100% { box-shadow: 0 0 16px -4px rgba(245, 158, 11, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+  50% { box-shadow: 0 0 26px -2px rgba(245, 158, 11, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+}
+
+/* Shared Link Viewer Card */
+.shared-banner {
+  display: none;
+  flex-shrink: 0;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(15, 12, 22, 0.92) 55%, rgba(16, 185, 129, 0.1));
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  box-shadow: var(--shadow-lg), 0 0 32px -12px rgba(245, 158, 11, 0.35), var(--glass-sheen);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 16px 18px;
+  gap: 12px;
+  flex-direction: column;
+}
+[data-theme="light"] .shared-banner {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(255, 255, 255, 0.96) 55%, rgba(16, 185, 129, 0.08));
+}
+.shared-banner.show { display: flex; }
+.shared-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.shared-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--accent-bright);
+}
+[data-theme="light"] .shared-title { color: #B45309; }
+.shared-meta {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.shared-pass-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cs-input, .cs-select {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.cs-input:focus, .cs-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.cs-select option {
+  background: var(--surface-solid);
+  color: var(--text);
+}
+.shared-pass-row .cs-input { flex: 1; min-width: 200px; }
+.shared-content {
+  width: 100%;
+  max-height: 220px;
+  overflow: auto;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--pane-alt);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.shared-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.shared-err {
+  color: var(--coral);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+/* Cyber-Gold Glass Share Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(6, 5, 10, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-card {
+  width: 100%;
+  max-width: 490px;
+  border-radius: 22px;
+  background: var(--pane-bg);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  box-shadow: 0 28px 80px -16px rgba(0, 0, 0, 0.78), 0 0 40px -14px rgba(245, 158, 11, 0.35), var(--glass-sheen);
+  overflow: hidden;
+  animation: modalIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(16, 185, 129, 0.06));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.modal-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.modal-close {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  font-size: 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.16s ease;
+}
+.modal-close:hover { color: var(--coral); border-color: rgba(244, 63, 94, 0.45); background: var(--coral-soft); }
+.modal-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(244, 63, 94, 0.28);
+  background: var(--coral-soft);
+  cursor: pointer;
+  user-select: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+.check-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #F59E0B;
+  cursor: pointer;
+}
+.share-result-box {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 13px;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  background: var(--emerald-soft);
+}
+.share-result-box.show { display: flex; }
+.share-link-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.share-link-row .cs-input {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  flex: 1;
+}
 
 .save-badge {
   display: inline-flex;
@@ -467,8 +700,9 @@ body::after {
   <div class="top-left">
     <a href="/" class="nav-pill">← CLONE SHARE</a>
     <a href="/mail/" class="nav-pill hide-sm">Mail Ảo</a>
-    <a href="/check/" class="nav-pill accent-link hide-sm">Check FB/IG</a>
+    <a href="/check/" class="nav-pill hide-sm">Check FB/IG</a>
     <a href="/2fa/" class="nav-pill hide-sm">2FA</a>
+    <a href="/note/" class="nav-pill accent-link">Notepad</a>
     <div class="nav-dropdown" id="toolsDropdown">
       <button class="nav-drop-btn" id="toolsDropBtn" type="button" aria-expanded="false">Tiện ích ▾</button>
       <div class="nav-drop-menu" role="menu">
@@ -479,7 +713,6 @@ body::after {
         <a class="nav-drop-item" href="/spin/">🎲 Spin Text</a>
         <a class="nav-drop-item" href="/burn/">🔥 Ghi Chú Tự Hủy</a>
         <a class="nav-drop-item" href="/time/">🕒 Giờ &amp; Timezone BM</a>
-        <a class="nav-drop-item active" href="/note/">📝 Notepad Online</a>
       </div>
     </div>
   </div>
@@ -490,6 +723,24 @@ body::after {
 </header>
 
 <main class="shell">
+  <section id="sharedBanner" class="shared-banner" aria-live="polite">
+    <div class="shared-head">
+      <div class="shared-title" id="sharedTitle">🔐 Ghi chú được chia sẻ (AES-256-GCM)</div>
+      <div class="shared-meta" id="sharedMeta"></div>
+    </div>
+    <div id="sharedPassRow" class="shared-pass-row" style="display:none">
+      <input id="sharedPassInput" class="cs-input" type="password" placeholder="Nhập mật khẩu để giải mã ghi chú..." autocomplete="off">
+      <button id="sharedUnlockBtn" class="btn btn-accent" type="button">🔓 Giải mã</button>
+    </div>
+    <div id="sharedErr" class="shared-err" style="display:none"></div>
+    <pre id="sharedContent" class="shared-content" style="display:none"></pre>
+    <div class="shared-actions">
+      <button id="sharedCopyBtn" class="btn btn-accent" type="button" style="display:none">📋 Copy nội dung</button>
+      <button id="sharedSaveTabBtn" class="btn" type="button" style="display:none">💾 Lưu vào tab mới của tôi</button>
+      <button id="sharedCloseBtn" class="btn btn-danger" type="button">✕ Đóng</button>
+    </div>
+  </section>
+
   <div class="tabbar">
     <div id="tabsContainer" class="tabs-scroll"></div>
     <button id="addTabBtn" class="add-tab-btn" type="button">+ Thêm ghi chú</button>
@@ -499,6 +750,7 @@ body::after {
     <div class="toolbar">
       <div class="tool-group">
         <button id="copyAllBtn" class="btn btn-accent" type="button">📋 Copy tất cả</button>
+        <button id="shareLinkBtn" class="btn btn-share-glow" type="button">🔗 Chia sẻ Link</button>
         <button id="uploadBtn" class="btn" type="button">📂 Tải lên .TXT</button>
         <button id="downloadBtn" class="btn" type="button">💾 Tải xuống .TXT</button>
         <button id="dedupeBtn" class="btn" type="button">🧹 Xóa trùng dòng</button>
@@ -525,6 +777,43 @@ body::after {
     </div>
   </section>
 </main>
+
+<div id="shareModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title" id="shareModalTitle">🔗 Chia sẻ Ghi Chú Mã Hóa (AES-256-GCM)</div>
+      <button id="shareModalClose" class="modal-close" type="button" aria-label="Đóng">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-group">
+        <label class="field-label" for="sharePassInput">Mật khẩu bảo vệ (tùy chọn — để trống sẽ dùng khóa 256-bit ngẫu nhiên)</label>
+        <input id="sharePassInput" class="cs-input" type="password" placeholder="Nhập mật khẩu bảo vệ (không bắt buộc)..." autocomplete="new-password">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="shareExpirySelect">Thời gian tự xóa</label>
+        <select id="shareExpirySelect" class="cs-select">
+          <option value="600000">10 phút</option>
+          <option value="3600000" selected>1 giờ</option>
+          <option value="86400000">24 giờ</option>
+          <option value="604800000">7 ngày</option>
+          <option value="0">Không giới hạn</option>
+        </select>
+      </div>
+      <label class="check-row">
+        <input id="shareBurnCheck" type="checkbox" checked>
+        <span>🔥 Tự hủy sau 1 lần đọc</span>
+      </label>
+      <button id="generateShareBtn" class="btn btn-accent" type="button" style="justify-content:center; padding:11px 16px; font-size:13.5px;">🔐 Tạo Link Chia Sẻ</button>
+      <div id="shareResultBox" class="share-result-box">
+        <div class="field-label" style="color:var(--emerald);">✓ Link mã hóa đã sẵn sàng (dữ liệu mã hóa 100% trên trình duyệt):</div>
+        <div class="share-link-row">
+          <input id="shareLinkOutput" class="cs-input" type="text" readonly>
+          <button id="copyShareLinkBtn" class="btn btn-accent" type="button">📋 Copy Link</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div id="toast" class="cs-toast"></div>
 
@@ -787,6 +1076,320 @@ body::after {
   loadState();
   document.getElementById('noteArea').value = getActiveTab().content;
   renderTabs();
+
+  // =========================================================================
+  // SHAREABLE ENCRYPTED TEMPORARY NOTE (AES-256-GCM + PBKDF2)
+  // =========================================================================
+  const BURNED_KEY = 'cs_note_burned_ids_v1';
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+
+  function b64uEncode(bytes) {
+    let bin = '';
+    const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function b64uDecode(str) {
+    let s = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    const bin = atob(s);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function getBurnedIds() {
+    try {
+      const list = JSON.parse(localStorage.getItem(BURNED_KEY) || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (_) { return []; }
+  }
+
+  function markBurned(id) {
+    if (!id) return;
+    const list = getBurnedIds();
+    if (!list.includes(id)) {
+      list.push(id);
+      if (list.length > 300) list.splice(0, list.length - 300);
+      try { localStorage.setItem(BURNED_KEY, JSON.stringify(list)); } catch (_) {}
+    }
+  }
+
+  async function derivePasswordKey(password, salt) {
+    const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  }
+
+  async function createEncryptedPayload(text, title, password, ttlMs, burn) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const noteId = b64uEncode(crypto.getRandomValues(new Uint8Array(9)));
+    const exp = ttlMs > 0 ? Date.now() + ttlMs : 0;
+    const plain = JSON.stringify({ t: title || 'Ghi chú chia sẻ', c: text });
+
+    let key, extra = {};
+    if (password) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      key = await derivePasswordKey(password, salt);
+      extra = { p: 1, s: b64uEncode(salt) };
+    } else {
+      const rawKey = crypto.getRandomValues(new Uint8Array(32));
+      key = await crypto.subtle.importKey('raw', rawKey, { name: 'AES-GCM' }, false, ['encrypt']);
+      extra = { p: 0, k: b64uEncode(rawKey) };
+    }
+
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(plain));
+    const payload = {
+      v: 1,
+      id: noteId,
+      exp,
+      burn: !!burn,
+      iv: b64uEncode(iv),
+      d: b64uEncode(new Uint8Array(ct)),
+      ...extra
+    };
+    return b64uEncode(enc.encode(JSON.stringify(payload)));
+  }
+
+  async function decryptPayload(payload, password) {
+    const iv = b64uDecode(payload.iv);
+    const ct = b64uDecode(payload.d);
+    let key;
+    if (payload.p) {
+      const salt = b64uDecode(payload.s);
+      key = await derivePasswordKey(password, salt);
+    } else {
+      const rawKey = b64uDecode(payload.k);
+      key = await crypto.subtle.importKey('raw', rawKey, { name: 'AES-GCM' }, false, ['decrypt']);
+    }
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+    return JSON.parse(dec.decode(pt));
+  }
+
+  // Share Modal Controls
+  const shareModal = document.getElementById('shareModal');
+  const sharePassInput = document.getElementById('sharePassInput');
+  const shareExpirySelect = document.getElementById('shareExpirySelect');
+  const shareBurnCheck = document.getElementById('shareBurnCheck');
+  const shareResultBox = document.getElementById('shareResultBox');
+  const shareLinkOutput = document.getElementById('shareLinkOutput');
+
+  function openShareModal() {
+    const tab = getActiveTab();
+    if (!tab.content.trim()) {
+      showToast('⚠️ Ghi chú đang trống, hãy nhập nội dung trước!');
+      noteArea.focus();
+      return;
+    }
+    shareResultBox.classList.remove('show');
+    shareLinkOutput.value = '';
+    sharePassInput.value = '';
+    shareModal.classList.add('open');
+  }
+
+  function closeShareModal() {
+    shareModal.classList.remove('open');
+  }
+
+  document.getElementById('shareLinkBtn').addEventListener('click', openShareModal);
+  document.getElementById('shareModalClose').addEventListener('click', closeShareModal);
+  shareModal.addEventListener('click', (e) => {
+    if (e.target === shareModal) closeShareModal();
+  });
+
+  document.getElementById('generateShareBtn').addEventListener('click', async () => {
+    const tab = getActiveTab();
+    if (!tab.content.trim()) {
+      showToast('⚠️ Ghi chú đang trống!');
+      return;
+    }
+    const btn = document.getElementById('generateShareBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Đang mã hóa AES-256-GCM...';
+    try {
+      const ttlMs = Number(shareExpirySelect.value) || 0;
+      const hashToken = await createEncryptedPayload(
+        tab.content,
+        tab.title,
+        sharePassInput.value,
+        ttlMs,
+        shareBurnCheck.checked
+      );
+      const url = `https://ledinhlinh.cv/note/#${hashToken}`;
+      shareLinkOutput.value = url;
+      shareResultBox.classList.add('show');
+      showToast('✓ Đã tạo link chia sẻ mã hóa!');
+    } catch (_) {
+      showToast('❌ Lỗi mã hóa trên trình duyệt!');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🔐 Tạo Link Chia Sẻ';
+    }
+  });
+
+  document.getElementById('copyShareLinkBtn').addEventListener('click', async () => {
+    const link = shareLinkOutput.value;
+    if (!link) return;
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch (_) {
+      shareLinkOutput.select();
+      document.execCommand('copy');
+    }
+    showToast('✓ Đã copy link chia sẻ!');
+  });
+
+  // Shared Link Viewer
+  const sharedBanner = document.getElementById('sharedBanner');
+  const sharedTitleEl = document.getElementById('sharedTitle');
+  const sharedMetaEl = document.getElementById('sharedMeta');
+  const sharedPassRow = document.getElementById('sharedPassRow');
+  const sharedPassInput = document.getElementById('sharedPassInput');
+  const sharedErr = document.getElementById('sharedErr');
+  const sharedContentEl = document.getElementById('sharedContent');
+  const sharedCopyBtn = document.getElementById('sharedCopyBtn');
+  const sharedSaveTabBtn = document.getElementById('sharedSaveTabBtn');
+
+  let currentSharedPayload = null;
+  let currentDecryptedNote = null;
+
+  function showSharedError(msg) {
+    sharedErr.textContent = msg;
+    sharedErr.style.display = 'block';
+  }
+
+  function revealDecryptedNote(noteObj, payload) {
+    currentDecryptedNote = noteObj;
+    sharedTitleEl.textContent = `🔓 ${noteObj.t || 'Ghi chú chia sẻ'}`;
+    sharedPassRow.style.display = 'none';
+    sharedErr.style.display = 'none';
+    sharedContentEl.textContent = noteObj.c || '';
+    sharedContentEl.style.display = 'block';
+    sharedCopyBtn.style.display = 'inline-flex';
+    sharedSaveTabBtn.style.display = 'inline-flex';
+
+    if (payload.burn) {
+      markBurned(payload.id);
+      try { history.replaceState(null, '', location.pathname); } catch (_) {}
+      sharedMetaEl.textContent = '🔥 Đã tự hủy link sau khi đọc';
+    } else if (payload.exp > 0) {
+      sharedMetaEl.textContent = '⏳ Hết hạn lúc: ' + new Date(payload.exp).toLocaleString('vi-VN');
+    } else {
+      sharedMetaEl.textContent = '🔐 Giải mã cục bộ AES-256-GCM';
+    }
+  }
+
+  async function inspectHashLink() {
+    const raw = (location.hash || '').replace(/^#/, '').trim();
+    if (!raw) return;
+
+    sharedBanner.classList.add('show');
+    sharedPassRow.style.display = 'none';
+    sharedErr.style.display = 'none';
+    sharedContentEl.style.display = 'none';
+    sharedCopyBtn.style.display = 'none';
+    sharedSaveTabBtn.style.display = 'none';
+    sharedMetaEl.textContent = '';
+    currentSharedPayload = null;
+    currentDecryptedNote = null;
+
+    let payload;
+    try {
+      payload = JSON.parse(dec.decode(b64uDecode(raw)));
+      if (!payload || payload.v !== 1 || !payload.iv || !payload.d) throw new Error('invalid');
+    } catch (_) {
+      sharedTitleEl.textContent = '⚠️ Link chia sẻ không hợp lệ';
+      showSharedError('Dữ liệu mã hóa trong link bị hỏng hoặc không đúng định dạng.');
+      return;
+    }
+
+    if (payload.burn && getBurnedIds().includes(payload.id)) {
+      sharedTitleEl.textContent = '🔥 Ghi chú đã tự hủy';
+      try { history.replaceState(null, '', location.pathname); } catch (_) {}
+      showSharedError('Ghi chú này đã được mở và tự hủy trước đó trên trình duyệt này.');
+      return;
+    }
+
+    if (payload.exp > 0 && Date.now() > payload.exp) {
+      sharedTitleEl.textContent = '⏰ Ghi chú đã hết hạn';
+      showSharedError('Link chia sẻ này đã quá thời gian tự xóa và không thể mở lại.');
+      return;
+    }
+
+    currentSharedPayload = payload;
+    if (payload.p) {
+      sharedTitleEl.textContent = '🔒 Ghi chú được bảo vệ bằng mật khẩu';
+      sharedMetaEl.textContent = payload.burn ? '🔥 Tự hủy sau 1 lần đọc' : 'AES-256-GCM + PBKDF2';
+      sharedPassRow.style.display = 'flex';
+      sharedPassInput.value = '';
+      sharedPassInput.focus();
+    } else {
+      try {
+        const noteObj = await decryptPayload(payload, '');
+        revealDecryptedNote(noteObj, payload);
+      } catch (_) {
+        sharedTitleEl.textContent = '❌ Không thể giải mã';
+        showSharedError('Khóa giải mã không hợp lệ hoặc dữ liệu đã bị thay đổi.');
+      }
+    }
+  }
+
+  async function tryUnlockShared() {
+    if (!currentSharedPayload) return;
+    const pwd = sharedPassInput.value;
+    if (!pwd) {
+      showSharedError('Vui lòng nhập mật khẩu để giải mã.');
+      return;
+    }
+    try {
+      const noteObj = await decryptPayload(currentSharedPayload, pwd);
+      revealDecryptedNote(noteObj, currentSharedPayload);
+    } catch (_) {
+      showSharedError('❌ Mật khẩu không chính xác. Vui lòng thử lại.');
+    }
+  }
+
+  document.getElementById('sharedUnlockBtn').addEventListener('click', tryUnlockShared);
+  sharedPassInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') tryUnlockShared();
+  });
+
+  sharedCopyBtn.addEventListener('click', async () => {
+    if (!currentDecryptedNote) return;
+    try {
+      await navigator.clipboard.writeText(currentDecryptedNote.c || '');
+    } catch (_) {}
+    showToast('✓ Đã copy nội dung ghi chú chia sẻ!');
+  });
+
+  sharedSaveTabBtn.addEventListener('click', () => {
+    if (!currentDecryptedNote) return;
+    const newTab = {
+      id: uid(),
+      title: (currentDecryptedNote.t || 'Ghi chú chia sẻ').slice(0, 40),
+      content: currentDecryptedNote.c || ''
+    };
+    tabs.push(newTab);
+    selectTab(newTab.id);
+    showToast('✓ Đã lưu vào tab mới của bạn!');
+  });
+
+  document.getElementById('sharedCloseBtn').addEventListener('click', () => {
+    sharedBanner.classList.remove('show');
+    if (location.hash) {
+      try { history.replaceState(null, '', location.pathname); } catch (_) {}
+    }
+  });
+
+  window.addEventListener('hashchange', inspectHashLink);
+  inspectHashLink();
 
   // Monkey & Banana FX
   let monkeyOn = localStorage.getItem('cs_monkey_fx') !== 'off';
