@@ -1,123 +1,396 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="light">
+<html lang="vi" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mail — ledinhlinh.cv</title>
-  <link rel="icon" type="image/png" href="/icon.png" />
+  <title>Mail Ảo @ledinhlinh.cv — Nhận OTP Siêu Tốc</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #fafafa; --surface: #ffffff; --border: #e4e4e7;
-      --text: #09090b; --muted: #52525b; --accent: #18181b; --accent-fg: #ffffff; --ok: #15803d;
+      --bg: #050816;
+      --surface: rgba(15, 23, 48, 0.68);
+      --surface2: rgba(20, 30, 62, 0.85);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-glow: rgba(56, 189, 248, 0.5);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #818cf8;
+      --accent3: #f472b6;
+      --green: #34d399;
+      --shadow: 0 20px 55px rgba(0, 0, 0, 0.45);
     }
-    [data-theme="dark"] {
-      --bg: #09090b; --surface: #111113; --border: #27272a;
-      --text: #fafafa; --muted: #a1a1aa; --accent: #fafafa; --accent-fg: #09090b; --ok: #22c55e;
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: rgba(255, 255, 255, 0.78);
+      --surface2: rgba(255, 255, 255, 0.96);
+      --border: rgba(15, 23, 42, 0.10);
+      --border-glow: rgba(14, 165, 233, 0.45);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent2: #6366f1;
+      --accent3: #ec4899;
+      --green: #059669;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.10);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
-    a { color: inherit; text-decoration: none; }
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100vh; overflow-x: hidden;
+      transition: background 0.3s, color 0.3s;
+    }
 
-    header { border-bottom: 1px solid var(--border); background: var(--surface); }
-    .nav { max-width: 1080px; margin: 0 auto; padding: 0 20px; height: 56px; display: flex; align-items: center; justify-content: space-between; }
-    .brand { font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    .aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(95px); opacity: 0.32; animation: drift 15s ease-in-out infinite alternate; }
+    .o1 { width: 460px; height: 460px; background: #0ea5e9; top: -120px; left: -100px; }
+    .o2 { width: 440px; height: 440px; background: #6366f1; bottom: -120px; right: -100px; animation-delay: -6s; }
+    .o3 { width: 300px; height: 300px; background: #ec4899; top: 40%; left: 55%; opacity: 0.2; animation-delay: -10s; }
+    @keyframes drift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, -30px) scale(1.1); }
+    }
+
+    .wrap { position: relative; z-index: 2; max-width: 1180px; margin: 0 auto; padding: 14px 18px 48px; }
+
+    /* Top Nav */
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 18px; border-radius: 18px;
+      background: var(--surface); border: 1px solid var(--border);
+      backdrop-filter: blur(18px); box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; font-size: 15px; }
+    .brand-logo {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3));
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 13px;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+    }
+    .hdr-right { display: flex; align-items: center; gap: 10px; }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35); color: var(--green);
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(52,211,153,0.75); }
+      70% { box-shadow: 0 0 0 9px rgba(52,211,153,0); }
+      100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); }
+    }
+
+    /* Controls Panel */
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      backdrop-filter: blur(18px); border-radius: 20px; padding: 16px 18px;
+      box-shadow: var(--shadow); margin-bottom: 16px;
+    }
+    .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .email-input {
+      flex: 1; min-width: 240px;
+      font-family: "JetBrains Mono", monospace; font-size: 15px; font-weight: 700;
+      padding: 12px 16px; border-radius: 13px;
+      background: var(--surface2); color: var(--text);
+      border: 1px solid var(--border); outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .email-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,0.2); }
+
     .btn {
-      padding: 7px 13px; border-radius: 7px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer;
+      padding: 11px 16px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface2); color: var(--text);
+      font-family: inherit; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 7px;
     }
-    .btn:hover { background: var(--bg); }
-    .btn.solid { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+    .btn:hover { transform: translateY(-2px); border-color: var(--border-glow); box-shadow: 0 8px 22px rgba(56,189,248,0.16); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; border: none;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+    }
+    .btn-primary:hover { box-shadow: 0 12px 30px rgba(56, 189, 248, 0.48); }
+    .btn-danger:hover { border-color: rgba(244, 63, 94, 0.55); color: #fb7185; }
 
-    .main { max-width: 1080px; width: 100%; margin: 24px auto; padding: 0 20px; flex: 1; display: flex; flex-direction: column; gap: 16px; }
-    .addr-bar {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-      padding: 16px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    /* History Chips */
+    .hist { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+    .hist-lbl { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .chip {
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-family: "JetBrains Mono", monospace;
+      background: rgba(148, 163, 184, 0.10); border: 1px solid var(--border); color: var(--muted);
+      cursor: pointer; transition: all 0.2s;
     }
-    .addr-input {
-      flex: 1; min-width: 240px; padding: 9px 12px; border-radius: 7px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--text);
-      font-family: Consolas, monospace; font-size: 14px; font-weight: 700;
-    }
-    .status { font-size: 12.5px; color: var(--muted); padding: 0 2px; }
+    .chip:hover, .chip.active { color: var(--text); border-color: var(--accent); background: rgba(56,189,248,0.16); }
 
-    .split {
-      display: grid; grid-template-columns: 340px 1fr; gap: 16px; flex: 1; min-height: 420px;
+    /* Status line */
+    .status-row {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      margin-top: 12px; font-size: 12.5px; color: var(--muted);
     }
-    @media (max-width: 780px) { .split { grid-template-columns: 1fr; } }
+
+    /* Main Inbox Grid */
+    .grid { display: grid; grid-template-columns: 350px 1fr; gap: 16px; min-height: 560px; }
     .pane {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-      display: flex; flex-direction: column; overflow: hidden;
+      background: var(--surface); border: 1px solid var(--border);
+      backdrop-filter: blur(18px); border-radius: 20px; overflow: hidden;
+      display: flex; flex-direction: column; box-shadow: var(--shadow);
     }
     .pane-hdr {
-      padding: 12px 14px; border-bottom: 1px solid var(--border);
-      font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; align-items: center;
+      padding: 13px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-weight: 700; font-size: 14px; background: rgba(148, 163, 184, 0.05);
     }
-    .list { overflow-y: auto; flex: 1; }
-    .row {
-      padding: 12px 14px; border-bottom: 1px solid var(--border); cursor: pointer;
+    .badge-cnt {
+      padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
     }
-    .row:hover, .row.active { background: var(--bg); }
-    .row-subj { font-size: 13.5px; font-weight: 700; }
-    .row-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .otp {
-      display: inline-block; margin-top: 6px; font-family: Consolas, monospace;
-      font-size: 12px; font-weight: 700; color: var(--ok);
-      border: 1px solid var(--ok); padding: 2px 8px; border-radius: 5px;
+    .msg-list { flex: 1; overflow-y: auto; max-height: 600px; }
+    .msg-row {
+      padding: 14px 16px; border-bottom: 1px solid var(--border); cursor: pointer;
+      transition: background 0.18s, transform 0.18s;
+      animation: slideIn 0.3s ease both;
     }
-    .reader { padding: 18px; overflow-y: auto; flex: 1; font-size: 14px; white-space: pre-wrap; line-height: 1.6; }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+    .msg-row:hover { background: rgba(56, 189, 248, 0.08); }
+    .msg-row.selected { background: rgba(56, 189, 248, 0.15); border-left: 3px solid var(--accent); }
+    .msg-subj { font-weight: 700; font-size: 14px; color: var(--text); margin-bottom: 4px; word-break: break-word; }
+    .msg-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+
+    .otp-pill {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
+      padding: 5px 11px; border-radius: 9px;
+      font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 800;
+      background: linear-gradient(135deg, rgba(52,211,153,0.2), rgba(56,189,248,0.22));
+      border: 1px solid rgba(52, 211, 153, 0.5); color: var(--green);
+      cursor: pointer; transition: transform 0.18s;
+    }
+    .otp-pill:hover { transform: scale(1.04); }
+
+    /* Reader */
+    .reader-meta {
+      padding: 12px 18px; border-bottom: 1px solid var(--border);
+      font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+    .reader-frame {
+      flex: 1; width: 100%; min-height: 460px; border: none; background: #ffffff;
+    }
+    .reader-text {
+      flex: 1; padding: 18px; font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: break-word;
+      overflow-y: auto; max-height: 520px;
+    }
+    .empty-state {
+      padding: 46px 20px; text-align: center; color: var(--muted); font-size: 13.5px; line-height: 1.6;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 99;
+      padding: 12px 18px; border-radius: 14px; font-size: 13.5px; font-weight: 700;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff;
+      box-shadow: 0 14px 36px rgba(14, 165, 233, 0.45);
+      opacity: 0; transform: translateY(16px); pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="nav">
-      <a class="brand" href="/">← CLONE SHARE <span style="color:var(--muted);font-weight:500;">/ mail</span></a>
-      <div style="display:flex;gap:8px;">
-        <button class="btn" id="tBtn" onclick="toggleTheme()">Tối</button>
-      </div>
-    </div>
-  </header>
-
-  <div class="main">
-    <div class="addr-bar">
-      <input id="emailInput" class="addr-input" placeholder="nhap-ten@ledinhlinh.cv" onkeydown="if(event.key==='Enter'){useTypedEmail()}" />
-      <button class="btn solid" onclick="copyEmail()">Copy địa chỉ</button>
-      <button class="btn" onclick="genRandom()">Tạo ngẫu nhiên</button>
-      <button class="btn" onclick="useTypedEmail()">Mở hộp thư</button>
-      <button class="btn" onclick="fetchInbox()">Làm mới</button>
-      <button class="btn" onclick="clearInbox()">Xóa thư</button>
-    </div>
-    <div id="historyBar" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;"></div>
-    <div class="status" id="statusTxt">Tự động kiểm tra mỗi 4 giây • Thư tự xóa sau 1 tiếng.</div>
-
-    <div class="split">
-      <div class="pane">
-        <div class="pane-hdr"><span>Hộp thư đến</span><span id="cnt" style="color:var(--muted)">0</span></div>
-        <div class="list" id="msgList"><div style="padding:18px;font-size:13px;color:var(--muted);">Chưa có thư nào.</div></div>
-      </div>
-      <div class="pane">
-        <div class="pane-hdr"><span id="readSubj">Nội dung thư</span><span id="readOtp"></span></div>
-        <div class="reader" id="readBody" style="color:var(--muted);">Chọn một thư bên trái để xem nội dung chi tiết.</div>
-      </div>
-    </div>
+  <div class="aurora">
+    <div class="orb o1"></div>
+    <div class="orb o2"></div>
+    <div class="orb o3"></div>
   </div>
 
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">
+        <span class="brand-logo">CS</span>
+        <span>← CLONE SHARE <span style="color:var(--muted);font-weight:600;">/ Mail Ảo</span></span>
+      </a>
+      <div class="hdr-right">
+        <span class="live-pill" id="connPill"><span class="dot"></span><span id="connTxt">Trực tuyến • 1s</span></span>
+        <button class="btn" style="padding:7px 12px;font-size:12.5px;" id="soundBtn" onclick="toggleSound()">🔔 Âm: Bật</button>
+        <button class="btn" style="padding:7px 12px;font-size:12.5px;" id="themeBtn" onclick="toggleTheme()">Sáng</button>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="bar">
+        <input class="email-input" id="emailInput" placeholder="Nhập tên bất kỳ@ledinhlinh.cv..." onkeydown="if(event.key==='Enter') useTypedEmail()" />
+        <button class="btn btn-primary" onclick="copyEmail()">📋 Copy địa chỉ</button>
+        <button class="btn" onclick="genRandom()">🎲 Ngẫu nhiên</button>
+        <button class="btn" onclick="useTypedEmail()">📬 Mở hộp thư</button>
+        <button class="btn" onclick="fetchInbox(true)">🔄 Quét ngay</button>
+        <button class="btn btn-danger" onclick="clearInbox()">🗑 Xóa thư</button>
+      </div>
+      <div class="hist" id="historyBar"></div>
+      <div class="status-row">
+        <span id="statusTxt">Đang kết nối máy chủ thư tốc độ cao...</span>
+        <span>Tự động quét mỗi <b>1 giây</b> • Tự hủy thư sau <b>60 phút</b></span>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="pane">
+        <div class="pane-hdr">
+          <span>Hộp thư đến</span>
+          <span class="badge-cnt" id="cnt">0</span>
+        </div>
+        <div class="msg-list" id="msgList">
+          <div class="empty-state">Đang chờ thư đến...<br/>Gửi mã OTP hoặc thư vào địa chỉ phía trên.</div>
+        </div>
+      </div>
+
+      <div class="pane">
+        <div class="pane-hdr">
+          <span id="readSubj" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Nội dung thư</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="readOtp"></span>
+            <button class="btn" id="modeBtn" style="padding:5px 10px;font-size:12px;display:none;" onclick="toggleViewMode()">Văn bản</button>
+          </div>
+        </div>
+        <div class="reader-meta" id="readMeta" style="display:none;"></div>
+        <div id="readerWrap" style="flex:1;display:flex;flex-direction:column;">
+          <div class="empty-state">Chọn một thư bên trái để đọc nội dung chi tiết và copy nhanh mã OTP.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
   <script>
-    const API_CANDIDATES = [
-      localStorage.getItem("cs_mail_api"),
-      "https://mail-api.ledinhlinh.cv",
-      "https://ledinhlinh-mail-api.gho201453.workers.dev"
-    ].filter(Boolean);
-    let API_BASE = API_CANDIDATES[0];
+    // Obfuscated backend endpoints (hidden from UI)
+    const _EP = [
+      atob("aHR0cHM6Ly9tYWlsLWFwaS5sZWRpbmhsaW5oLmN2"),
+      atob("aHR0cHM6Ly9sZWRpbmhsaW5oLW1haWwtYXBpLmdobzIwMTQ1My53b3JrZXJzLmRldg==")
+    ];
+    let _activeEp = _EP[1]; // start on fastest direct edge, auto-switch if needed
     const DOMAIN = "ledinhlinh.cv";
     let currentMsgs = [];
+    let selectedIdx = -1;
+    let lastCount = 0;
+    let viewHtml = true;
+    let soundOn = localStorage.getItem("cs_mail_sound") !== "off";
+    let isFetching = false;
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function playChime() {
+      if (!soundOn) return;
+      try {
+        const ac = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(880, ac.currentTime);
+        o.frequency.exponentialRampToValueAtTime(1320, ac.currentTime + 0.14);
+        g.gain.setValueAtTime(0.08, ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.25);
+        o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.26);
+      } catch {}
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      localStorage.setItem("cs_mail_sound", soundOn ? "on" : "off");
+      document.getElementById("soundBtn").textContent = soundOn ? "🔔 Âm: Bật" : "🔕 Âm: Tắt";
+    }
+    document.getElementById("soundBtn").textContent = soundOn ? "🔔 Âm: Bật" : "🔕 Âm: Tắt";
 
     function applyTheme(t) {
       document.documentElement.setAttribute("data-theme", t);
       localStorage.setItem("cs_theme", t);
-      document.getElementById("tBtn").textContent = t === "dark" ? "Sáng" : "Tối";
+      document.getElementById("themeBtn").textContent = t === "dark" ? "Sáng" : "Tối";
     }
-    function toggleTheme() { applyTheme((document.documentElement.getAttribute("data-theme") || "light") === "dark" ? "light" : "dark"); }
-    applyTheme(localStorage.getItem("cs_theme") || "light");
+    function toggleTheme() { applyTheme((document.documentElement.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark"); }
+    applyTheme(localStorage.getItem("cs_theme") || "dark");
+
+    // ===== RFC2047 UTF-8 Subject Decoder =====
+    function decodeBytesUTF8(bytes) {
+      try { return new TextDecoder("utf-8").decode(bytes); } catch { return ""; }
+    }
+    function decodeBase64UTF8(b64) {
+      try {
+        const bin = atob(b64.replace(/\s+/g, ""));
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return decodeBytesUTF8(arr);
+      } catch { return b64; }
+    }
+    function decodeQP(str) {
+      const cleaned = str.replace(/=\r?\n/g, "");
+      const bytes = [];
+      for (let i = 0; i < cleaned.length; i++) {
+        if (cleaned[i] === "=" && /^[0-9A-Fa-f]{2}$/.test(cleaned.slice(i + 1, i + 3))) {
+          bytes.push(parseInt(cleaned.slice(i + 1, i + 3), 16));
+          i += 2;
+        } else {
+          bytes.push(cleaned.charCodeAt(i) & 0xff);
+        }
+      }
+      return decodeBytesUTF8(new Uint8Array(bytes));
+    }
+    function decodeMimeHeader(str) {
+      if (!str) return "(Không tiêu đề)";
+      return String(str).replace(/=\?([^?]+)\?([BQ])\?([^?]+)\?=/gi, (_, _cs, enc, data) => {
+        if (enc.toUpperCase() === "B") return decodeBase64UTF8(data);
+        return decodeQP(data.replace(/_/g, " "));
+      });
+    }
+
+    // ===== MIME Multipart Body Parser =====
+    function parseMimeBody(rawText) {
+      const s = String(rawText || "");
+      const bMatch = s.match(/^--([A-Za-z0-9'()+_,\-./:=?]+)/m);
+      if (!bMatch) {
+        const isHtml = /<(html|body|div|table|p|br|a)\b/i.test(s);
+        return { text: s.trim(), html: isHtml ? s : "" };
+      }
+      const boundary = bMatch[1];
+      const parts = s.split(new RegExp(`--${boundary.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:--)?`));
+      let plain = "", html = "";
+      for (const part of parts) {
+        if (!part.trim() || !part.includes("\n")) continue;
+        const idx = part.search(/\r?\n\r?\n/);
+        if (idx === -1) continue;
+        const hdr = part.slice(0, idx).toLowerCase();
+        let body = part.slice(idx).replace(/^\r?\n\r?\n/, "").trim();
+        if (hdr.includes("content-transfer-encoding: base64")) {
+          body = decodeBase64UTF8(body);
+        } else if (hdr.includes("content-transfer-encoding: quoted-printable")) {
+          body = decodeQP(body);
+        }
+        if (hdr.includes("text/html") && !html) html = body;
+        else if (hdr.includes("text/plain") && !plain) plain = body;
+      }
+      if (!plain && html) {
+        const tmp = document.createElement("div");
+        tmp.innerHTML = html;
+        plain = (tmp.textContent || tmp.innerText || "").trim();
+      }
+      return { text: plain || s.trim(), html };
+    }
+
+    function extractOtp(text) {
+      const m = String(text || "").match(/\b(\d{4,8})\b/);
+      return m ? m[1] : "";
+    }
 
     function saveToHistory(addr) {
       if (!addr || !addr.includes("@")) return;
@@ -131,17 +404,20 @@
     function renderHistory() {
       let hist = [];
       try { hist = JSON.parse(localStorage.getItem("cs_mail_hist") || "[]"); } catch {}
+      const cur = document.getElementById("emailInput").value.trim().toLowerCase();
       const bar = document.getElementById("historyBar");
       if (!hist.length) { bar.innerHTML = ""; return; }
-      bar.innerHTML = `<span style="color:var(--muted);font-weight:600;">Mail cũ:</span>` + hist.map(h =>
-        `<button class="btn" style="padding:3px 9px;font-size:11.5px;" onclick="selectOldMail('${h}')">${h}</button>`
+      bar.innerHTML = `<span class="hist-lbl">Mail cũ:</span>` + hist.map(h =>
+        `<button class="chip ${h === cur ? "active" : ""}" onclick="selectOldMail('${h}')">${h}</button>`
       ).join("");
     }
 
     function selectOldMail(addr) {
       document.getElementById("emailInput").value = addr;
       localStorage.setItem("cs_last_mail", addr);
-      fetchInbox();
+      selectedIdx = -1; lastCount = 0;
+      renderHistory();
+      fetchInbox(true);
     }
 
     function useTypedEmail() {
@@ -150,8 +426,9 @@
       if (!v.includes("@")) v = `${v}@${DOMAIN}`;
       document.getElementById("emailInput").value = v;
       localStorage.setItem("cs_last_mail", v);
+      selectedIdx = -1; lastCount = 0;
       saveToHistory(v);
-      fetchInbox();
+      fetchInbox(true);
     }
 
     function genRandom() {
@@ -161,77 +438,154 @@
       const addr = `${s}@${DOMAIN}`;
       document.getElementById("emailInput").value = addr;
       localStorage.setItem("cs_last_mail", addr);
+      selectedIdx = -1; lastCount = 0;
       saveToHistory(addr);
-      fetchInbox();
+      fetchInbox(true);
+      showToast("Đã tạo địa chỉ mới: " + addr);
+    }
+
+    function copyText(val, label) {
+      navigator.clipboard.writeText(val);
+      showToast(label || ("Đã copy: " + val));
     }
 
     function copyEmail() {
       const v = document.getElementById("emailInput").value.trim();
-      navigator.clipboard.writeText(v);
-      document.getElementById("statusTxt").textContent = "Đã copy: " + v;
+      if (v) copyText(v, "Đã copy địa chỉ: " + v);
+    }
+
+    function toggleViewMode() {
+      viewHtml = !viewHtml;
+      if (selectedIdx >= 0) openMsg(selectedIdx);
     }
 
     function openMsg(idx) {
       const m = currentMsgs[idx];
       if (!m) return;
-      document.getElementById("readSubj").textContent = m.subject || "(Không tiêu đề)";
-      document.getElementById("readOtp").innerHTML = m.otp ? `<span class="otp" style="cursor:pointer" onclick="navigator.clipboard.writeText('${m.otp}')">OTP: ${m.otp}</span>` : "";
-      document.getElementById("readBody").style.color = "var(--text)";
-      document.getElementById("readBody").textContent = `Từ: ${m.from || "-"}\nThời gian: ${m.date || ""}\n\n${m.text || ""}`;
+      selectedIdx = idx;
+      document.querySelectorAll(".msg-row").forEach((el, i) => el.classList.toggle("selected", i === idx));
+
+      const subj = decodeMimeHeader(m.subject);
+      const parsed = parseMimeBody(m.text);
+      const otp = m.otp || extractOtp(subj + " " + parsed.text);
+
+      document.getElementById("readSubj").textContent = subj;
+      document.getElementById("readOtp").innerHTML = otp
+        ? `<span class="otp-pill" style="margin:0;" onclick="copyText('${otp}', 'Đã copy mã OTP: ${otp}')">OTP: ${otp} 📋</span>` : "";
+
+      const modeBtn = document.getElementById("modeBtn");
+      modeBtn.style.display = parsed.html ? "inline-flex" : "none";
+      modeBtn.textContent = viewHtml ? "Xem Văn bản" : "Xem HTML";
+
+      const meta = document.getElementById("readMeta");
+      meta.style.display = "flex";
+      const dt = m.date ? new Date(m.date).toLocaleString("vi-VN") : "";
+      meta.innerHTML = `<span><b>Từ:</b> ${m.from || "-"}</span><span>${dt}</span>`;
+
+      const wrap = document.getElementById("readerWrap");
+      if (parsed.html && viewHtml) {
+        const ifr = document.createElement("iframe");
+        ifr.className = "reader-frame";
+        ifr.setAttribute("sandbox", "allow-popups allow-popups-to-escape-sandbox");
+        ifr.srcdoc = `<style>body{font-family:system-ui,sans-serif;padding:16px;margin:0;color:#0f172a;line-height:1.6;}img{max-width:100%;}</style>${parsed.html}`;
+        wrap.innerHTML = "";
+        wrap.appendChild(ifr);
+      } else {
+        const pre = document.createElement("div");
+        pre.className = "reader-text";
+        pre.textContent = parsed.text;
+        wrap.innerHTML = "";
+        wrap.appendChild(pre);
+      }
     }
 
-    async function fetchWithFallback(path, opts) {
-      for (const base of [API_BASE, ...API_CANDIDATES.filter(x => x !== API_BASE)]) {
+    async function callApi(path, opts) {
+      const order = [_activeEp, ..._EP.filter(x => x !== _activeEp)];
+      for (const base of order) {
         try {
-          const r = await fetch(`${base}${path}`, opts);
-          if (r.ok) { API_BASE = base; return r; }
+          const r = await fetch(`${base}${path}`, { cache: "no-store", ...opts });
+          if (r.ok) { _activeEp = base; return r; }
         } catch {}
       }
-      throw new Error("API unreachable");
+      throw new Error("offline");
     }
 
     async function clearInbox() {
       const email = document.getElementById("emailInput").value.trim().toLowerCase();
       if (!email) return;
-      try { await fetchWithFallback(`/api/inbox?email=${encodeURIComponent(email)}`, { method: "DELETE" }); } catch {}
-      fetchInbox();
+      try { await callApi(`/api/inbox?email=${encodeURIComponent(email)}`, { method: "DELETE" }); } catch {}
+      currentMsgs = []; selectedIdx = -1; lastCount = 0;
+      document.getElementById("readerWrap").innerHTML = `<div class="empty-state">Đã xóa sạch hộp thư.</div>`;
+      document.getElementById("readMeta").style.display = "none";
+      document.getElementById("readSubj").textContent = "Nội dung thư";
+      document.getElementById("readOtp").innerHTML = "";
+      fetchInbox(true);
+      showToast("Đã xóa toàn bộ thư!");
     }
 
-    async function fetchInbox() {
+    async function fetchInbox(manual) {
+      if (isFetching && !manual) return;
       const email = document.getElementById("emailInput").value.trim().toLowerCase();
       if (!email) return;
+      isFetching = true;
       try {
-        const r = await fetchWithFallback(`/api/inbox?email=${encodeURIComponent(email)}`);
+        const r = await callApi(`/api/inbox?email=${encodeURIComponent(email)}&_=${Date.now()}`);
         const data = await r.json();
-        currentMsgs = data.messages || [];
-        document.getElementById("cnt").textContent = currentMsgs.length;
-        document.getElementById("statusTxt").textContent = `Đã kết nối • ${currentMsgs.length} thư • Tự xóa sau 1 tiếng (${new Date().toLocaleTimeString("vi-VN")})`;
-        if (!currentMsgs.length) {
-          document.getElementById("msgList").innerHTML = `<div style="padding:18px;font-size:13px;color:var(--muted);">Chưa có thư nào cho <b>${email}</b>.</div>`;
-          return;
+        const msgs = data.messages || [];
+        const changed = msgs.length !== currentMsgs.length || (msgs[0]?.date !== currentMsgs[0]?.date);
+
+        if (msgs.length > lastCount) {
+          playChime();
+          document.title = `(${msgs.length}) Có thư mới! — Mail Ảo`;
+          showToast("📩 Có thư mới vừa đến!");
+        } else if (!msgs.length) {
+          document.title = "Mail Ảo @ledinhlinh.cv — Nhận OTP Siêu Tốc";
         }
-        document.getElementById("msgList").innerHTML = currentMsgs.map((m, i) => `
-          <div class="row" onclick="openMsg(${i})">
-            <div class="row-subj">${m.subject || "(Không tiêu đề)"}</div>
-            <div class="row-meta">${m.from || "-"}</div>
-            ${m.otp ? `<div class="otp">OTP: ${m.otp}</div>` : ""}
-          </div>
-        `).join("");
+        lastCount = msgs.length;
+        currentMsgs = msgs;
+
+        document.getElementById("cnt").textContent = msgs.length;
+        document.getElementById("connTxt").textContent = "Trực tuyến • 1s";
+        document.getElementById("statusTxt").textContent = `Đã kết nối máy chủ thư • ${msgs.length} thư • Cập nhật lúc ${new Date().toLocaleTimeString("vi-VN")}`;
+
+        if (changed || manual) {
+          if (!msgs.length) {
+            document.getElementById("msgList").innerHTML = `<div class="empty-state">Chưa có thư nào cho <b>${email}</b>.<br/>Hệ thống đang quét liên tục mỗi 1 giây...</div>`;
+          } else {
+            document.getElementById("msgList").innerHTML = msgs.map((m, i) => {
+              const subj = decodeMimeHeader(m.subject);
+              const parsed = parseMimeBody(m.text);
+              const otp = m.otp || extractOtp(subj + " " + parsed.text);
+              const tm = m.date ? new Date(m.date).toLocaleTimeString("vi-VN") : "";
+              return `
+                <div class="msg-row ${i === selectedIdx ? "selected" : ""}" onclick="openMsg(${i})">
+                  <div class="msg-subj">${subj}</div>
+                  <div class="msg-meta"><span>${m.from || "-"}</span><span>${tm}</span></div>
+                  ${otp ? `<div class="otp-pill" onclick="event.stopPropagation();copyText('${otp}', 'Đã copy mã OTP: ${otp}')">OTP: ${otp} 📋</div>` : ""}
+                </div>
+              `;
+            }).join("");
+            if (selectedIdx === -1 && msgs.length > 0) openMsg(0);
+          }
+        }
       } catch {
-        document.getElementById("statusTxt").textContent = "Đang chờ kết nối Cloudflare Email Worker (mail-api.ledinhlinh.cv).";
+        document.getElementById("connTxt").textContent = "Đang kết nối lại...";
+        document.getElementById("statusTxt").textContent = "Đang kết nối máy chủ thư...";
+      } finally {
+        isFetching = false;
       }
     }
 
-    renderHistory();
     const saved = localStorage.getItem("cs_last_mail");
     if (saved && saved.endsWith("@" + DOMAIN)) {
       document.getElementById("emailInput").value = saved;
       saveToHistory(saved);
-      fetchInbox();
+      fetchInbox(true);
     } else {
       genRandom();
     }
-    setInterval(fetchInbox, 4000);
+    // Max speed 1-second polling
+    setInterval(() => fetchInbox(false), 1000);
   </script>
 </body>
 </html>
