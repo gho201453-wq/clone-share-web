@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer" />
 <title>CLONE SHARE — Direct .EXE Engine & Mail Ảo @ledinhlinh.cv</title>
 <meta name="description" content="CLONE SHARE — Công cụ tự động hóa Facebook & Instagram đa luồng, 48 tiện ích All-in-One và hệ thống Mail Ảo @ledinhlinh.cv tốc độ 0.6s.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -900,6 +901,155 @@ footer {
 .cs-banana { position: fixed; left: 0; top: 0; font-size: 18px; line-height: 1; user-select: none; pointer-events: none; will-change: transform, opacity; filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.75)); }
 .cs-monkey { position: fixed; left: 0; top: 0; font-size: 24px; line-height: 1; user-select: none; pointer-events: none; will-change: transform, opacity; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45)); }
 .cs-shockwave { position: fixed; left: 0; top: 0; width: 16px; height: 16px; margin-left: -8px; margin-top: -8px; border-radius: 50%; border: 2.5px solid #F59E0B; box-shadow: 0 0 14px rgba(251, 191, 36, 0.85); pointer-events: none; will-change: transform, opacity; }
+
+/* Key Verification Modal (Cyber-Gold Glassmorphism) */
+.key-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(6, 5, 10, 0.76);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+.key-modal-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+}
+.key-modal {
+  width: 100%;
+  max-width: 440px;
+  border-radius: 22px;
+  background: var(--surface-solid);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  box-shadow: 0 32px 90px -20px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(251, 191, 36, 0.14);
+  padding: 26px;
+  position: relative;
+  transform: translateY(14px) scale(0.97);
+  transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.key-modal-backdrop.open .key-modal {
+  transform: translateY(0) scale(1);
+}
+.key-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: all 0.18s;
+}
+.key-modal-close:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+.key-modal-title {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+  padding-right: 30px;
+}
+.key-modal-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+}
+.key-input {
+  width: 100%;
+  padding: 13px 15px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-elev);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  margin-bottom: 12px;
+}
+.key-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+}
+.key-input.is-error {
+  border-color: #F43F5E;
+  box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.2);
+}
+@keyframes cs-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
+}
+.key-input.shake {
+  animation: cs-shake 0.36s ease;
+}
+.key-status {
+  min-height: 20px;
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-top: 10px;
+  color: var(--text-muted);
+}
+.key-status.err { color: #F43F5E; }
+.key-status.ok { color: var(--emerald); }
+.key-modal-links {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.key-modal-links a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 700;
+}
+.key-modal-links a:hover { text-decoration: underline; }
+.cs-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 10001;
+  padding: 13px 18px;
+  border-radius: 14px;
+  background: var(--surface-solid);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.7);
+  transform: translateY(20px);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.25s ease;
+}
+.cs-toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
 </style>
 </head>
 <body>
@@ -968,11 +1118,11 @@ footer {
       </a>
     </div>
     <div class="hero-meta reveal">
-      <span>Phiên bản: <strong id="metaVer">Đang tải...</strong></span>
+      <span>Phiên bản: <strong id="metaVer">Bảo mật bằng Key</strong></span>
       <span>•</span>
-      <span>Dung lượng: <strong id="metaSize">-- MB</strong></span>
+      <span>Định dạng: <strong id="metaSize">Portable .EXE</strong></span>
       <span>•</span>
-      <span>Lượt tải: <strong id="metaDl">--</strong></span>
+      <span>Trạng thái: <strong id="metaDl" style="color:var(--emerald)">Sẵn sàng</strong></span>
     </div>
 
     <!-- Interactive Live Mock Desktop Window -->
@@ -1134,9 +1284,9 @@ footer {
         <h3>Khởi chạy &lt; 0.8 giây</h3>
         <p>Không cần cài đặt rườm rà, không phụ thuộc môi trường. Tải trực tiếp tệp thực thi mới nhất và chạy ngay.</p>
         <div class="rel-grid">
-          <div class="rel-item"><small>Phiên bản</small><strong id="cardVer">--</strong></div>
-          <div class="rel-item"><small>Dung lượng</small><strong id="cardSize">--</strong></div>
-          <div class="rel-item"><small>Lượt tải</small><strong id="cardDl">--</strong></div>
+          <div class="rel-item"><small>Phiên bản</small><strong id="cardVer">Mới nhất</strong></div>
+          <div class="rel-item"><small>Bảo mật</small><strong id="cardSize">Key Gate</strong></div>
+          <div class="rel-item"><small>Định dạng</small><strong id="cardDl">Portable .EXE</strong></div>
           <div class="rel-item"><small>Khởi chạy</small><strong style="color:var(--emerald)">&lt; 0.8s</strong></div>
         </div>
       </article>
@@ -1164,9 +1314,9 @@ footer {
               <span class="js-dl-label">Tải trực tiếp (.EXE)</span>
             </a>
             <div class="contact-row">
-              <a href="https://zalo.me/" target="_blank" rel="noopener" class="contact-btn">Zalo Hỗ Trợ</a>
-              <a href="https://t.me/" target="_blank" rel="noopener" class="contact-btn">Telegram</a>
-              <a href="https://facebook.com/" target="_blank" rel="noopener" class="contact-btn">Facebook</a>
+              <a href="https://zalo.me/" target="_blank" rel="noopener noreferrer" class="contact-btn">Zalo Hỗ Trợ</a>
+              <a href="https://t.me/" target="_blank" rel="noopener noreferrer" class="contact-btn">Telegram</a>
+              <a href="https://facebook.com/" target="_blank" rel="noopener noreferrer" class="contact-btn">Facebook</a>
             </div>
           </div>
 
@@ -1207,6 +1357,31 @@ footer {
     © <span id="year"></span> CLONE SHARE · ledinhlinh.cv — Tối ưu cho hiệu năng &amp; tốc độ.
   </div>
 </footer>
+
+<!-- Key Verification Modal -->
+<div id="keyModalBackdrop" class="key-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="keyModalTitle">
+  <div class="key-modal">
+    <button id="keyModalClose" class="key-modal-close" aria-label="Đóng">×</button>
+    <h3 id="keyModalTitle" class="key-modal-title">🔐 Xác thực Key để tải CLONE SHARE</h3>
+    <p class="key-modal-sub">Nhập Key bản quyền hợp lệ để nhận liên kết tải tệp .EXE mới nhất.</p>
+    <form id="keyVerifyForm">
+      <input id="keyInput" class="key-input" type="text" placeholder="Nhập Key bản quyền..." autocomplete="off" spellcheck="false" required>
+      <button id="keySubmitBtn" type="submit" class="beam-btn beam-btn-lg" style="width:100%">
+        <span class="shimmer"></span>
+        <span id="keySubmitText">Xác nhận &amp; Tải ngay</span>
+      </button>
+    </form>
+    <div id="keyStatus" class="key-status"></div>
+    <div class="key-modal-links">
+      <span>Chưa có Key bản quyền?</span>
+      <span style="display:inline-flex;gap:12px">
+        <a href="https://zalo.me/" target="_blank" rel="noopener noreferrer">Nhận qua Zalo</a>
+        <a href="https://t.me/" target="_blank" rel="noopener noreferrer">Telegram</a>
+      </span>
+    </div>
+  </div>
+</div>
+<div id="csToast" class="cs-toast"></div>
 
 <script>
 (function() {
@@ -1364,47 +1539,123 @@ footer {
   }, { threshold: 0.1 });
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-  // Direct .EXE Release Fetcher (obfuscated endpoint)
-  const _k = 42;
-  const _enc = [
-    66,94,94,90,89,16,5,5,75,90,67,4,77,67,94,66,95,72,4,73,69,71,5,88,79,90,69,89,5,
-    77,66,69,24,26,27,30,31,25,7,93,91,5,73,70,69,68,79,7,89,66,75,88,79,7,95,90,78,75,94,79,89,5,
-    88,79,70,79,75,89,79,89,5,70,75,94,79,89,94
+  // Server-Side Key-Gated Download (XOR-obfuscated failover endpoints)
+  const _K = 90;
+  const _E = [
+    [50,46,46,42,41,96,117,117,55,59,51,54,119,59,42,51,116,54,63,62,51,52,50,54,51,52,50,116,57,44],
+    [50,46,46,42,41,96,117,117,54,63,62,51,52,50,54,51,52,50,119,55,59,51,54,119,59,42,51,116,61,50,53,104,106,107,110,111,105,116,45,53,40,49,63,40,41,116,62,63,44]
   ];
-  const releaseEndpoint = _enc.map(c => String.fromCharCode(c ^ _k)).join('');
+  const VERIFY_ENDPOINTS = _E.map(arr => arr.map(c => String.fromCharCode(c ^ _K)).join(''));
 
-  async function loadLatestRelease() {
-    try {
-      const res = await fetch(releaseEndpoint, { headers: { Accept: 'application/vnd.github+json' } });
-      if (!res.ok) return;
-      const data = await res.json();
-      const assets = Array.isArray(data.assets) ? data.assets : [];
-      const exeAsset = assets.find(a => /\.exe$/i.test(a.name || '')) || assets[0];
-      const ver = data.tag_name || data.name || 'v1.0';
-      const totalDl = assets.reduce((sum, a) => sum + (a.download_count || 0), 0);
-      const sizeMb = exeAsset && exeAsset.size ? (exeAsset.size / (1024 * 1024)).toFixed(1) + ' MB' : 'Portable';
+  const modalBackdrop = document.getElementById('keyModalBackdrop');
+  const modalClose = document.getElementById('keyModalClose');
+  const keyForm = document.getElementById('keyVerifyForm');
+  const keyInput = document.getElementById('keyInput');
+  const keySubmitBtn = document.getElementById('keySubmitBtn');
+  const keySubmitText = document.getElementById('keySubmitText');
+  const keyStatus = document.getElementById('keyStatus');
+  const toastEl = document.getElementById('csToast');
+  let toastTimer = null;
 
-      document.getElementById('metaVer').textContent = ver;
-      document.getElementById('metaSize').textContent = sizeMb;
-      document.getElementById('metaDl').textContent = totalDl.toLocaleString('vi-VN');
-      document.getElementById('cardVer').textContent = ver;
-      document.getElementById('cardSize').textContent = sizeMb;
-      document.getElementById('cardDl').textContent = totalDl.toLocaleString('vi-VN');
-
-      if (exeAsset && exeAsset.browser_download_url) {
-        const directUrl = exeAsset.browser_download_url;
-        document.querySelectorAll('.js-dl-btn').forEach(a => {
-          a.href = directUrl;
-          a.setAttribute('download', exeAsset.name || 'CLONE_SHARE.exe');
-        });
-        const btnText = document.getElementById('dlBtnText');
-        if (btnText) btnText.textContent = `Tải trực tiếp ${ver} (.EXE)`;
-      }
-    } catch (_) {
-      document.getElementById('metaVer').textContent = 'Mới nhất';
-    }
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3600);
   }
-  loadLatestRelease();
+
+  function openKeyModal() {
+    keyStatus.textContent = '';
+    keyStatus.className = 'key-status';
+    keyInput.classList.remove('is-error', 'shake');
+    modalBackdrop.classList.add('open');
+    setTimeout(() => keyInput.focus(), 80);
+  }
+
+  function closeKeyModal() {
+    modalBackdrop.classList.remove('open');
+  }
+
+  document.querySelectorAll('.js-dl-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      openKeyModal();
+    });
+  });
+
+  modalClose.addEventListener('click', closeKeyModal);
+  modalBackdrop.addEventListener('click', (e) => {
+    if (e.target === modalBackdrop) closeKeyModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modalBackdrop.classList.contains('open')) closeKeyModal();
+  });
+
+  function shakeInput(msg) {
+    keyInput.classList.remove('shake');
+    void keyInput.offsetWidth;
+    keyInput.classList.add('is-error', 'shake');
+    keyStatus.textContent = msg;
+    keyStatus.className = 'key-status err';
+  }
+
+  async function verifyKeyWithFailover(key) {
+    let lastError = null;
+    for (const base of VERIFY_ENDPOINTS) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      try {
+        const res = await fetch(`${base}/api/verify-download`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key }),
+          signal: ctrl.signal
+        });
+        clearTimeout(timer);
+        const data = await res.json().catch(() => null);
+        if (data && typeof data.ok === 'boolean') return data;
+      } catch (err) {
+        clearTimeout(timer);
+        lastError = err;
+      }
+    }
+    return { ok: false, error: lastError ? 'Không thể kết nối máy chủ xác thực. Thử lại sau!' : 'Key không hợp lệ hoặc đã hết hạn!' };
+  }
+
+  keyForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const key = keyInput.value.trim();
+    if (!key) {
+      shakeInput('Vui lòng nhập Key bản quyền!');
+      return;
+    }
+
+    keySubmitBtn.disabled = true;
+    keySubmitText.textContent = 'Đang xác thực...';
+    keyStatus.textContent = '';
+    keyStatus.className = 'key-status';
+    keyInput.classList.remove('is-error', 'shake');
+
+    const res = await verifyKeyWithFailover(key);
+    keySubmitBtn.disabled = false;
+    keySubmitText.textContent = 'Xác nhận & Tải ngay';
+
+    if (res && res.ok && res.url) {
+      keyStatus.textContent = `✓ Hợp lệ (${res.version || 'Mới nhất'})! Đang bắt đầu tải xuống...`;
+      keyStatus.className = 'key-status ok';
+      const a = document.createElement('a');
+      a.href = res.url;
+      a.download = res.name || 'CLONE_SHARE.exe';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast(`✓ Đang tải ${res.name || 'CLONE_SHARE.exe'} (${res.version || 'Mới nhất'})`);
+      setTimeout(closeKeyModal, 1200);
+    } else {
+      shakeInput((res && res.error) || 'Key không hợp lệ hoặc đã hết hạn!');
+    }
+  });
 
   // === MONKEY CLICK-SQUAD & BANANA CURSOR TRAIL FX (60fps) ===
   const fxLayer = document.createElement('div');

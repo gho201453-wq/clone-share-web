@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer" />
 <title>CLONE SHARE · Mail Ảo @ledinhlinh.cv</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -937,12 +938,15 @@ body {
       el.innerHTML = '<div style="padding:14px;font-size:12px;color:var(--text-dim)">Chưa có lịch sử.</div>';
       return;
     }
-    el.innerHTML = history.map(addr => `
-      <div class="hist-item ${addr === currentEmail ? 'active' : ''}" data-addr="${addr}">
-        <span class="hist-addr">${addr}</span>
-        <button class="hist-del" data-del="${addr}" title="Xóa">×</button>
+    el.innerHTML = history.map(addr => {
+      const safeAddr = escapeHtml(addr);
+      return `
+      <div class="hist-item ${addr === currentEmail ? 'active' : ''}" data-addr="${safeAddr}">
+        <span class="hist-addr">${safeAddr}</span>
+        <button class="hist-del" data-del="${safeAddr}" title="Xóa">×</button>
       </div>
-    `).join('');
+    `;
+    }).join('');
   }
 
   function randomPrefix() {
@@ -1077,7 +1081,7 @@ body {
       const shortTime = formatTime(m.date);
       return `
         <div class="msg-row ${m.id === selectedId ? 'active' : ''}" data-id="${escapeHtml(m.id)}">
-          <div class="avatar">${initial}</div>
+          <div class="avatar">${escapeHtml(initial)}</div>
           <div class="msg-meta">
             <div class="msg-row-top">
               <span class="msg-sender">${escapeHtml(m.from)}</span>

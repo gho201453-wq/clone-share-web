@@ -1,28 +1,81 @@
 /**
- * Cloudflare Email Worker cho Mail Ao @ledinhlinh.cv
+ * Cloudflare Email Worker cho Mail Ao @ledinhlinh.cv + Server-Side Key Gate
  * - Nhan email den qua Cloudflare Email Routing (Catch-all *@ledinhlinh.cv)
- * - Luu vao KV namespace MAIL_KV (tu xoa sau 24h)
- * - Cung cap JSON API GET /api/inbox?email=xxx@ledinhlinh.cv cho web & CLONE SHARE
+ * - Luu vao KV namespace MAIL_KV (tu xoa sau 1h, max 15 thu, max 4000 ky tu)
+ * - Cung cap JSON API GET/DELETE /api/inbox & /api/emails
+ * - Cung cap POST /api/verify-download de xac thuc Key va tra ve link .EXE
  */
 
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-};
+const RESERVED_PREFIXES = new Set([
+  "admin",
+  "root",
+  "support",
+  "postmaster",
+  "hostmaster",
+  "abuse",
+  "security",
+  "billing",
+]);
+
+const DEFAULT_DOWNLOAD_KEYS = ["CLONESHARE2026", "LEDINHLINH999"];
+const GITHUB_RELEASE_URL =
+  "https://api.github.com/repos/gho201453-wq/clone-share-updates/releases/latest";
+
+function isAllowedOrigin(origin) {
+  if (!origin) return false;
+  if (origin === "https://ledinhlinh.cv" || origin === "https://www.ledinhlinh.cv") {
+    return true;
+  }
+  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
+    return true;
+  }
+  return false;
+}
+
+function getCorsHeaders(request) {
+  const origin = request.headers.get("Origin") || "";
+  const headers = {
+    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Vary": "Origin",
+  };
+  if (isAllowedOrigin(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  }
+  return headers;
+}
+
+function isReservedEmail(email) {
+  const prefix = String(email || "").toLowerCase().trim().split("@")[0];
+  return RESERVED_PREFIXES.has(prefix);
+}
 
 function extractOtp(text) {
   const m = String(text || "").match(/\b(\d{6})\b/);
   return m ? m[1] : "";
 }
 
+function jsonResponse(data, status, corsHeaders) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      ...corsHeaders,
+      "Content-Type": "application/json; charset=utf-8",
+    },
+  });
+}
+
 export default {
   async email(message, env, ctx) {
     const to = String(message.to || "").toLowerCase().trim();
+    if (!to || isReservedEmail(to)) {
+      return;
+    }
+
     const from = String(message.from || "").trim();
     const subject = message.headers.get("subject") || "(Khong tieu de)";
     const raw = await new Response(message.raw).text();
-    const body = raw.split(/\r?\n\r?\n/).slice(1).join("\n\n").slice(0, 3000);
+    const body = raw.split(/\r?\n\r?\n/).slice(1).join("\n\n").slice(0, 4000);
     const otp = extractOtp(subject + " " + body);
 
     const key = `inbox:${to}`;
@@ -34,29 +87,126 @@ export default {
       otp,
       date: new Date().toISOString(),
     });
-    await env.MAIL_KV.put(key, JSON.stringify(existing.slice(0, 20)), { expirationTtl: 3600 });
+    await env.MAIL_KV.put(key, JSON.stringify(existing.slice(0, 15)), {
+      expirationTtl: 3600,
+    });
   },
 
   async fetch(request, env) {
+    const corsHeaders = getCorsHeaders(request);
+
     if (request.method === "OPTIONS") {
-      return new Response(null, { headers: CORS });
+      return new Response(null, { status: 204, headers: corsHeaders });
     }
+
     const url = new URL(request.url);
-    if (url.pathname === "/api/inbox") {
-      const email = (url.searchParams.get("email") || "").toLowerCase().trim();
+
+    // Server-Side Download Key Verification
+    if (url.pathname === "/api/verify-download") {
+      if (request.method !== "POST") {
+        return jsonResponse({ ok: false, error: "Method not allowed" }, 405, corsHeaders);
+      }
+
+      let payload;
+      try {
+        payload = await request.json();
+      } catch (_) {
+        return jsonResponse({ ok: false, error: "Dữ liệu không hợp lệ." }, 400, corsHeaders);
+      }
+
+      const inputKey = String((payload && payload.key) || "").trim().toUpperCase();
+      if (!inputKey) {
+        return jsonResponse(
+          { ok: false, error: "Key không hợp lệ hoặc đã hết hạn." },
+          403,
+          corsHeaders
+        );
+      }
+
+      let allowedKeys = null;
+      try {
+        allowedKeys = await env.MAIL_KV.get("download_keys", "json");
+      } catch (_) {
+        allowedKeys = null;
+      }
+      if (!Array.isArray(allowedKeys) || allowedKeys.length === 0) {
+        allowedKeys = DEFAULT_DOWNLOAD_KEYS;
+      }
+
+      const normalizedKeys = allowedKeys.map((k) => String(k || "").trim().toUpperCase());
+      if (!normalizedKeys.includes(inputKey)) {
+        return jsonResponse(
+          { ok: false, error: "Key không hợp lệ hoặc đã hết hạn." },
+          403,
+          corsHeaders
+        );
+      }
+
+      try {
+        const ghRes = await fetch(GITHUB_RELEASE_URL, {
+          headers: {
+            "User-Agent": "CloneShare-Server",
+            "Accept": "application/vnd.github+json",
+          },
+        });
+        if (!ghRes.ok) {
+          return jsonResponse(
+            { ok: false, error: "Không thể lấy bản phát hành mới nhất." },
+            502,
+            corsHeaders
+          );
+        }
+        const data = await ghRes.json();
+        const assets = Array.isArray(data.assets) ? data.assets : [];
+        const exe = assets.find((a) => /\.exe$/i.test(a.name || "")) || assets[0];
+        if (!exe || !exe.browser_download_url) {
+          return jsonResponse(
+            { ok: false, error: "Không tìm thấy tệp .exe trong bản phát hành." },
+            404,
+            corsHeaders
+          );
+        }
+
+        return jsonResponse(
+          {
+            ok: true,
+            url: exe.browser_download_url,
+            name: exe.name,
+            version: data.tag_name || data.name || "latest",
+            size: exe.size || 0,
+          },
+          200,
+          corsHeaders
+        );
+      } catch (_) {
+        return jsonResponse(
+          { ok: false, error: "Lỗi máy chủ khi kiểm tra bản phát hành." },
+          500,
+          corsHeaders
+        );
+      }
+    }
+
+    // Mail Inbox API (/api/inbox & /api/emails)
+    if (url.pathname === "/api/inbox" || url.pathname === "/api/emails") {
+      const email = (url.searchParams.get("email") || url.searchParams.get("address") || "")
+        .toLowerCase()
+        .trim();
       if (!email) {
-        return new Response(JSON.stringify({ error: "Missing email" }), { status: 400, headers: { ...CORS, "Content-Type": "application/json" } });
+        return jsonResponse({ error: "Missing email" }, 400, corsHeaders);
+      }
+      if (isReservedEmail(email)) {
+        return jsonResponse({ error: "Reserved prefix not allowed" }, 403, corsHeaders);
       }
       const key = `inbox:${email}`;
       if (request.method === "DELETE") {
         await env.MAIL_KV.delete(key);
-        return new Response(JSON.stringify({ ok: true }), { headers: { ...CORS, "Content-Type": "application/json" } });
+        return jsonResponse({ ok: true }, 200, corsHeaders);
       }
       const messages = (await env.MAIL_KV.get(key, "json")) || [];
-      return new Response(JSON.stringify({ email, messages }), {
-        headers: { ...CORS, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ email, messages }, 200, corsHeaders);
     }
-    return new Response("ledinhlinh.cv Mail API OK", { headers: CORS });
+
+    return new Response("ledinhlinh.cv Mail API OK", { headers: corsHeaders });
   },
 };
