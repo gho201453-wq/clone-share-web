@@ -1050,6 +1050,43 @@ footer {
   transform: translateY(0);
   opacity: 1;
 }
+
+/* Compact Tools Dropdown */
+.nav-links { overflow: visible !important; }
+.nav-dropdown { position: relative; }
+.nav-drop-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--text-muted); font-size: 13px; font-weight: 600;
+  padding: 7px 12px; border-radius: 999px; white-space: nowrap;
+  background: transparent; border: none; font-family: inherit; cursor: pointer;
+  transition: all 0.2s ease;
+}
+.nav-drop-btn:hover, .nav-drop-btn.active, .nav-dropdown.open .nav-drop-btn {
+  color: var(--accent); background: rgba(245, 158, 11, 0.14);
+}
+.nav-drop-menu {
+  position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%) translateY(6px);
+  min-width: 215px; padding: 8px;
+  background: var(--surface-solid, #16121E); border: 1px solid var(--border-strong, rgba(255,255,255,0.17));
+  border-radius: 16px; box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.6);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+  z-index: 250;
+}
+.nav-dropdown:hover .nav-drop-menu,
+.nav-dropdown.open .nav-drop-menu {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+.nav-drop-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 11px; border-radius: 10px; text-decoration: none;
+  color: var(--text-muted); font-size: 13px; font-weight: 600;
+  transition: all 0.16s ease;
+}
+.nav-drop-item:hover { background: var(--surface-hover, rgba(34,27,46,0.9)); color: var(--text); }
+.nav-drop-item.active { background: rgba(245, 158, 11, 0.14); color: var(--accent); }
+
 </style>
 </head>
 <body>
@@ -1072,14 +1109,21 @@ footer {
       <span>CLONE SHARE</span>
     </a>
     <div class="nav-links">
-      <a href="/mail/" class="nav-link"><span class="pulse-dot"></span>Mail Ảo</a>
-      <a href="/check/" class="nav-link">Check FB/IG</a>
-      <a href="/2fa/" class="nav-link">2FA</a>
-      <a href="/format/" class="nav-link">Lọc Acc</a>
-      <a href="/proxy/" class="nav-link">Proxy</a>
-      <a href="/cookie/" class="nav-link">Cookie</a>
-      <a href="/gen/" class="nav-link">Tạo Info</a>
-      <a href="/spin/" class="nav-link">Spin Text</a>
+      <a class="nav-link" href="/mail/">Mail Ảo</a>
+      <a class="nav-link" href="/check/">Check FB/IG</a>
+      <a class="nav-link" href="/2fa/">2FA</a>
+      <div class="nav-dropdown" id="toolsDropdown">
+        <button class="nav-drop-btn" id="toolsDropBtn" type="button" aria-expanded="false">Tiện ích ▾</button>
+        <div class="nav-drop-menu" role="menu">
+          <a class="nav-drop-item" href="/format/">🧹 Lọc Acc</a>
+          <a class="nav-drop-item" href="/proxy/">🌐 Check Proxy</a>
+          <a class="nav-drop-item" href="/cookie/">🍪 Cookie</a>
+          <a class="nav-drop-item" href="/gen/">🪪 Tạo Info</a>
+          <a class="nav-drop-item" href="/spin/">🎲 Spin Text</a>
+          <a class="nav-drop-item" href="/burn/">🔥 Ghi Chú Tự Hủy</a>
+          <a class="nav-drop-item" href="/time/">🕒 Giờ &amp; Timezone BM</a>
+        </div>
+      </div>
     </div>
     <div class="nav-actions">
       <button id="monkeyToggle" class="icon-btn" style="width:auto;padding:0 12px;font-size:12px;font-weight:700;gap:5px;display:inline-flex" title="Bật / Tắt hiệu ứng Khỉ & Chuối">🐒 Khỉ: Bật</button>
@@ -1306,10 +1350,10 @@ footer {
         </div>
       </article>
 
-      <!-- Bộ 8 Công Cụ Miễn Phí -->
+      <!-- Bộ 10 Công Cụ Miễn Phí -->
       <article class="bento-card col-12 reveal" id="free-tools">
         <div class="section-label">ONLINE UTILITY HUB</div>
-        <h3>Bộ 8 Công Cụ Miễn Phí</h3>
+        <h3>Bộ 10 Công Cụ Miễn Phí</h3>
         <p style="margin-bottom:16px">Chạy trực tiếp trên trình duyệt — tốc độ tức thì, không cần cài đặt, không lưu trữ dữ liệu người dùng.</p>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
           <a href="/mail/" style="text-decoration:none;color:inherit;background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:block;transition:border-color .2s,transform .2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
@@ -1343,6 +1387,14 @@ footer {
           <a href="/spin/" style="text-decoration:none;color:inherit;background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:block;transition:border-color .2s,transform .2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
             <div style="font-weight:800;font-size:14.5px;margin-bottom:4px;">🎲 Spin Nội Dung Seeding</div>
             <div style="font-size:12.5px;color:var(--text-muted);">Spintax lồng nhau {A|B|C}, sinh 100 biến thể chống spam.</div>
+          </a>
+          <a href="/burn/" style="text-decoration:none;color:inherit;background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:block;transition:border-color .2s,transform .2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
+            <div style="font-weight:800;font-size:14.5px;margin-bottom:4px;">🔥 Ghi Chú Tự Hủy AES-256</div>
+            <div style="font-size:12.5px;color:var(--text-muted);">Chia sẻ Acc/Key mã hóa trình duyệt, tự hủy ngay sau khi mở.</div>
+          </a>
+          <a href="/time/" style="text-decoration:none;color:inherit;background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:block;transition:border-color .2s,transform .2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
+            <div style="font-weight:800;font-size:14.5px;margin-bottom:4px;">🕒 Giờ Thế Giới &amp; Timezone BM</div>
+            <div style="font-size:12.5px;color:var(--text-muted);">6 đồng hồ live, giờ vàng Ads &amp; tra cứu timezone_id Facebook.</div>
           </a>
         </div>
       </article>
@@ -1806,5 +1858,25 @@ footer {
   }, { passive: true });
 })();
 </script>
+
+<script>
+(() => {
+  const dd = document.getElementById('toolsDropdown');
+  const btn = document.getElementById('toolsDropBtn');
+  if (!dd || !btn) return;
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = dd.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', (e) => {
+    if (!dd.contains(e.target)) { dd.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { dd.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+  });
+})();
+</script>
+
 </body>
 </html>

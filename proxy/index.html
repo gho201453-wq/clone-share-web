@@ -571,6 +571,43 @@ footer {
   .nav-links { display: none; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* Compact Tools Dropdown */
+.nav-links { overflow: visible !important; }
+.nav-dropdown { position: relative; }
+.nav-drop-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--text-muted); font-size: 13px; font-weight: 600;
+  padding: 7px 12px; border-radius: 999px; white-space: nowrap;
+  background: transparent; border: none; font-family: inherit; cursor: pointer;
+  transition: all 0.2s ease;
+}
+.nav-drop-btn:hover, .nav-drop-btn.active, .nav-dropdown.open .nav-drop-btn {
+  color: var(--accent); background: rgba(245, 158, 11, 0.14);
+}
+.nav-drop-menu {
+  position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%) translateY(6px);
+  min-width: 215px; padding: 8px;
+  background: var(--surface-solid, #16121E); border: 1px solid var(--border-strong, rgba(255,255,255,0.17));
+  border-radius: 16px; box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.6);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+  z-index: 250;
+}
+.nav-dropdown:hover .nav-drop-menu,
+.nav-dropdown.open .nav-drop-menu {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+.nav-drop-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 11px; border-radius: 10px; text-decoration: none;
+  color: var(--text-muted); font-size: 13px; font-weight: 600;
+  transition: all 0.16s ease;
+}
+.nav-drop-item:hover { background: var(--surface-hover, rgba(34,27,46,0.9)); color: var(--text); }
+.nav-drop-item.active { background: rgba(245, 158, 11, 0.14); color: var(--accent); }
+
 </style>
 </head>
 <body>
@@ -589,11 +626,18 @@ footer {
       <a class="nav-link" href="/mail/">Mail Ảo</a>
       <a class="nav-link" href="/check/">Check FB/IG</a>
       <a class="nav-link" href="/2fa/">2FA</a>
-      <a class="nav-link" href="/format/">Lọc Acc</a>
-      <a class="nav-link active" href="/proxy/">Proxy</a>
-      <a class="nav-link" href="/cookie/">Cookie</a>
-      <a class="nav-link" href="/gen/">Tạo Info</a>
-      <a class="nav-link" href="/spin/">Spin Text</a>
+      <div class="nav-dropdown" id="toolsDropdown">
+        <button class="nav-drop-btn active" id="toolsDropBtn" type="button" aria-expanded="false">Tiện ích ▾</button>
+        <div class="nav-drop-menu" role="menu">
+          <a class="nav-drop-item" href="/format/">🧹 Lọc Acc</a>
+          <a class="nav-drop-item active" href="/proxy/">🌐 Check Proxy</a>
+          <a class="nav-drop-item" href="/cookie/">🍪 Cookie</a>
+          <a class="nav-drop-item" href="/gen/">🪪 Tạo Info</a>
+          <a class="nav-drop-item" href="/spin/">🎲 Spin Text</a>
+          <a class="nav-drop-item" href="/burn/">🔥 Ghi Chú Tự Hủy</a>
+          <a class="nav-drop-item" href="/time/">🕒 Giờ &amp; Timezone BM</a>
+        </div>
+      </div>
     </div>
     <div class="nav-actions">
       <button class="monkey-toggle active" id="monkeyToggle" type="button">🐒 Khỉ: Bật</button>
@@ -1118,5 +1162,25 @@ footer {
   }, { passive: true });
 })();
 </script>
+
+<script>
+(() => {
+  const dd = document.getElementById('toolsDropdown');
+  const btn = document.getElementById('toolsDropBtn');
+  if (!dd || !btn) return;
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = dd.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', (e) => {
+    if (!dd.contains(e.target)) { dd.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { dd.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+  });
+})();
+</script>
+
 </body>
 </html>

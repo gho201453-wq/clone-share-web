@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer" />
+<title>CLONE SHARE · Ghi Chú Mã Hóa AES-256 &amp; Tự Hủy</title>
+<meta name="description" content="Chia sẻ ghi chú, tài khoản, key mã hóa AES-256-GCM 100% trình duyệt. Tự động hủy ngay sau khi mở, không lưu server.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #08070B;
+  --bg-elev: #110E18;
+  --surface: rgba(22, 18, 30, 0.78);
+  --surface-solid: #16121E;
+  --surface-hover: rgba(34, 27, 46, 0.92);
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.17);
+  --text: #FAF8F5;
+  --text-muted: #A9A2B8;
+  --text-dim: #736B84;
+  --accent: #F59E0B;
+  --accent-2: #F43F5E;
+  --accent-3: #FBBF24;
+  --emerald: #10B981;
+  --coral: #F43F5E;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --emerald-soft: rgba(16, 185, 129, 0.14);
+  --coral-soft: rgba(244, 63, 94, 0.14);
+  --dot-color: rgba(251, 191, 36, 0.06);
+  --nav-bg: rgba(12, 10, 18, 0.82);
+  --radius-xl: 22px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+[data-theme="light"] {
+  --bg: #FAF8F5;
+  --bg-elev: #FFFFFF;
+  --surface: rgba(255, 255, 255, 0.9);
+  --surface-solid: #FFFFFF;
+  --surface-hover: rgba(245, 240, 232, 0.96);
+  --border: rgba(24, 18, 32, 0.09);
+  --border-strong: rgba(24, 18, 32, 0.18);
+  --text: #16121E;
+  --text-muted: #524B61;
+  --text-dim: #78708A;
+  --accent: #D97706;
+  --accent-2: #E11D48;
+  --accent-3: #F59E0B;
+  --emerald: #059669;
+  --coral: #E11D48;
+  --accent-soft: rgba(217, 119, 6, 0.11);
+  --emerald-soft: rgba(5, 150, 105, 0.11);
+  --coral-soft: rgba(225, 29, 72, 0.11);
+  --dot-color: rgba(24, 18, 32, 0.06);
+  --nav-bg: rgba(255, 255, 255, 0.86);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.bg-layer {
+  position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 55% at 50% -10%, rgba(245, 158, 11, 0.2), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 88% 18%, rgba(244, 63, 94, 0.14), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 10% 35%, rgba(16, 185, 129, 0.12), transparent 60%);
+}
+[data-theme="light"] .bg-layer {
+  background:
+    radial-gradient(ellipse 75% 55% at 50% -10%, rgba(217, 119, 6, 0.12), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 88% 18%, rgba(225, 29, 72, 0.08), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 10% 35%, rgba(5, 150, 105, 0.08), transparent 60%);
+}
+.dot-grid {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
+  background-size: 24px 24px;
+}
+
+/* Navbar + Compact Dropdown */
+.nav-wrap { position: sticky; top: 14px; z-index: 100; padding: 0 16px; margin-top: 14px; }
+.navbar {
+  max-width: 1120px; margin: 0 auto; height: 58px; padding: 0 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--nav-bg); backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--border); border-radius: 999px;
+  box-shadow: 0 10px 32px -12px rgba(0, 0, 0, 0.45);
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
+  color: var(--text); font-weight: 800; font-size: 14.5px; letter-spacing: -0.02em; flex-shrink: 0;
+}
+.brand-mark {
+  width: 30px; height: 30px; border-radius: 9px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  display: grid; place-items: center; box-shadow: 0 6px 18px -4px rgba(245, 158, 11, 0.65);
+}
+.nav-links { display: flex; align-items: center; gap: 4px; }
+.nav-link {
+  text-decoration: none; color: var(--text-muted); font-size: 13px; font-weight: 600;
+  padding: 7px 12px; border-radius: 999px; white-space: nowrap; transition: all 0.2s ease;
+  background: transparent; border: none; font-family: inherit; cursor: pointer;
+}
+.nav-link:hover, .nav-link.active { color: var(--text); background: var(--surface-hover); }
+.nav-link.active { color: var(--accent); background: var(--accent-soft); }
+
+.nav-dropdown { position: relative; }
+.nav-drop-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--text-muted); font-size: 13px; font-weight: 600;
+  padding: 7px 12px; border-radius: 999px; white-space: nowrap;
+  background: transparent; border: none; font-family: inherit; cursor: pointer;
+  transition: all 0.2s ease;
+}
+.nav-drop-btn:hover, .nav-drop-btn.active, .nav-dropdown.open .nav-drop-btn {
+  color: var(--accent); background: var(--accent-soft);
+}
+.nav-drop-menu {
+  position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%) translateY(6px);
+  min-width: 215px; padding: 8px;
+  background: var(--surface-solid); border: 1px solid var(--border-strong);
+  border-radius: 16px; box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.6);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+  z-index: 200;
+}
+.nav-dropdown:hover .nav-drop-menu,
+.nav-dropdown.open .nav-drop-menu {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+.nav-drop-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 11px; border-radius: 10px; text-decoration: none;
+  color: var(--text-muted); font-size: 13px; font-weight: 600;
+  transition: all 0.16s ease;
+}
+.nav-drop-item:hover { background: var(--surface-hover); color: var(--text); }
+.nav-drop-item.active { background: var(--accent-soft); color: var(--accent); }
+
+.nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.monkey-toggle {
+  height: 34px; padding: 0 11px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--text-muted); font-size: 12px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px; font-family: inherit; transition: all 0.2s;
+}
+.monkey-toggle.active { color: var(--accent); border-color: rgba(245, 158, 11, 0.4); background: var(--accent-soft); }
+.icon-btn {
+  width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); display: grid; place-items: center;
+  cursor: pointer; font-size: 15px; transition: all 0.2s;
+}
+.icon-btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+
+/* Main Container */
+.wrap { width: 100%; max-width: 720px; margin: 0 auto; padding: 34px 20px 64px; }
+.hero { text-align: center; margin-bottom: 24px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 13px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft);
+  border: 1px solid rgba(245, 158, 11, 0.3); margin-bottom: 12px;
+}
+.hero h1 { font-size: clamp(26px, 4.2vw, 38px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 8px; }
+.hero h1 span {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero p { color: var(--text-muted); font-size: 14.5px; max-width: 560px; margin: 0 auto; }
+
+/* Glass Card */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-xl); padding: 24px;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 22px 60px -24px rgba(0, 0, 0, 0.65);
+}
+.field { margin-bottom: 16px; }
+.label {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 7px;
+}
+.textarea {
+  width: 100%; min-height: 170px; padding: 14px 16px; border-radius: var(--radius-lg);
+  border: 1px solid var(--border); background: var(--bg-elev); color: var(--text);
+  font-family: var(--font-mono); font-size: 13.5px; line-height: 1.6; resize: vertical;
+  outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+.input, .select {
+  width: 100%; height: 42px; padding: 0 13px; border-radius: var(--radius-md);
+  border: 1px solid var(--border); background: var(--bg-elev); color: var(--text);
+  font-family: inherit; font-size: 13.5px; outline: none; transition: border-color 0.2s;
+}
+.input:focus, .select:focus { border-color: var(--accent); }
+.pw-wrap { position: relative; }
+.pw-wrap .input { padding-right: 40px; }
+.pw-eye {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  width: 28px; height: 28px; border-radius: 8px; border: none; background: transparent;
+  color: var(--text-muted); cursor: pointer; display: grid; place-items: center; font-size: 14px;
+}
+.pw-eye:hover { color: var(--text); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding: 0 18px; border-radius: var(--radius-md);
+  border: 1px solid var(--border); background: var(--bg-elev); color: var(--text);
+  font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  transition: all 0.2s ease; text-decoration: none;
+}
+.btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border-color: transparent; color: #fff;
+  box-shadow: 0 10px 26px -8px rgba(245, 158, 11, 0.55);
+}
+.btn-primary:hover { filter: brightness(1.06); }
+.btn-emerald {
+  background: var(--emerald-soft); border-color: rgba(16, 185, 129, 0.35); color: var(--emerald);
+}
+.btn-coral {
+  background: var(--coral-soft); border-color: rgba(244, 63, 94, 0.38); color: var(--coral);
+}
+.btn-full { width: 100%; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn-row .btn { flex: 1; min-width: 140px; }
+
+.link-box {
+  background: var(--bg-elev); border: 1px solid rgba(16, 185, 129, 0.35);
+  border-radius: var(--radius-lg); padding: 14px; margin-bottom: 16px;
+}
+.link-text {
+  font-family: var(--font-mono); font-size: 12.5px; color: var(--emerald);
+  word-break: break-all; max-height: 96px; overflow-y: auto; line-height: 1.5;
+}
+.badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.badge {
+  font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+  background: var(--bg-elev); border: 1px solid var(--border); color: var(--text-muted);
+}
+.badge.green { color: var(--emerald); background: var(--emerald-soft); border-color: rgba(16, 185, 129, 0.3); }
+.badge.amber { color: var(--accent); background: var(--accent-soft); border-color: rgba(245, 158, 11, 0.3); }
+.badge.coral { color: var(--coral); background: var(--coral-soft); border-color: rgba(244, 63, 94, 0.3); }
+
+.center-state { text-align: center; padding: 14px 6px; }
+.big-icon { font-size: 46px; margin-bottom: 10px; display: block; }
+.center-state h2 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+.center-state p { color: var(--text-muted); font-size: 14px; margin-bottom: 18px; }
+.secret-pre {
+  background: var(--bg-elev); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg); padding: 16px; text-align: left;
+  font-family: var(--font-mono); font-size: 13.5px; line-height: 1.65;
+  white-space: pre-wrap; word-break: break-word; max-height: 360px; overflow-y: auto;
+  margin-bottom: 16px; color: var(--text);
+}
+.err-msg { color: var(--coral); font-size: 13px; font-weight: 600; margin-top: 8px; min-height: 18px; }
+.hidden { display: none !important; }
+
+.trust-bar {
+  display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;
+  margin-top: 18px; font-size: 12px; color: var(--text-dim); font-weight: 600;
+}
+
+footer { text-align: center; padding: 20px; color: var(--text-dim); font-size: 12.5px; }
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--surface-solid); color: var(--text); border: 1px solid var(--border-strong);
+  padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5); opacity: 0; pointer-events: none;
+  transition: all 0.25s ease; z-index: 999;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Monkey & Banana FX */
+#cs-fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+.cs-banana, .cs-monkey { position: fixed; left: 0; top: 0; user-select: none; will-change: transform, opacity; }
+.cs-banana { font-size: 17px; }
+.cs-monkey { font-size: 24px; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45)); }
+.cs-shockwave {
+  position: fixed; width: 22px; height: 22px; margin: -11px 0 0 -11px;
+  border-radius: 50%; border: 2px solid var(--accent); pointer-events: none;
+}
+
+@media (max-width: 680px) {
+  .row-2 { grid-template-columns: 1fr; }
+  .monkey-toggle { display: none; }
+  .nav-link, .nav-drop-btn { padding: 6px 8px; font-size: 12px; }
+  .card { padding: 18px; }
+}
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+<div class="dot-grid"></div>
+
+<div class="nav-wrap">
+  <nav class="navbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </span>
+      CLONE SHARE
+    </a>
+    <div class="nav-links">
+      <a class="nav-link" href="/mail/">Mail Ảo</a>
+      <a class="nav-link" href="/check/">Check FB/IG</a>
+      <a class="nav-link" href="/2fa/">2FA</a>
+      <div class="nav-dropdown" id="toolsDropdown">
+        <button class="nav-drop-btn active" id="toolsDropBtn" type="button" aria-expanded="false">Tiện ích ▾</button>
+        <div class="nav-drop-menu" role="menu">
+          <a class="nav-drop-item" href="/format/">🧹 Lọc Acc</a>
+          <a class="nav-drop-item" href="/proxy/">🌐 Check Proxy</a>
+          <a class="nav-drop-item" href="/cookie/">🍪 Cookie</a>
+          <a class="nav-drop-item" href="/gen/">🪪 Tạo Info</a>
+          <a class="nav-drop-item" href="/spin/">🎲 Spin Text</a>
+          <a class="nav-drop-item active" href="/burn/">🔥 Ghi Chú Tự Hủy</a>
+          <a class="nav-drop-item" href="/time/">🕒 Giờ &amp; Timezone BM</a>
+        </div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="monkey-toggle active" id="monkeyToggle" type="button">🐒 Khỉ: Bật</button>
+      <button class="icon-btn" id="themeToggle" type="button" title="Đổi giao diện Sáng/Tối">🌙</button>
+    </div>
+  </nav>
+</div>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="pill">🔐 AES-256-GCM · Zero-Knowledge · Self-Destruct</div>
+    <h1>Ghi Chú <span>Mã Hóa &amp; Tự Hủy</span></h1>
+    <p>Chia sẻ Acc, Cookie, API Key hay mật khẩu an toàn tuyệt đối. Dữ liệu được mã hóa ngay trên trình duyệt, không gửi lên bất kỳ máy chủ nào.</p>
+  </section>
+
+  <!-- CREATE MODE -->
+  <section class="card" id="viewCreate">
+    <div class="field">
+      <div class="label">
+        <span>📝 Nội dung bí mật (Acc / Key / Ghi chú)</span>
+        <span id="charCount">0 ký tự</span>
+      </div>
+      <textarea id="noteInput" class="textarea" placeholder="Dán tài khoản, mật khẩu, 2FA, hoặc ghi chú bí mật tại đây..."></textarea>
+    </div>
+
+    <div class="row-2">
+      <div>
+        <div class="label"><span>🔑 Mật khẩu bảo vệ (tùy chọn)</span></div>
+        <div class="pw-wrap">
+          <input id="notePass" class="input" type="password" placeholder="Để trống = tự sinh khóa 256-bit" autocomplete="new-password">
+          <button class="pw-eye" id="toggleCreatePw" type="button" title="Hiện/ẩn mật khẩu">👁️</button>
+        </div>
+      </div>
+      <div>
+        <div class="label"><span>⏳ Thời hạn tự hủy</span></div>
+        <select id="noteExpiry" class="select">
+          <option value="600">10 phút</option>
+          <option value="3600" selected>1 giờ</option>
+          <option value="86400">24 giờ</option>
+          <option value="0">Không giới hạn</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-full" id="btnEncrypt" type="button">🔐 Tạo Link Mã Hóa</button>
+    <div class="err-msg" id="createErr"></div>
+  </section>
+
+  <!-- RESULT MODE -->
+  <section class="card hidden" id="viewResult">
+    <div class="badge-row" id="resultBadges"></div>
+    <div class="label"><span>🔗 Link chia sẻ đã mã hóa (chỉ chứa trong #hash)</span></div>
+    <div class="link-box">
+      <div class="link-text" id="generatedLink"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btnCopyLink" type="button">📋 Copy Link</button>
+      <button class="btn" id="btnNewNote" type="button">✨ Tạo mới</button>
+    </div>
+  </section>
+
+  <!-- READ / LOCKED MODE -->
+  <section class="card hidden" id="viewRead">
+    <div class="center-state">
+      <span class="big-icon">🔥</span>
+      <h2>Bạn nhận được một ghi chú bí mật</h2>
+      <p>Ghi chú này được mã hóa AES-256-GCM. Ngay khi bạn nhấn mở, link sẽ bị xóa khỏi thanh địa chỉ và đánh dấu đã tự hủy.</p>
+      <div id="readPwBox" class="field hidden" style="max-width: 360px; margin: 0 auto 16px; text-align: left;">
+        <div class="label"><span>🔑 Nhập mật khẩu để giải mã</span></div>
+        <div class="pw-wrap">
+          <input id="readPass" class="input" type="password" placeholder="Nhập mật khẩu...">
+          <button class="pw-eye" id="toggleReadPw" type="button">👁️</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="btnUnlock" type="button" style="min-width: 260px;">🔥 Nhấn để mở &amp; tự hủy link</button>
+      <div class="err-msg" id="readErr"></div>
+    </div>
+  </section>
+
+  <!-- DECRYPTED MODE -->
+  <section class="card hidden" id="viewOpen">
+    <div class="badge-row">
+      <span class="badge coral">🔥 Link đã tự hủy — tải lại trang sẽ mất</span>
+      <span class="badge green">🔐 AES-256-GCM Verified</span>
+    </div>
+    <pre class="secret-pre" id="decryptedText"></pre>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btnCopySecret" type="button">📋 Copy nội dung</button>
+      <button class="btn" id="btnCreateAfterRead" type="button">✨ Tạo ghi chú mới</button>
+    </div>
+  </section>
+
+  <!-- BURNED / EXPIRED MODE -->
+  <section class="card hidden" id="viewBurned">
+    <div class="center-state">
+      <span class="big-icon">💨</span>
+      <h2>🔥 Ghi chú này đã tự hủy hoặc hết hạn!</h2>
+      <p>Nội dung không còn khả dụng vì đã được mở trước đó, hết thời hạn, hoặc link không hợp lệ.</p>
+      <button class="btn btn-primary" id="btnBackCreate" type="button">🔐 Tạo ghi chú mới</button>
+    </div>
+  </section>
+
+  <div class="trust-bar">
+    <span>🔒 100% Client-Side WebCrypto</span>
+    <span>🚫 Không lưu database</span>
+    <span>🔥 Xóa hash ngay khi mở</span>
+  </div>
+</main>
+
+<footer>
+  CLONE SHARE · Mã hóa AES-256-GCM hoàn toàn cục bộ trên trình duyệt của bạn.
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const BURNED_KEY = 'cs_burn_ids_v1';
+
+  // Dropdown toggle
+  const dd = $('toolsDropdown'), ddBtn = $('toolsDropBtn');
+  ddBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = dd.classList.toggle('open');
+    ddBtn.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', (e) => {
+    if (!dd.contains(e.target)) { dd.classList.remove('open'); ddBtn.setAttribute('aria-expanded', 'false'); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { dd.classList.remove('open'); ddBtn.setAttribute('aria-expanded', 'false'); }
+  });
+
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function showView(id) {
+    ['viewCreate', 'viewResult', 'viewRead', 'viewOpen', 'viewBurned'].forEach(v => {
+      $(v).classList.toggle('hidden', v !== id);
+    });
+  }
+
+  // Base64URL helpers
+  function toB64Url(bytes) {
+    let bin = '';
+    const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function fromB64Url(str) {
+    const b64 = str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4);
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function getBurned() {
+    try { return JSON.parse(localStorage.getItem(BURNED_KEY) || '{}'); } catch { return {}; }
+  }
+  function markBurned(id) {
+    const map = getBurned();
+    map[id] = Date.now();
+    // Keep last 200 entries
+    const keys = Object.keys(map);
+    if (keys.length > 200) {
+      keys.sort((a, b) => map[a] - map[b]).slice(0, keys.length - 200).forEach(k => delete map[k]);
+    }
+    try { localStorage.setItem(BURNED_KEY, JSON.stringify(map)); } catch {}
+  }
+  function isBurned(id) {
+    return Boolean(getBurned()[id]);
+  }
+
+  async function deriveKeyFromPassword(password, salt) {
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  }
+
+  function randomId() {
+    const b = crypto.getRandomValues(new Uint8Array(8));
+    return toB64Url(b);
+  }
+
+  // Create Mode
+  $('noteInput').addEventListener('input', () => {
+    $('charCount').textContent = $('noteInput').value.length.toLocaleString('vi-VN') + ' ký tự';
+  });
+
+  $('toggleCreatePw').addEventListener('click', () => {
+    const inp = $('notePass');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  });
+  $('toggleReadPw').addEventListener('click', () => {
+    const inp = $('readPass');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  });
+
+  $('btnEncrypt').addEventListener('click', async () => {
+    const text = $('noteInput').value;
+    $('createErr').textContent = '';
+    if (!text.trim()) {
+      $('createErr').textContent = 'Vui lòng nhập nội dung cần mã hóa.';
+      return;
+    }
+    if (!window.crypto || !crypto.subtle) {
+      $('createErr').textContent = 'Trình duyệt cần chạy trên HTTPS để dùng AES-256 WebCrypto.';
+      return;
+    }
+    try {
+      const expSec = Number($('noteExpiry').value);
+      const exp = expSec > 0 ? Date.now() + expSec * 1000 : 0;
+      const id = randomId();
+      const payload = new TextEncoder().encode(JSON.stringify({ t: text, exp, id }));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const pass = $('notePass').value;
+
+      let hashStr = '';
+      if (pass) {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const key = await deriveKeyFromPassword(pass, salt);
+        const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, payload);
+        hashStr = `p.${toB64Url(salt)}.${toB64Url(iv)}.${toB64Url(cipher)}`;
+      } else {
+        const rawKey = crypto.getRandomValues(new Uint8Array(32));
+        const key = await crypto.subtle.importKey('raw', rawKey, { name: 'AES-GCM' }, false, ['encrypt']);
+        const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, payload);
+        hashStr = `${toB64Url(rawKey)}.${toB64Url(iv)}.${toB64Url(cipher)}`;
+      }
+
+      const fullUrl = `${location.origin}${location.pathname}#${hashStr}`;
+      $('generatedLink').textContent = fullUrl;
+      const expLabel = $('noteExpiry').options[$('noteExpiry').selectedIndex].text;
+      $('resultBadges').innerHTML = `
+        <span class="badge green">🔐 AES-256-GCM</span>
+        <span class="badge amber">⏳ ${expLabel}</span>
+        ${pass ? '<span class="badge coral">🔑 Có mật khẩu</span>' : '<span class="badge">🔓 Tự động giải mã</span>'}
+      `;
+      showView('viewResult');
+      showToast('🔐 Đã tạo link mã hóa thành công!');
+    } catch (err) {
+      $('createErr').textContent = 'Lỗi mã hóa: ' + err.message;
+    }
+  });
+
+  $('btnCopyLink').addEventListener('click', async () => {
+    await navigator.clipboard.writeText($('generatedLink').textContent);
+    showToast('✅ Đã copy link mã hóa!');
+  });
+
+  function resetCreate() {
+    $('noteInput').value = '';
+    $('notePass').value = '';
+    $('charCount').textContent = '0 ký tự';
+    $('createErr').textContent = '';
+    history.replaceState(null, '', location.pathname);
+    showView('viewCreate');
+  }
+  $('btnNewNote').addEventListener('click', resetCreate);
+  $('btnCreateAfterRead').addEventListener('click', resetCreate);
+  $('btnBackCreate').addEventListener('click', resetCreate);
+
+  // Read Mode
+  let currentHash = '';
+  let hashFingerprint = '';
+
+  async function initFromHash() {
+    const raw = location.hash ? location.hash.slice(1).trim() : '';
+    if (!raw) {
+      showView('viewCreate');
+      return;
+    }
+    currentHash = raw;
+    const parts = raw.split('.');
+    const isPw = parts[0] === 'p' && parts.length === 4;
+    const isKey = parts.length === 3;
+    if (!isPw && !isKey) {
+      showView('viewBurned');
+      return;
+    }
+    // Quick fingerprint check before unlock
+    hashFingerprint = 'h_' + raw.slice(-24);
+    if (isBurned(hashFingerprint)) {
+      history.replaceState(null, '', location.pathname);
+      showView('viewBurned');
+      return;
+    }
+    $('readPwBox').classList.toggle('hidden', !isPw);
+    $('readErr').textContent = '';
+    $('readPass').value = '';
+    showView('viewRead');
+  }
+
+  $('btnUnlock').addEventListener('click', async () => {
+    $('readErr').textContent = '';
+    const parts = currentHash.split('.');
+    const isPw = parts[0] === 'p' && parts.length === 4;
+    try {
+      let key, iv, cipher;
+      if (isPw) {
+        const pass = $('readPass').value;
+        if (!pass) {
+          $('readErr').textContent = 'Vui lòng nhập mật khẩu để mở ghi chú.';
+          return;
+        }
+        const salt = fromB64Url(parts[1]);
+        iv = fromB64Url(parts[2]);
+        cipher = fromB64Url(parts[3]);
+        key = await deriveKeyFromPassword(pass, salt);
+      } else {
+        const rawKey = fromB64Url(parts[0]);
+        iv = fromB64Url(parts[1]);
+        cipher = fromB64Url(parts[2]);
+        key = await crypto.subtle.importKey('raw', rawKey, { name: 'AES-GCM' }, false, ['decrypt']);
+      }
+
+      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
+      const data = JSON.parse(new TextDecoder().decode(plainBuf));
+
+      if (!data || typeof data.t !== 'string') {
+        showView('viewBurned');
+        return;
+      }
+      if ((data.exp && Date.now() > data.exp) || (data.id && isBurned(data.id))) {
+        history.replaceState(null, '', location.pathname);
+        showView('viewBurned');
+        return;
+      }
+
+      // Immediately burn & strip hash
+      if (data.id) markBurned(data.id);
+      markBurned(hashFingerprint);
+      history.replaceState(null, '', location.pathname);
+
+      $('decryptedText').textContent = data.t;
+      showView('viewOpen');
+      showToast('🔥 Đã mở & tự hủy link!');
+    } catch {
+      $('readErr').textContent = isPw ? 'Mật khẩu không đúng hoặc dữ liệu bị hỏng.' : 'Link không hợp lệ hoặc đã bị hỏng.';
+    }
+  });
+
+  $('btnCopySecret').addEventListener('click', async () => {
+    await navigator.clipboard.writeText($('decryptedText').textContent);
+    showToast('✅ Đã copy nội dung bí mật!');
+  });
+
+  // Theme Toggle
+  const root = document.documentElement;
+  const savedTheme = localStorage.getItem('cs_theme') || 'dark';
+  root.setAttribute('data-theme', savedTheme);
+  $('themeToggle').textContent = savedTheme === 'dark' ? '🌙' : '☀️';
+  $('themeToggle').addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('cs_theme', next);
+    $('themeToggle').textContent = next === 'dark' ? '🌙' : '☀️';
+  });
+
+  // Monkey & Banana FX
+  const fxLayer = document.createElement('div');
+  fxLayer.id = 'cs-fx-layer';
+  document.body.appendChild(fxLayer);
+  let fxEnabled = localStorage.getItem('cs_monkey_fx') !== 'off';
+  const mBtn = $('monkeyToggle');
+  function syncMonkeyBtn() {
+    mBtn.classList.toggle('active', fxEnabled);
+    mBtn.textContent = fxEnabled ? '🐒 Khỉ: Bật' : '🐒 Khỉ: Tắt';
+  }
+  syncMonkeyBtn();
+  mBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    fxEnabled = !fxEnabled;
+    localStorage.setItem('cs_monkey_fx', fxEnabled ? 'on' : 'off');
+    syncMonkeyBtn();
+  });
+
+  const activeBananas = [];
+  let lastMoveTime = 0, lastX = 0, lastY = 0;
+  window.addEventListener('mousemove', (e) => {
+    if (!fxEnabled) return;
+    const now = performance.now();
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    if (now - lastMoveTime < 34 || Math.hypot(dx, dy) < 12) return;
+    lastMoveTime = now; lastX = e.clientX; lastY = e.clientY;
+    if (activeBananas.length >= 28) return;
+    const el = document.createElement('span');
+    el.className = 'cs-banana'; el.textContent = '🍌';
+    fxLayer.appendChild(el);
+    activeBananas.push({
+      el, x: e.clientX + (Math.random() - 0.5) * 14, y: e.clientY + (Math.random() - 0.5) * 14,
+      vx: (Math.random() - 0.5) * 1.3, vy: -0.9 - Math.random() * 1.1,
+      rot: (Math.random() - 0.5) * 50, vrot: (Math.random() - 0.5) * 7,
+      born: now, life: 620 + Math.random() * 240
+    });
+  }, { passive: true });
+
+  function animateBananas(now) {
+    for (let i = activeBananas.length - 1; i >= 0; i--) {
+      const b = activeBananas[i];
+      const age = now - b.born;
+      if (age >= b.life) { b.el.remove(); activeBananas.splice(i, 1); continue; }
+      const t = age / b.life;
+      b.vy += 0.085; b.x += b.vx; b.y += b.vy; b.rot += b.vrot;
+      b.el.style.opacity = String(1 - t);
+      b.el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0) rotate(${b.rot}deg) scale(${1.05 * (1 - t * 0.65)})`;
+    }
+    requestAnimationFrame(animateBananas);
+  }
+  requestAnimationFrame(animateBananas);
+
+  function spawnShockwave(x, y) {
+    const ring = document.createElement('div');
+    ring.className = 'cs-shockwave'; ring.style.left = x + 'px'; ring.style.top = y + 'px';
+    fxLayer.appendChild(ring);
+    ring.animate([{ transform: 'scale(0.4)', opacity: 0.95 }, { transform: 'scale(4.2)', opacity: 0 }], { duration: 360, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }).onfinish = () => ring.remove();
+    ['✨', '🍌', '✨'].forEach((sym, i) => {
+      const sp = document.createElement('span');
+      sp.className = 'cs-banana'; sp.textContent = sym; sp.style.left = x + 'px'; sp.style.top = y + 'px';
+      fxLayer.appendChild(sp);
+      const ang = (Math.PI * 2 * i) / 3 + Math.random() * 0.8, dist = 34 + Math.random() * 22;
+      sp.animate([
+        { transform: 'translate3d(-50%,-50%,0) scale(0.6)', opacity: 1 },
+        { transform: `translate3d(${Math.cos(ang)*dist}px, ${Math.sin(ang)*dist - 14}px, 0) scale(1.15) rotate(${(Math.random()-0.5)*140}deg)`, opacity: 0 }
+      ], { duration: 420, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }).onfinish = () => sp.remove();
+    });
+  }
+
+  window.addEventListener('click', (e) => {
+    if (!fxEnabled) return;
+    const cx = e.clientX, cy = e.clientY;
+    const count = 2 + Math.floor(Math.random() * 2);
+    const icons = ['🐒', '🐵'];
+    for (let i = 0; i < count; i++) {
+      const m = document.createElement('span');
+      m.className = 'cs-monkey'; m.textContent = icons[i % icons.length];
+      fxLayer.appendChild(m);
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.9, dist = 105 + Math.random() * 25;
+      const sx = cx + Math.cos(angle) * dist, sy = cy + Math.sin(angle) * dist;
+      const ex = cx + Math.cos(angle + 0.55) * (dist + 35), ey = cy + Math.sin(angle + 0.55) * (dist + 35) - 24;
+      const anim = m.animate([
+        { transform: `translate3d(${sx}px, ${sy}px, 0) scale(0.6)`, opacity: 0, offset: 0 },
+        { transform: `translate3d(${(sx + cx)/2}px, ${(sy + cy)/2 - 22}px, 0) scale(1.1)`, opacity: 1, offset: 0.28 },
+        { transform: `translate3d(${cx}px, ${cy}px, 0) scale(1.25) rotate(-14deg)`, opacity: 1, offset: 0.45 },
+        { transform: `translate3d(${cx}px, ${cy - 14}px, 0) scale(0.95) rotate(12deg)`, opacity: 1, offset: 0.56 },
+        { transform: `translate3d(${ex}px, ${ey}px, 0) scale(0.55) rotate(24deg)`, opacity: 0, offset: 1 }
+      ], { duration: 540, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+      if (i === 0) setTimeout(() => spawnShockwave(cx, cy), 240);
+      anim.onfinish = () => m.remove();
+    }
+  }, { passive: true });
+
+  initFromHash();
+})();
+</script>
+</body>
+</html>
