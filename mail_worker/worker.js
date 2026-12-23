@@ -367,6 +367,58 @@ export default {
       return jsonResponse({ ok: false, error: "Method not allowed" }, 405, corsHeaders);
     }
 
+    // Facebook Live Checker API (POST /api/fb-check)
+    if (url.pathname === "/api/fb-check") {
+      if (request.method !== "POST") {
+        return jsonResponse({ ok: false, error: "Method not allowed" }, 405, corsHeaders);
+      }
+
+      let body;
+      try {
+        body = await request.json();
+      } catch (_) {
+        return jsonResponse({ ok: false, error: "Dữ liệu không hợp lệ." }, 400, corsHeaders);
+      }
+
+      const rawList = body && Array.isArray(body.uids) ? body.uids : null;
+      if (!rawList || rawList.length === 0) {
+        return jsonResponse({ ok: false, error: "Danh sách UID trống." }, 400, corsHeaders);
+      }
+
+      const uids = rawList
+        .map((u) => String(u || "").trim())
+        .filter((u) => u.length > 0)
+        .slice(0, 50);
+
+      if (uids.length === 0) {
+        return jsonResponse({ ok: false, error: "Không có UID hợp lệ." }, 400, corsHeaders);
+      }
+
+      const results = await Promise.all(
+        uids.map(async (uid) => {
+          try {
+            const res = await fetch(
+              `https://graph.facebook.com/${encodeURIComponent(uid)}/picture?type=normal`,
+              {
+                method: "GET",
+                redirect: "manual",
+              }
+            );
+            const loc = res.headers.get("location") || "";
+            const isDie =
+              !loc ||
+              loc.includes("static.xx.fbcdn.net") ||
+              loc.includes("C5yt7Cqf3zU");
+            return { uid, status: isDie ? "die" : "live" };
+          } catch (_) {
+            return { uid, status: "die" };
+          }
+        })
+      );
+
+      return jsonResponse({ ok: true, results }, 200, corsHeaders);
+    }
+
     return new Response("ledinhlinh.cv Mail API OK", { headers: corsHeaders });
   },
 };

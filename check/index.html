@@ -451,13 +451,9 @@ body {
   margin-top: 14px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 12px;
-}
-.hint-text {
-  font-size: 12.5px;
-  color: var(--text-muted);
 }
 .btn-group {
   display: flex;
@@ -895,7 +891,6 @@ footer {
       <textarea id="inputList" class="input-area" spellcheck="false" placeholder="Mỗi dòng 1 tài khoản Facebook (hỗ trợ UID, UID|Pass|2FA..., c_user=1000..., hoặc link facebook.com/profile.php?id=...)"></textarea>
 
       <div class="action-bar">
-        <div class="hint-text" id="modeHint">Hỗ trợ bóc tách tự động: <code>1000...</code>, <code>uid|pass|...</code>, <code>c_user=1000...</code>, <code>facebook.com/profile.php?id=...</code></div>
         <div class="btn-group">
           <button class="btn-stop" id="btnStop" type="button">⏹ Dừng lại</button>
           <button class="btn-primary" id="btnStart" type="button">🚀 Bắt đầu kiểm tra</button>
@@ -976,10 +971,9 @@ footer {
 
 <script>
 (() => {
-  const THREADS = 50;
+  const FB_BATCH_SIZE = 50;
   const IG_BATCH_SIZE = 30;
-  const IG_POLL_MS = 1800;
-  const FB_TIMEOUT_MS = 4500;
+  const IG_POLL_MS = 800;
 
   // XOR-obfuscated API endpoints (fast failover)
   const _apiBases = [
@@ -1015,7 +1009,6 @@ footer {
   const inputList = $('inputList');
   const lineCount = $('lineCount');
   const inputLabel = $('inputLabel');
-  const modeHint = $('modeHint');
   const colIdTitle = $('colIdTitle');
   const btnStart = $('btnStart');
   const btnStop = $('btnStop');
@@ -1100,12 +1093,10 @@ footer {
         inputLabel.textContent = 'Danh sách UID Facebook';
         colIdTitle.textContent = 'UID Facebook';
         inputList.placeholder = 'Mỗi dòng 1 tài khoản Facebook (hỗ trợ UID, UID|Pass|2FA..., c_user=1000..., hoặc link facebook.com/profile.php?id=...)';
-        modeHint.innerHTML = 'Hỗ trợ bóc tách tự động: <code>1000...</code>, <code>uid|pass|...</code>, <code>c_user=1000...</code>, <code>facebook.com/profile.php?id=...</code>';
       } else {
         inputLabel.textContent = 'Danh sách Username Instagram';
         colIdTitle.textContent = 'Username Instagram';
         inputList.placeholder = 'Mỗi dòng 1 tài khoản Instagram (hỗ trợ username, @username, user|pass|..., hoặc link instagram.com/user/)';
-        modeHint.innerHTML = 'Hỗ trợ bóc tách tự động: <code>username</code>, <code>@username</code>, <code>user|pass|...</code>, <code>instagram.com/user/</code>';
       }
     });
   });
@@ -1209,49 +1200,45 @@ footer {
     resultsBody.innerHTML = rows;
   }
 
-  function checkFbSingle(uid) {
-    return new Promise((resolve) => {
-      const url = `https://graph.facebook.com/${encodeURIComponent(uid)}/picture?type=normal`;
-      const img = new Image();
-      img.referrerPolicy = 'no-referrer';
-      let settled = false;
-
-      const finish = (live) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        img.onload = null;
-        img.onerror = null;
-        resolve(live ? { status: 'live', avatar: url } : { status: 'die', avatar: '' });
-      };
-
-      const timer = setTimeout(() => finish(false), FB_TIMEOUT_MS);
-      img.onload = () => {
-        const isLive = img.naturalWidth > 1 && img.naturalHeight > 1;
-        finish(isLive);
-      };
-      img.onerror = () => finish(false);
-      img.src = url;
-    });
-  }
-
   async function runFacebookCheck() {
-    let cursor = 0;
-    const worker = async () => {
-      while (!abortFlag) {
-        const i = cursor++;
-        if (i >= items.length) break;
-        const item = items[i];
-        const res = await checkFbSingle(item.id);
+    for (let start = 0; start < items.length; start += FB_BATCH_SIZE) {
+      if (abortFlag) break;
+      const batchItems = items.slice(start, start + FB_BATCH_SIZE);
+      const uids = batchItems.map(it => it.id);
+
+      try {
+        const res = await apiFetch('/api/fb-check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uids })
+        });
         if (abortFlag) break;
-        item.status = res.status;
-        item.avatar = res.avatar;
-        updateStats();
-        renderTable();
+
+        const map = new Map();
+        if (res && Array.isArray(res.results)) {
+          for (const r of res.results) {
+            if (r && r.uid) {
+              map.set(String(r.uid), r.status === 'live' ? 'live' : 'die');
+            }
+          }
+        }
+
+        for (const it of batchItems) {
+          const st = map.get(it.id) || 'die';
+          it.status = st;
+          it.avatar = st === 'live'
+            ? `https://graph.facebook.com/${encodeURIComponent(it.id)}/picture?type=normal`
+            : '';
+        }
+      } catch (_) {
+        for (const it of batchItems) {
+          if (it.status === 'checking') it.status = 'die';
+        }
       }
-    };
-    const poolSize = Math.min(THREADS, items.length);
-    await Promise.all(Array.from({ length: poolSize }, () => worker()));
+
+      updateStats();
+      renderTable();
+    }
   }
 
   function sleep(ms) {
