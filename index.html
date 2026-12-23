@@ -1112,6 +1112,7 @@ footer {
     <div class="nav-links">
       <a class="nav-link" href="/mail/">Mail Ảo</a>
       <a class="nav-link" href="/check/">Check FB/IG</a>
+      <a class="nav-link" href="/uid/">Get UID</a>
       <a class="nav-link" href="/2fa/">2FA</a>
       <a class="nav-link" href="/note/">Notepad</a>
       <div class="nav-dropdown" id="toolsDropdown">
@@ -1352,11 +1353,16 @@ footer {
         </div>
       </article>
 
-      <!-- Bộ 10 Công Cụ Miễn Phí -->
+      <!-- Bộ 16 Công Cụ Miễn Phí -->
       <article class="bento-card col-12 reveal" id="free-tools">
         <div class="section-label">ONLINE UTILITY HUB</div>
-        <h3>Bộ 15 Công Cụ Miễn Phí</h3>
-        <p style="margin-bottom:16px">Chạy trực tiếp trên trình duyệt — tốc độ tức thì, không cần cài đặt, không lưu trữ dữ liệu người dùng.</p>
+        <h3>Bộ 16 Công Cụ Miễn Phí</h3>
+        <p style="margin-bottom:14px">Chạy trực tiếp trên trình duyệt — tốc độ tức thì, không cần cài đặt, không lưu trữ dữ liệu người dùng.</p>
+        <form action="/uid/" method="get" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;padding:10px 12px;background:var(--bg-elev);border:1px solid rgba(245,158,11,0.32);border-radius:14px;align-items:center;">
+          <span style="font-weight:800;font-size:13px;color:var(--accent-3);white-space:nowrap;">🆔 Lấy UID Nhanh:</span>
+          <input type="text" name="q" required placeholder="Dán link Facebook hoặc username (vd: https://facebook.com/ledinhbie)..." style="flex:1;min-width:220px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-family:var(--font-mono);font-size:13px;outline:none;" />
+          <button type="submit" style="border:none;background:linear-gradient(135deg,var(--accent-3),var(--accent),var(--accent-2));color:#0B0A0F;font-family:inherit;font-weight:800;font-size:13px;padding:9px 16px;border-radius:10px;cursor:pointer;white-space:nowrap;">⚡ Lấy UID ngay</button>
+        </form>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
           <a href="/mail/" style="text-decoration:none;color:inherit;background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:block;transition:border-color .2s,transform .2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
             <div style="font-weight:800;font-size:14.5px;margin-bottom:4px;">✉️ Mail Ảo @ledinhlinh.cv</div>
@@ -1365,6 +1371,10 @@ footer {
           <a href="/check/" style="text-decoration:none;color:inherit;background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:block;transition:border-color .2s,transform .2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
             <div style="font-weight:800;font-size:14.5px;margin-bottom:4px;">🔍 Check Live/Die FB &amp; IG</div>
             <div style="font-size:12.5px;color:var(--text-muted);">Kiểm tra trạng thái hàng loạt UID Facebook &amp; Username IG.</div>
+          </a>
+          <a href="/uid/" style="text-decoration:none;color:inherit;background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:block;transition:border-color .2s,transform .2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
+            <div style="font-weight:800;font-size:14.5px;margin-bottom:4px;">🆔 Get UID Facebook</div>
+            <div style="font-size:12.5px;color:var(--text-muted);">Lấy UID Facebook từ link hoặc username hàng loạt, 1-click copy.</div>
           </a>
           <a href="/2fa/" style="text-decoration:none;color:inherit;background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:block;transition:border-color .2s,transform .2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
             <div style="font-weight:800;font-size:14.5px;margin-bottom:4px;">🔐 Lấy Mã 2FA (TOTP)</div>

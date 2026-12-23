@@ -419,6 +419,110 @@ export default {
       return jsonResponse({ ok: true, results }, 200, corsHeaders);
     }
 
+    // Facebook Get UID API (GET /api/get-uid?q=... & POST /api/get-uid)
+    if (url.pathname === "/api/get-uid") {
+      const extractSlugOrUid = (raw) => {
+        const q = String(raw || "").trim();
+        if (!q) return { slug: "", directUid: "" };
+        if (/^\d{5,20}$/.test(q)) return { slug: q, directUid: q };
+
+        const profileMatch = q.match(/profile\.php\?[^#]*\bid=(\d{5,20})/i) || q.match(/[?&]id=(\d{5,20})/i);
+        if (profileMatch) return { slug: profileMatch[1], directUid: profileMatch[1] };
+
+        let candidate = q;
+        if (/^(https?:\/\/|www\.|m\.|mbasic\.|web\.)?(facebook\.com|fb\.com|fb\.me)\//i.test(q) || /^https?:\/\//i.test(q)) {
+          try {
+            const parsed = new URL(/^https?:\/\//i.test(q) ? q : "https://" + q);
+            const parts = parsed.pathname.split("/").map((p) => p.trim()).filter(Boolean);
+            if (parts.length > 0) {
+              const lastPart = parts[parts.length - 1];
+              if (/^\d{5,20}$/.test(lastPart)) {
+                return { slug: lastPart, directUid: lastPart };
+              }
+              candidate = parts[0];
+            } else {
+              candidate = "";
+            }
+          } catch (_) {
+            candidate = q.replace(/^https?:\/\/[^/]+\//i, "").split(/[/?#]/)[0];
+          }
+        } else {
+          candidate = q.split(/[/?#]/)[0];
+        }
+
+        const slug = candidate.replace(/^@+/, "").trim();
+        if (/^\d{5,20}$/.test(slug)) return { slug, directUid: slug };
+        return { slug, directUid: "" };
+      };
+
+      const resolveOne = async (rawQuery) => {
+        const query = String(rawQuery || "").trim();
+        const { slug, directUid } = extractSlugOrUid(query);
+        if (directUid) {
+          return { query, slug, uid: directUid };
+        }
+        if (!slug) {
+          return { query, slug: "", uid: "" };
+        }
+        try {
+          const upstream = await fetch(
+            "https://getuid.live/get_uid/" + encodeURIComponent(slug),
+            {
+              headers: {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                "Referer": "https://getuid.live/",
+              },
+            }
+          );
+          if (!upstream.ok) {
+            return { query, slug, uid: "" };
+          }
+          const data = await upstream.json();
+          const uid = data && data.uid ? String(data.uid).trim() : "";
+          return { query, slug, uid };
+        } catch (_) {
+          return { query, slug, uid: "" };
+        }
+      };
+
+      if (request.method === "GET") {
+        const q = String(url.searchParams.get("q") || "").trim();
+        if (!q) {
+          return jsonResponse({ ok: false, error: "Thiếu tham số q." }, 400, corsHeaders);
+        }
+        const res = await resolveOne(q);
+        return jsonResponse({ ok: true, query: res.query, slug: res.slug, uid: res.uid }, 200, corsHeaders);
+      }
+
+      if (request.method === "POST") {
+        let body;
+        try {
+          body = await request.json();
+        } catch (_) {
+          return jsonResponse({ ok: false, error: "Dữ liệu không hợp lệ." }, 400, corsHeaders);
+        }
+
+        const rawItems = body && Array.isArray(body.items) ? body.items : null;
+        if (!rawItems || rawItems.length === 0) {
+          return jsonResponse({ ok: false, error: "Danh sách liên kết trống." }, 400, corsHeaders);
+        }
+
+        const items = rawItems
+          .map((item) => String(item || "").trim())
+          .filter((item) => item.length > 0)
+          .slice(0, 20);
+
+        if (items.length === 0) {
+          return jsonResponse({ ok: false, error: "Không có liên kết hợp lệ." }, 400, corsHeaders);
+        }
+
+        const results = await Promise.all(items.map(resolveOne));
+        return jsonResponse({ ok: true, results }, 200, corsHeaders);
+      }
+
+      return jsonResponse({ ok: false, error: "Method not allowed" }, 405, corsHeaders);
+    }
+
     return new Response("ledinhlinh.cv Mail API OK", { headers: corsHeaders });
   },
 };
