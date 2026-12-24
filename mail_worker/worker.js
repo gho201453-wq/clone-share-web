@@ -583,7 +583,8 @@ export default {
               "Upgrade-Insecure-Requests": "1",
             };
             if (cookie) {
-              headers["Cookie"] = cookie;
+              const cleanCk = cookie.replace(/(xs=)([^;]+)/i, (_, p, v) => p + v.replace(/:/g, "%3A"));
+              headers["Cookie"] = cleanCk;
             }
             const res = await fetch(targetUrl, {
               redirect: "follow",
