@@ -1,263 +1,156 @@
 /* =========================================================
-   Pro Anime-Refined Theme — ledinhlinh.cv
-   Professional Clean UI + Subtle Anime Spring & Katana Gleam
+   Stripe / Apple Clean Silver-White Theme — ledinhlinh.cv
+   Executive Software Trust · Multi-Layer Soft Shadows
    ========================================================= */
 :root, [data-theme="light"] {
-  --bg: #ffffff !important;
-  --bg2: #f7f6fc !important;
-  --bg-canvas: #ffffff !important;
+  --bg: #f6f9fc !important;
+  --bg2: #edf2f7 !important;
+  --bg-canvas: #f6f9fc !important;
   --bg-surface: #ffffff !important;
   --bg-elevated: #ffffff !important;
   --surface: #ffffff !important;
-  --surface2: #f7f6fc !important;
+  --surface2: #f8fafc !important;
   --surface-strong: #ffffff !important;
-  --surface-hover: #f2f0fb !important;
+  --surface-hover: #f1f5f9 !important;
   --pane-bg: #ffffff !important;
-  --border: #dcd9f0 !important;
-  --border-hairline: #dcd9f0 !important;
-  --border-strong: #1d1a4a !important;
-  --border-glow: #ff5fa8 !important;
-  --text: #1d1a4a !important;
-  --text-primary: #1d1a4a !important;
-  --text-secondary: #5c578a !important;
-  --text-muted: #7e79ab !important;
-  --text-dim: #8c87b8 !important;
-  --muted: #7e79ab !important;
-  --accent: #ff5fa8 !important;
-  --accent2: #7c6df7 !important;
-  --accent3: #ff5fa8 !important;
-  --accent-soft: rgba(124, 109, 247, 0.12) !important;
+  --border: rgba(15, 23, 42, 0.09) !important;
+  --border-hairline: rgba(15, 23, 42, 0.08) !important;
+  --border-strong: rgba(15, 23, 42, 0.16) !important;
+  --border-glow: #0071e3 !important;
+  --text: #0a2540 !important;
+  --text-primary: #0a2540 !important;
+  --text-secondary: #425466 !important;
+  --text-muted: #697386 !important;
+  --text-dim: #8792a2 !important;
+  --muted: #697386 !important;
+  --accent: #0071e3 !important;
+  --accent2: #005bb5 !important;
+  --accent3: #0071e3 !important;
+  --accent-soft: rgba(0, 113, 227, 0.09) !important;
   --accent-glow: transparent !important;
-  --green: #16a34a !important;
-  --coral: #ff5fa8 !important;
-  --ink-shadow: 0 3px 0 #d5d0f2 !important;
-  --shadow: 0 3px 0 #ece9fa !important;
+  --green: #059669 !important;
+  --coral: #dc2626 !important;
+  --shadow: 0 2px 6px rgba(15, 23, 42, 0.04), 0 12px 30px rgba(15, 23, 42, 0.05) !important;
+  --shadow-hover: 0 4px 12px rgba(15, 23, 42, 0.06), 0 18px 40px rgba(15, 23, 42, 0.08) !important;
   --glass-sheen: none !important;
 }
 
 [data-theme="dark"] {
-  --bg: #0f0e21 !important;
-  --bg2: #161430 !important;
-  --bg-canvas: #0f0e21 !important;
-  --bg-surface: #171534 !important;
-  --bg-elevated: #1e1b42 !important;
-  --surface: #171534 !important;
-  --surface2: #1f1c45 !important;
-  --surface-strong: #1e1b42 !important;
-  --surface-hover: #252252 !important;
-  --pane-bg: #171534 !important;
-  --border: #2c285c !important;
-  --border-hairline: #2c285c !important;
-  --border-strong: #e8e6ff !important;
-  --border-glow: #ff5fa8 !important;
-  --text: #f5f4ff !important;
-  --text-primary: #f5f4ff !important;
-  --text-secondary: #aba6d9 !important;
-  --text-muted: #9a95c9 !important;
-  --text-dim: #7f79b0 !important;
-  --muted: #9a95c9 !important;
-  --accent: #ff5fa8 !important;
-  --accent2: #8b7cff !important;
-  --accent3: #ff5fa8 !important;
-  --accent-soft: rgba(255, 95, 168, 0.15) !important;
+  --bg: #0b0d12 !important;
+  --bg2: #11141c !important;
+  --bg-canvas: #0b0d12 !important;
+  --bg-surface: #151821 !important;
+  --bg-elevated: #1b1f2b !important;
+  --surface: #151821 !important;
+  --surface2: #1b1f2b !important;
+  --surface-strong: #1b1f2b !important;
+  --surface-hover: #212635 !important;
+  --pane-bg: #151821 !important;
+  --border: rgba(255, 255, 255, 0.09) !important;
+  --border-hairline: rgba(255, 255, 255, 0.08) !important;
+  --border-strong: rgba(255, 255, 255, 0.18) !important;
+  --border-glow: #2997ff !important;
+  --text: #f5f7fa !important;
+  --text-primary: #f5f7fa !important;
+  --text-secondary: #a1a8b8 !important;
+  --text-muted: #8b94a7 !important;
+  --text-dim: #6b7280 !important;
+  --muted: #8b94a7 !important;
+  --accent: #2997ff !important;
+  --accent2: #0071e3 !important;
+  --accent3: #60a5fa !important;
+  --accent-soft: rgba(41, 151, 255, 0.14) !important;
   --accent-glow: transparent !important;
-  --green: #22c55e !important;
-  --coral: #ff5fa8 !important;
-  --ink-shadow: 0 3px 0 #363070 !important;
-  --shadow: 0 3px 0 #1e1a44 !important;
+  --green: #10b981 !important;
+  --coral: #ef4444 !important;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.25), 0 12px 32px rgba(0, 0, 0, 0.3) !important;
+  --shadow-hover: 0 6px 18px rgba(0, 0, 0, 0.35), 0 20px 44px rgba(0, 0, 0, 0.4) !important;
   --glass-sheen: none !important;
 }
 
-/* Remove heavy orbs, particles, spotlights & monkey FX */
+/* Remove all noisy orbs, particles, spotlights & monkey FX */
 .aurora, .orb, #bgCanvas, .spotlight, .bg-mesh, .bg-grid, .dot-grid,
 .cs-fx-layer, #monkeyToggle, .monkey-btn {
   display: none !important;
 }
 
-/* Subtle manga halftone background texture */
 body {
-  background-color: var(--bg) !important;
-  background-image: radial-gradient(rgba(124, 109, 247, 0.09) 1px, transparent 1px) !important;
-  background-size: 22px 22px !important;
+  background: var(--bg) !important;
+  background-image: none !important;
   color: var(--text) !important;
-  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", "Inter", "Segoe UI", system-ui, sans-serif !important;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Clean pro headings + subtle italic brand */
-h1, h2 {
+/* Executive Apple / Stripe typography */
+h1, h2, .brand {
   font-style: normal !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   letter-spacing: -0.025em !important;
 }
-.brand {
-  font-style: italic !important;
-  font-weight: 800 !important;
-}
+
 .grad-text, h1 span {
-  background: linear-gradient(95deg, #1d1a4a 0%, #7c6df7 55%, #ff5fa8 100%) !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  color: transparent !important;
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  color: var(--accent) !important;
   animation: none !important;
 }
-[data-theme="dark"] .grad-text, [data-theme="dark"] h1 span {
-  background: linear-gradient(95deg, #f5f4ff 0%, #a78bfa 55%, #ff5fa8 100%) !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  color: transparent !important;
+
+/* Generous Whitespace */
+.wrap, .container, main.container {
+  padding-top: 28px !important;
+  padding-bottom: 64px !important;
+}
+.hero {
+  padding-top: 48px !important;
+  padding-bottom: 36px !important;
+}
+.hero p, .sub {
+  max-width: 560px !important;
+  line-height: 1.65 !important;
 }
 
-/* Pro Cards with crisp anime border & hover lift */
+/* Floating Silver-White Cards with Multi-Layer Soft Shadows */
 nav, header, .navbar, .topbar, .card, .panel, .pane, .beam-card,
 .stat-card, .bento-card, .tool-card, .out-box, .editor-card,
 .modal-card, .mock-window, .results-card, .shared-banner {
   background: var(--surface) !important;
-  border: 1.5px solid var(--border) !important;
+  border: 1px solid var(--border) !important;
   border-radius: 16px !important;
   box-shadow: var(--shadow) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  transition: border-color 0.16s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease !important;
+  backdrop-filter: saturate(180%) blur(16px) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(16px) !important;
+  transition: box-shadow 0.22s ease, border-color 0.22s ease, transform 0.22s ease !important;
+}
+
+.card, .bento-card, .tool-card, .stat-card {
+  padding: 22px 24px !important;
 }
 
 .card:hover, .bento-card:hover, .tool-card:hover, .stat-card:hover {
+  box-shadow: var(--shadow-hover) !important;
   border-color: var(--border-strong) !important;
-  box-shadow: 0 5px 0 var(--border) !important;
   transform: translateY(-2px) !important;
 }
 
 .beam-card::before, .beam-card::after,
-.otp-spotlight::before, .otp-banner::before {
+.btn-primary::after, .otp-spotlight::before, .otp-banner::before {
   display: none !important;
   animation: none !important;
 }
 
 /* Brand mark */
 .brand-logo, .brand-mark {
-  background: linear-gradient(135deg, #1d1a4a, #7c6df7) !important;
+  background: var(--accent) !important;
   color: #ffffff !important;
   border-radius: 10px !important;
-  box-shadow: 0 3px 0 #d5d0f2 !important;
+  box-shadow: 0 4px 12px rgba(0, 113, 227, 0.28) !important;
   animation: none !important;
 }
 .brand-mark svg { stroke: #ffffff !important; }
 
-/* Anime-Pro Spring Buttons with Katana Gleam */
-.btn, .btn-glass, .btn-filter, .btn-clear, .mini-btn, .pill-btn, .icon-btn,
-.mode-tab, .note-tab, .out-btn {
-  position: relative;
-  overflow: hidden;
-  background: var(--surface) !important;
-  color: var(--text) !important;
-  border: 2px solid var(--border-strong) !important;
-  border-radius: 11px !important;
-  box-shadow: var(--ink-shadow) !important;
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, background 0.14s ease !important;
-}
-.btn:hover, .btn-glass:hover, .btn-filter:hover, .btn-clear:hover, .mini-btn:hover,
-.mode-tab:hover, .note-tab:hover, .out-btn:hover {
-  transform: translateY(-2px) !important;
-  background: var(--surface-hover) !important;
-}
-.btn:active, .btn-glass:active, .btn-filter:active, .btn-clear:active, .mini-btn:active,
-.mode-tab:active, .note-tab:active, .out-btn:active, .btn-primary:active, .btn-check:active {
-  transform: translateY(2px) scale(0.96) !important;
-  box-shadow: 0 1px 0 #d5d0f2 !important;
-}
-
-/* Primary CTA with sleek anime katana-gleam sweep */
-.btn-primary, .btn-download, .js-dl-btn.btn-primary {
-  position: relative;
-  overflow: hidden;
-  border-radius: 11px !important;
-  background: #1d1a4a !important;
-  color: #ffffff !important;
-  border: 2px solid #1d1a4a !important;
-  box-shadow: 0 4px 0 #c4bdf7 !important;
-  animation: none !important;
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease !important;
-}
-[data-theme="dark"] .btn-primary, [data-theme="dark"] .btn-download {
-  background: #ff5fa8 !important;
-  border-color: #f5f4ff !important;
-  box-shadow: 0 4px 0 #363070 !important;
-}
-.btn-primary:hover, .btn-download:hover {
-  background: #ff5fa8 !important;
-  border-color: #1d1a4a !important;
-  color: #ffffff !important;
-  transform: translateY(-2px) !important;
-}
-.btn-primary::after {
-  content: "" !important;
-  display: block !important;
-  position: absolute !important;
-  top: 0; left: -120%; width: 55%; height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.42), transparent);
-  transform: skewX(-24deg);
-  transition: left 0.45s ease;
-}
-.btn-primary:hover::after { left: 150%; }
-
-.nav-link, .nav-drop-btn, .chip {
-  border-radius: 999px !important;
-  border: 1.5px solid var(--border) !important;
-  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.14s ease !important;
-}
-.nav-link:hover, .nav-drop-btn:hover, .chip:hover {
-  border-color: var(--border-strong) !important;
-  transform: translateY(-1px) !important;
-}
-.nav-link.active, .mode-tab.active, .note-tab.active {
-  background: var(--text) !important;
-  border-color: var(--border-strong) !important;
-  color: var(--bg) !important;
-}
-
-/* Semantic LIVE / DIE */
-.btn-check, .out-btn.live {
-  background: #16a34a !important;
-  color: #ffffff !important;
-  border: 2px solid #1d1a4a !important;
-  box-shadow: 0 3px 0 #bbf7d0 !important;
-}
-.btn-stop, .out-btn.die {
-  background: #ff5fa8 !important;
-  color: #ffffff !important;
-  border: 2px solid #1d1a4a !important;
-  box-shadow: 0 3px 0 #fbcfe8 !important;
-}
-
-/* Crisp Progress Bar */
-.progress-track {
-  border: 2px solid var(--border-strong) !important;
-  border-radius: 999px !important;
-  background: var(--bg) !important;
-  height: 11px !important;
-  overflow: hidden !important;
-}
-.progress-bar {
-  background: linear-gradient(90deg, #7c6df7, #ff5fa8) !important;
-  border-radius: 999px !important;
-}
-
-/* Generous Whitespace & Editorial Breathing Room */
-.wrap, .container, main.container {
-  padding-top: 28px !important;
-  padding-bottom: 64px !important;
-}
-.hero {
-  padding-top: 44px !important;
-  padding-bottom: 32px !important;
-}
-.hero p, .sub {
-  max-width: 560px !important;
-  line-height: 1.65 !important;
-}
-.card, .bento-card, .tool-card, .stat-card {
-  padding: 22px 24px !important;
-}
+/* Unified crisp 1.85px SVG icons */
 .cs-ico {
   display: inline-block;
   width: 15px;
@@ -271,40 +164,132 @@ nav, header, .navbar, .topbar, .card, .panel, .pane, .beam-card,
   stroke-linejoin: round;
 }
 
-/* Calm, static inputs & editors (no distracting bounce while working) */
+/* Clean Apple/Stripe Buttons */
+.btn, .btn-glass, .btn-filter, .btn-clear, .mini-btn, .pill-btn, .icon-btn,
+.mode-tab, .note-tab, .out-btn {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease !important;
+}
+.btn:hover, .btn-glass:hover, .btn-filter:hover, .btn-clear:hover, .mini-btn:hover,
+.mode-tab:hover, .note-tab:hover, .out-btn:hover {
+  background: var(--surface-hover) !important;
+  border-color: var(--border-strong) !important;
+  transform: translateY(-1px) !important;
+}
+.btn:active, .btn-primary:active, .btn-check:active {
+  transform: scale(0.98) !important;
+}
+
+.nav-link, .nav-drop-btn, .chip {
+  border-radius: 999px !important;
+  border: 1px solid transparent !important;
+  transition: background 0.15s ease, color 0.15s ease !important;
+}
+.nav-link:hover, .nav-drop-btn:hover, .chip:hover {
+  background: var(--surface-hover) !important;
+  color: var(--text) !important;
+}
+.nav-link.active, .mode-tab.active, .note-tab.active {
+  background: var(--accent-soft) !important;
+  border-color: transparent !important;
+  color: var(--accent) !important;
+}
+
+/* Primary CTA: Apple Royal Blue */
+.btn-primary, .btn-download, .js-dl-btn.btn-primary {
+  border-radius: 10px !important;
+  background: var(--accent) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--accent) !important;
+  box-shadow: 0 4px 14px rgba(0, 113, 227, 0.28) !important;
+  animation: none !important;
+}
+.btn-primary:hover, .btn-download:hover {
+  background: var(--accent2) !important;
+  border-color: var(--accent2) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 20px rgba(0, 113, 227, 0.36) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Semantic LIVE / DIE */
+.btn-check, .out-btn.live {
+  background: #059669 !important;
+  color: #ffffff !important;
+  border: 1px solid #059669 !important;
+  box-shadow: 0 3px 10px rgba(5, 150, 105, 0.22) !important;
+}
+.btn-stop, .out-btn.die {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  border: 1px solid #dc2626 !important;
+  box-shadow: 0 3px 10px rgba(220, 38, 38, 0.22) !important;
+}
+
+/* Progress Bar */
+.progress-track {
+  border: none !important;
+  border-radius: 999px !important;
+  background: var(--bg2) !important;
+  height: 8px !important;
+  overflow: hidden !important;
+}
+.progress-bar {
+  background: var(--accent) !important;
+  border-radius: 999px !important;
+}
+
+/* Calm, sharp inputs */
 textarea, input[type="text"], input[type="password"], input[type="number"], select,
 .input-area, .out-area, .email-input {
-  background: var(--bg) !important;
-  border: 1.5px solid var(--border-strong) !important;
-  border-radius: 11px !important;
+  background: var(--surface2) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 10px !important;
   color: var(--text) !important;
-  box-shadow: none !important;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease !important;
 }
 textarea:focus, input:focus, select:focus {
-  border-color: #ff5fa8 !important;
-  box-shadow: 0 0 0 3px rgba(255, 95, 168, 0.15) !important;
+  background: var(--surface) !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft) !important;
   outline: none !important;
 }
 
-/* Floating Contact Bubble */
-.cs-fab-btn {
+/* Dropdown & Contact Bar */
+.nav-drop-menu, .dropdown-menu {
   background: var(--surface) !important;
-  color: var(--text) !important;
-  border: 2px solid var(--border-strong) !important;
-  box-shadow: var(--ink-shadow) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--shadow-hover) !important;
+}
+
+/* Apple-clean Floating Contact Bubble */
+.cs-fab-btn {
+  background: var(--accent) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 6px 20px rgba(0, 113, 227, 0.35) !important;
   animation: none !important;
 }
 .cs-fab-menu {
   background: var(--surface) !important;
-  border: 2px solid var(--border-strong) !important;
-  border-radius: 14px !important;
-  box-shadow: var(--ink-shadow) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--shadow-hover) !important;
 }
-.cs-fab-hdr { color: #ff5fa8 !important; }
+.cs-fab-hdr { color: var(--text) !important; }
 .cs-fab-item, .cs-fab-item.tele {
-  background: var(--bg) !important;
-  border: 1.5px solid var(--border-strong) !important;
-  border-radius: 10px !important;
+  background: var(--surface2) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 11px !important;
   color: var(--text) !important;
+}
+.cs-fab-item:hover {
+  border-color: var(--accent) !important;
+  background: var(--accent-soft) !important;
 }

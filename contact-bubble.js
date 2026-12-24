@@ -186,23 +186,5 @@
   });
   document.addEventListener("click", (e) => {
     if (!wrap.contains(e.target)) wrap.classList.remove("open");
-    // Anime Ink Impact Spark FX on button/link clicks
-    if (e.target.closest("button, a, .btn, .pill, .chip, .mode-tab, .note-tab")) {
-      const x = e.clientX, y = e.clientY;
-      const syms = ["✦", "★", "━", "✦", "╱", "╲", "★", "✦"];
-      const cols = ["#ff5fa8", "#1d1a4a", "#8b7cff"];
-      for (let i = 0; i < 8; i++) {
-        const sp = document.createElement("span");
-        sp.textContent = syms[i % syms.length];
-        sp.style.cssText = `position:fixed;left:${x}px;top:${y}px;pointer-events:none;z-index:99999;font-size:${10 + (i % 3) * 3}px;font-weight:900;color:${cols[i % cols.length]};transform:translate(-50%,-50%);`;
-        document.body.appendChild(sp);
-        const ang = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.35;
-        const dist = 26 + Math.random() * 28;
-        sp.animate([
-          { transform: "translate(-50%,-50%) scale(0.4) rotate(0deg)", opacity: 1 },
-          { transform: `translate(calc(-50% + ${Math.cos(ang) * dist}px), calc(-50% + ${Math.sin(ang) * dist}px)) scale(1.15) rotate(${Math.round(ang * 57)}deg)`, opacity: 0 }
-        ], { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }).onfinish = () => sp.remove();
-      }
-    }
   });
 })();
