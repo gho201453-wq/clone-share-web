@@ -302,6 +302,7 @@ body::after {
 }
 
 /* Editor Card */
+body.shared-only .tabbar,
 body.shared-only .tabs-row,
 body.shared-only .editor-card {
   display: none !important;
@@ -310,11 +311,17 @@ body.shared-only .shared-banner.show {
   flex: 1;
   display: flex;
   flex-direction: column;
+  min-height: 0;
 }
 body.shared-only .shared-content {
   flex: 1;
-  max-height: none;
-  min-height: 56vh;
+  width: 100%;
+  height: calc(100dvh - 205px);
+  max-height: calc(100dvh - 205px);
+  min-height: 320px;
+  overflow-y: auto !important;
+  resize: vertical;
+  outline: none;
 }
 
 .editor-card {
@@ -751,12 +758,12 @@ body.shared-only .shared-content {
       <button id="sharedUnlockBtn" class="btn btn-accent" type="button">🔓 Giải mã</button>
     </div>
     <div id="sharedErr" class="shared-err" style="display:none"></div>
-    <pre id="sharedContent" class="shared-content" style="display:none"></pre>
     <div class="shared-actions">
       <button id="sharedCopyBtn" class="btn btn-accent" type="button" style="display:none">📋 Copy nội dung</button>
       <button id="sharedSaveTabBtn" class="btn" type="button" style="display:none">💾 Lưu vào tab mới của tôi</button>
       <button id="sharedCloseBtn" class="btn btn-danger" type="button">✕ Đóng</button>
     </div>
+    <textarea id="sharedContent" class="shared-content" spellcheck="false" style="display:none"></textarea>
   </section>
 
   <div class="tabbar">
@@ -1368,7 +1375,7 @@ body.shared-only .shared-content {
     sharedTitleEl.textContent = `🔓 ${noteObj.t || 'Ghi chú chia sẻ'}`;
     sharedPassRow.style.display = 'none';
     sharedErr.style.display = 'none';
-    sharedContentEl.textContent = noteObj.c || '';
+    sharedContentEl.value = noteObj.c || '';
     sharedContentEl.style.display = 'block';
     sharedCopyBtn.style.display = 'inline-flex';
     sharedSaveTabBtn.style.display = 'inline-flex';
