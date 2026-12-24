@@ -149,6 +149,71 @@ def ig_check():
     return add_cors(jsonify({"ok": True, "taskStatus": "done", "results": results}))
 
 
+@app.route("/api/bm-link-check", methods=["POST", "OPTIONS"])
+def bm_link_check():
+    if request.method == "OPTIONS":
+        return add_cors(make_response("", 204))
+    body = request.get_json(force=True, silent=True) or {}
+    raw_links = body.get("links") or []
+    cookie = str(body.get("cookie") or "").strip()
+    if cookie:
+        import re as _re
+        cookie = _re.sub(r"(xs=)([^;]+)", lambda m: m.group(1) + m.group(2).replace(":", "%3A"), cookie, flags=_re.I)
+    proxies_list = load_proxies()
+    import re
+    die_markers = [
+        "invitation has expired", "already been accepted", "no longer valid",
+        "link is invalid", "lời mời đã hết hạn", "không còn hợp lệ",
+        "something went wrong", "page isn't available",
+    ]
+    def check_link(raw_line):
+        m_url = re.search(r"https?://[^\s|]+", str(raw_line or ""), re.I)
+        target = m_url.group(0) if m_url else str(raw_line or "").strip()
+        m_fb = re.search(r"\b(\d{12,20})\b", str(raw_line or ""))
+        fb_id = m_fb.group(1) if m_fb else ""
+        px_cfg = None
+        if proxies_list:
+            px = random.choice(proxies_list)
+            px_cfg = {"http": px, "https": px}
+        hdrs = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "vi-VN,vi;q=0.9,en-US;q=0.8",
+            "Sec-Fetch-Dest": "document",
+            "Sec-Fetch-Mode": "navigate",
+            "Sec-Fetch-Site": "none",
+            "Upgrade-Insecure-Requests": "1",
+        }
+        if cookie:
+            hdrs["Cookie"] = cookie
+        try:
+            r = _SESSION.get(target, headers=hdrs, proxies=px_cfg, timeout=15, allow_redirects=True)
+            html = r.text or ""
+            hl = html.lower()
+            bm_id = ""
+            for pat in [r'"businessID"\s*:\s*"(\d{12,20})"', r'"business_id"\s*:\s*"?(\d{12,20})"?', r'business_id=(\d{12,20})', r'"entity_id"\s*:\s*"?(\d{12,20})"?']:
+                mm = re.search(pat, html)
+                if mm:
+                    bm_id = mm.group(1)
+                    break
+            if not bm_id:
+                bm_id = fb_id
+            bm_name = ""
+            nm = re.search(r'"businessName"\s*:\s*"([^"]+)"', html) or re.search(r'"business_name"\s*:\s*"([^"]+)"', html)
+            if nm:
+                bm_name = nm.group(1)
+            is_die = r.status_code in (404, 410) or any(k in hl for k in die_markers)
+            status = "die" if is_die else ("live" if (bm_id or "invitation" in (r.url or "").lower()) else "die")
+            return {"link": target, "finalUrl": r.url or target, "status": status, "bmId": bm_id, "bmName": bm_name, "reason": "Link hết hạn / không hợp lệ" if status == "die" else ""}
+        except Exception:
+            return {"link": target, "finalUrl": "", "status": "die", "bmId": fb_id, "bmName": "", "reason": "Lỗi kết nối"}
+
+    links = [str(x).strip() for x in raw_links if str(x).strip()][:15]
+    with ThreadPoolExecutor(max_workers=min(10, max(1, len(links)))) as pool:
+        results = list(pool.map(check_link, links))
+    return add_cors(jsonify({"ok": True, "results": results}))
+
+
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "8080"))
     app.run(host="0.0.0.0", port=port)
