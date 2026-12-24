@@ -304,49 +304,7 @@ body::after {
 /* Editor Card */
 body.shared-only .tabbar,
 body.shared-only .tabs-row,
-body.shared-only .code-wrap {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  overflow: hidden;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-}
-.line-gutter {
-  flex: none;
-  min-width: 46px;
-  padding: 14px 10px 14px 6px;
-  text-align: right;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--text-dim, #71717a);
-  background: rgba(128, 128, 128, 0.06);
-  border-right: 1px solid var(--border);
-  user-select: none;
-  overflow: hidden;
-  white-space: pre;
-}
-.code-wrap textarea {
-  flex: 1;
-  border: none !important;
-  border-radius: 0 !important;
-  padding: 14px !important;
-  font-family: "JetBrains Mono", ui-monospace, monospace !important;
-  font-size: 13px !important;
-  line-height: 1.6 !important;
-  white-space: pre !important;
-  overflow: auto !important;
-  resize: none !important;
-}
-body.shared-only .shared-code-wrap {
-  height: calc(100dvh - 205px);
-  max-height: calc(100dvh - 205px);
-  min-height: 320px;
-}
-
-.editor-card {
+body.shared-only .editor-card {
   display: none !important;
 }
 body.shared-only .shared-banner.show {
@@ -355,15 +313,11 @@ body.shared-only .shared-banner.show {
   flex-direction: column;
   min-height: 0;
 }
-body.shared-only .shared-content {
+body.shared-only .shared-code-wrap {
   flex: 1;
-  width: 100%;
   height: calc(100dvh - 205px);
   max-height: calc(100dvh - 205px);
   min-height: 320px;
-  overflow-y: auto !important;
-  resize: vertical;
-  outline: none;
 }
 
 .code-wrap {
