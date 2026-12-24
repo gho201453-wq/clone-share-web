@@ -218,9 +218,9 @@ export default {
         }
 
         const payload = body && typeof body.payload === "string" ? body.payload : "";
-        if (!payload || payload.length > 100000) {
+        if (!payload || payload.length > 24000000) {
           return jsonResponse(
-            { ok: false, error: "Nội dung ghi chú không hợp lệ hoặc vượt quá giới hạn." },
+            { ok: false, error: "Nội dung ghi chú trống hoặc vượt quá 24MB." },
             400,
             corsHeaders
           );
@@ -344,9 +344,9 @@ export default {
                 const st = String(data && data.status || "").toUpperCase();
                 if (st === "LIVE") return { username, status: "live" };
                 if (st === "DIE") return { username, status: "die" };
-                return { username, status: "die" };
+                return { username, status: "error" };
               } catch (_) {
-                return { username, status: "die" };
+                return { username, status: "error" };
               }
             })
           );

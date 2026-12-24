@@ -1055,34 +1055,43 @@ footer {
   }
 
   async function runInstagramCheck(items) {
-    const batches = [];
-    for (let start = 0; start < items.length; start += CHUNK_SIZE) {
-      batches.push(items.slice(start, start + CHUNK_SIZE));
-    }
-    let idx = 0;
-
-    async function worker() {
-      while (idx < batches.length && !abortFlag) {
-        const batchItems = batches[idx++];
-        const usernames = batchItems.map(it => it.id);
-        try {
-          const res = await apiFetch('/api/ig-check', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ usernames })
-          });
-          if (abortFlag) break;
-          resolveIgBatch(batchItems, res);
-        } catch (_) {
-          for (const it of batchItems) {
-            dieLines.push(it.raw);
-          }
+    const queue = items.slice();
+    const BATCH = 5;
+    while (queue.length > 0 && !abortFlag) {
+      const batchItems = queue.splice(0, BATCH);
+      const usernames = batchItems.map(it => it.id);
+      let retryItems = [];
+      try {
+        const res = await apiFetch('/api/ig-check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ usernames })
+        });
+        if (abortFlag) break;
+        const map = new Map();
+        const list = (res && Array.isArray(res.results)) ? res.results : [];
+        for (const r of list) {
+          const u = String(r.username || '').toLowerCase().replace(/^@/, '');
+          if (u) map.set(u, String(r.status || '').toLowerCase());
         }
-        syncOutputs();
+        for (const it of batchItems) {
+          const st = map.get(it.id.toLowerCase()) || 'error';
+          if (st === 'live') liveLines.push(it.raw);
+          else if (st === 'die') dieLines.push(it.raw);
+          else retryItems.push(it);
+        }
+      } catch (_) {
+        retryItems = batchItems;
+      }
+      syncOutputs();
+      if (retryItems.length > 0 && !abortFlag) {
+        progressText.textContent = 'API IG đang giới hạn tốc độ, tự động đợi 5 giây rồi kiểm tra tiếp...';
+        queue.unshift(...retryItems);
+        await new Promise(r => setTimeout(r, 5000));
+      } else if (queue.length > 0 && !abortFlag) {
+        await new Promise(r => setTimeout(r, 600));
       }
     }
-
-    await Promise.all(Array.from({ length: Math.min(PARALLEL_WORKERS, batches.length) }, () => worker()));
     syncOutputs();
   }
 
