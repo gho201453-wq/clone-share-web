@@ -784,6 +784,59 @@ export default {
       }
     }
 
+    // Secret Auto-Destruct Chat Room API (GET/POST/DELETE /api/room)
+    if (url.pathname === "/api/room") {
+      const ROOM_RE = /^[a-zA-Z0-9_-]{4,24}$/;
+
+      if (request.method === "GET") {
+        const room = String(url.searchParams.get("room") || "").trim();
+        if (!ROOM_RE.test(room)) {
+          return jsonResponse({ ok: false, error: "Mã phòng không hợp lệ." }, 400, corsHeaders);
+        }
+        const messages = (await env.MAIL_KV.get("room:" + room, "json")) || [];
+        return jsonResponse({ ok: true, room, messages }, 200, corsHeaders);
+      }
+
+      if (request.method === "POST") {
+        let body;
+        try {
+          body = JSON.parse(await request.text());
+        } catch (_) {
+          return jsonResponse({ ok: false, error: "Dữ liệu không hợp lệ." }, 400, corsHeaders);
+        }
+
+        const room = String((body && body.room) || "").trim();
+        if (!ROOM_RE.test(room)) {
+          return jsonResponse({ ok: false, error: "Mã phòng không hợp lệ." }, 400, corsHeaders);
+        }
+
+        const name = String((body && body.name) || "Ẩn danh").trim().slice(0, 24) || "Ẩn danh";
+        const text = String((body && body.text) || "").trim().slice(0, 2000);
+        if (!text) {
+          return jsonResponse({ ok: false, error: "Tin nhắn không được để trống." }, 400, corsHeaders);
+        }
+
+        const key = "room:" + room;
+        const existing = (await env.MAIL_KV.get(key, "json")) || [];
+        const id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+        existing.push({ id, name, text, ts: Date.now() });
+        const messages = existing.slice(-60);
+        await env.MAIL_KV.put(key, JSON.stringify(messages), { expirationTtl: 3600 });
+        return jsonResponse({ ok: true, messages }, 200, corsHeaders);
+      }
+
+      if (request.method === "DELETE") {
+        const room = String(url.searchParams.get("room") || "").trim();
+        if (!ROOM_RE.test(room)) {
+          return jsonResponse({ ok: false, error: "Mã phòng không hợp lệ." }, 400, corsHeaders);
+        }
+        await env.MAIL_KV.delete("room:" + room);
+        return jsonResponse({ ok: true }, 200, corsHeaders);
+      }
+
+      return jsonResponse({ ok: false, error: "Method not allowed" }, 405, corsHeaders);
+    }
+
     return new Response("ledinhlinh.cv Mail API OK", { headers: corsHeaders });
   },
 };

@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer" />
+<title>AI Tạo Ảnh Miễn Phí — ledinhlinh.cv</title>
+<meta name="description" content="Tạo ảnh AI chất lượng cao hoàn toàn miễn phí, hỗ trợ nhiều phong cách và tỉ lệ khung hình chuẩn.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/mobile-fix.css">
+<link rel="stylesheet" href="/minimal.css">
+<style>
+  :root {
+    --bg: #F5F5F7;
+    --surface: #FFFFFF;
+    --surface-subtle: #FBFBFD;
+    --border: rgba(0, 0, 0, 0.08);
+    --border-strong: rgba(0, 0, 0, 0.14);
+    --text: #1D1D1F;
+    --text-muted: #6E6E73;
+    --blue: #0071E3;
+    --blue-hover: #0077ED;
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04), 0 10px 28px -14px rgba(0,0,0,0.08);
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .topbar-nav {
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .topbar-nav-inner {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+  }
+  .brand-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.16);
+  }
+  .free-pill {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: #F2F2F5;
+    padding: 5px 11px;
+    border-radius: 999px;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 24px 18px 40px;
+    flex: 1;
+  }
+
+  .page-head {
+    margin-bottom: 18px;
+  }
+  .page-head h1 {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 4px;
+  }
+  .page-head p {
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .field-label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .prompt-area {
+    width: 100%;
+    min-height: 124px;
+    resize: vertical;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-subtle);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 12px 13px;
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+  .prompt-area:focus {
+    background: #FFFFFF;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.14);
+  }
+
+  .section-block {
+    margin-top: 16px;
+  }
+
+  .chips-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .chip {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: #FBFBFD;
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .chip:hover {
+    background: #F0F0F5;
+  }
+  .chip.active {
+    background: rgba(0, 113, 227, 0.1);
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+
+  .ratio-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  .ratio-btn {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: #FBFBFD;
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.15s ease;
+  }
+  .ratio-btn span.dim {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .ratio-btn:hover { background: #F2F2F7; }
+  .ratio-btn.active {
+    background: rgba(0, 113, 227, 0.08);
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  .ratio-btn.active span.dim { color: var(--blue); }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 10px 15px;
+    border-radius: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  }
+  .btn:hover { background: #F5F5F7; }
+  .btn:active { transform: scale(0.985); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .btn-primary {
+    width: 100%;
+    margin-top: 18px;
+    padding: 12px 16px;
+    font-size: 14.5px;
+    font-weight: 700;
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #FFFFFF;
+    box-shadow: 0 4px 14px rgba(0, 113, 227, 0.24);
+  }
+  .btn-primary:hover {
+    background: var(--blue-hover);
+    border-color: var(--blue-hover);
+  }
+
+  .canvas-stage {
+    position: relative;
+    width: 100%;
+    min-height: 420px;
+    background: #F5F5F7;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .canvas-stage img {
+    max-width: 100%;
+    max-height: 540px;
+    width: auto;
+    height: auto;
+    display: block;
+    border-radius: 10px;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+  }
+  .canvas-stage img.loaded { opacity: 1; }
+
+  .placeholder-box {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--text-muted);
+    max-width: 320px;
+  }
+  .placeholder-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+  .placeholder-box h2 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+  .placeholder-box p { font-size: 13px; line-height: 1.5; }
+
+  .loading-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(245, 245, 247, 0.88);
+    backdrop-filter: blur(6px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    z-index: 5;
+  }
+  .loading-overlay.show { display: flex; }
+
+  .spinner {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 3px solid rgba(0, 113, 227, 0.18);
+    border-top-color: var(--blue);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .canvas-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .canvas-actions-left {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .seed-meta {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .history-section {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: none;
+  }
+  .history-section.has-items { display: block; }
+  .history-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .history-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .history-thumb {
+    width: 64px;
+    height: 64px;
+    flex: 0 0 64px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    cursor: pointer;
+    background: #ECECF0;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .history-thumb:hover { transform: translateY(-2px); }
+  .history-thumb.active { border-color: var(--blue); }
+  .history-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: #1D1D1F;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 999px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 100;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 860px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .canvas-stage { min-height: 320px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar-nav">
+  <div class="topbar-nav-inner">
+    <a href="/" class="brand-link">
+      <span class="brand-dot"></span>
+      <span>← Trang chủ</span>
+    </a>
+    <span class="free-pill">Miễn phí · Không watermark</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <h1>AI Tạo Ảnh Miễn Phí</h1>
+    <p>Mô tả ý tưởng của bạn, chọn phong cách và tỉ lệ khung hình để tạo ảnh sắc nét trong vài giây.</p>
+  </div>
+
+  <div class="grid-2">
+    <!-- Left Controls -->
+    <section class="card" aria-label="Bảng điều khiển tạo ảnh">
+      <label class="field-label" for="promptInput">Mô tả ảnh (Prompt)</label>
+      <textarea
+        id="promptInput"
+        class="prompt-area"
+        placeholder="Ví dụ: Một quán cà phê tối giản ở Sài Gòn buổi sáng, ánh nắng xuyên qua cửa kính, độ phân giải cao..."
+      ></textarea>
+
+      <div class="section-block">
+        <span class="field-label">Phong cách nhanh</span>
+        <div class="chips-wrap" id="styleChips">
+          <button type="button" class="chip" data-style="anime style, vibrant colors, crisp lineart, highly detailed">Anime</button>
+          <button type="button" class="chip" data-style="3D render, octane render, soft lighting, ultra detailed, smooth materials">3D Render</button>
+          <button type="button" class="chip" data-style="commercial advertising banner, clean product photography, high contrast, modern layout">Banner Ads</button>
+          <button type="button" class="chip" data-style="cinematic portrait photography, 85mm lens, shallow depth of field, natural skin texture">Chân dung</button>
+          <button type="button" class="chip" data-style="minimalist aesthetic, clean composition, soft neutral palette, refined lighting">Tối giản</button>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <span class="field-label">Tỉ lệ</span>
+        <div class="ratio-grid" id="ratioGroup">
+          <button type="button" class="ratio-btn active" data-w="1024" data-h="1024">
+            <span>1:1</span>
+            <span class="dim">1024×1024</span>
+          </button>
+          <button type="button" class="ratio-btn" data-w="768" data-h="1344">
+            <span>9:16</span>
+            <span class="dim">768×1344</span>
+          </button>
+          <button type="button" class="ratio-btn" data-w="1344" data-h="768">
+            <span>16:9</span>
+            <span class="dim">1344×768</span>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="generateBtn">Tạo ảnh ngay</button>
+    </section>
+
+    <!-- Right Canvas -->
+    <section class="card" aria-label="Khung xem trước ảnh">
+      <div class="canvas-stage" id="canvasStage">
+        <div class="placeholder-box" id="placeholderBox">
+          <div class="placeholder-icon">✨</div>
+          <h2>Sẵn sàng sáng tạo</h2>
+          <p>Nhập mô tả ở cột bên trái và bấm <strong>Tạo ảnh ngay</strong> để xem kết quả tại đây.</p>
+        </div>
+        <img id="previewImg" alt="Ảnh được tạo bởi AI" crossorigin="anonymous" style="display:none;">
+        <div class="loading-overlay" id="loadingOverlay">
+          <div class="spinner"></div>
+          <div class="loading-text">Đang vẽ ảnh AI, vui lòng chờ vài giây...</div>
+        </div>
+      </div>
+
+      <div class="canvas-actions">
+        <div class="canvas-actions-left">
+          <button type="button" class="btn" id="downloadBtn" disabled>Tải ảnh PNG</button>
+          <button type="button" class="btn" id="variantBtn" disabled>Tạo biến thể mới</button>
+        </div>
+        <span class="seed-meta" id="seedMeta"></span>
+      </div>
+
+      <div class="history-section" id="historySection">
+        <div class="history-title">Ảnh vừa tạo trong phiên</div>
+        <div class="history-strip" id="historyStrip"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  const promptInput = document.getElementById('promptInput');
+  const styleChips = document.getElementById('styleChips');
+  const ratioGroup = document.getElementById('ratioGroup');
+  const generateBtn = document.getElementById('generateBtn');
+  const placeholderBox = document.getElementById('placeholderBox');
+  const previewImg = document.getElementById('previewImg');
+  const loadingOverlay = document.getElementById('loadingOverlay');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const variantBtn = document.getElementById('variantBtn');
+  const seedMeta = document.getElementById('seedMeta');
+  const historySection = document.getElementById('historySection');
+  const historyStrip = document.getElementById('historyStrip');
+  const toastEl = document.getElementById('toast');
+
+  let selectedStyle = '';
+  let selectedW = 1024;
+  let selectedH = 1024;
+  let currentItem = null;
+  let history = [];
+  let toastTimer = null;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  function randomSeed() {
+    return Math.floor(100000 + Math.random() * 90000000);
+  }
+
+  styleChips.addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    if (btn.classList.contains('active')) {
+      btn.classList.remove('active');
+      selectedStyle = '';
+    } else {
+      styleChips.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      selectedStyle = btn.dataset.style || '';
+    }
+  });
+
+  ratioGroup.addEventListener('click', (e) => {
+    const btn = e.target.closest('.ratio-btn');
+    if (!btn) return;
+    ratioGroup.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedW = Number(btn.dataset.w) || 1024;
+    selectedH = Number(btn.dataset.h) || 1024;
+  });
+
+  function renderHistory() {
+    if (!history.length) {
+      historySection.classList.remove('has-items');
+      return;
+    }
+    historySection.classList.add('has-items');
+    historyStrip.innerHTML = '';
+    history.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'history-thumb' + (currentItem && currentItem.url === item.url ? ' active' : '');
+      btn.title = item.prompt;
+      const img = document.createElement('img');
+      img.src = item.url;
+      img.alt = 'Ảnh đã tạo';
+      btn.appendChild(img);
+      btn.addEventListener('click', () => {
+        showExistingItem(item);
+      });
+      historyStrip.appendChild(btn);
+    });
+  }
+
+  function showExistingItem(item) {
+    currentItem = item;
+    placeholderBox.style.display = 'none';
+    previewImg.style.display = 'block';
+    previewImg.src = item.url;
+    previewImg.classList.add('loaded');
+    downloadBtn.disabled = false;
+    variantBtn.disabled = false;
+    seedMeta.textContent = item.w + '×' + item.h + ' · seed ' + item.seed;
+    renderHistory();
+  }
+
+  function generateImage(customSeed) {
+    const rawPrompt = promptInput.value.trim();
+    if (!rawPrompt) {
+      showToast('Vui lòng nhập mô tả ảnh trước khi tạo.');
+      promptInput.focus();
+      return;
+    }
+
+    const fullPrompt = selectedStyle ? rawPrompt + ', ' + selectedStyle : rawPrompt;
+    const w = selectedW;
+    const h = selectedH;
+    const seed = customSeed || randomSeed();
+    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(fullPrompt)}?width=${w}&height=${h}&seed=${seed}&nologo=true`;
+
+    generateBtn.disabled = true;
+    variantBtn.disabled = true;
+    loadingOverlay.classList.add('show');
+    placeholderBox.style.display = 'none';
+    previewImg.style.display = 'block';
+    previewImg.classList.remove('loaded');
+
+    const loader = new Image();
+    loader.crossOrigin = 'anonymous';
+    loader.onload = () => {
+      previewImg.src = url;
+      previewImg.classList.add('loaded');
+      loadingOverlay.classList.remove('show');
+      generateBtn.disabled = false;
+      downloadBtn.disabled = false;
+      variantBtn.disabled = false;
+
+      const item = { url, prompt: rawPrompt, w, h, seed };
+      currentItem = item;
+      history.unshift(item);
+      if (history.length > 10) history = history.slice(0, 10);
+      seedMeta.textContent = w + '×' + h + ' · seed ' + seed;
+      renderHistory();
+    };
+    loader.onerror = () => {
+      loadingOverlay.classList.remove('show');
+      generateBtn.disabled = false;
+      if (currentItem) variantBtn.disabled = false;
+      showToast('Không thể tạo ảnh lúc này, vui lòng thử lại.');
+    };
+    loader.src = url;
+  }
+
+  generateBtn.addEventListener('click', () => generateImage());
+  variantBtn.addEventListener('click', () => generateImage(randomSeed()));
+
+  downloadBtn.addEventListener('click', async () => {
+    if (!currentItem) return;
+    downloadBtn.disabled = true;
+    try {
+      const res = await fetch(currentItem.url);
+      const blob = await res.blob();
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objUrl;
+      a.download = 'ai-image-' + currentItem.seed + '.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(objUrl), 2000);
+      showToast('Đang tải ảnh PNG...');
+    } catch (_) {
+      window.open(currentItem.url, '_blank', 'noopener');
+    } finally {
+      downloadBtn.disabled = false;
+    }
+  });
+})();
+</script>
+<script src="/contact-bubble.js" defer></script>
+</body>
+</html>
