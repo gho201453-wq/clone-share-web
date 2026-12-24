@@ -1,68 +1,68 @@
 /* =========================================================
-   Sakuga VFX Gallery Minimalist Theme — ledinhlinh.cv
-   Palette: Crisp White / Deep Indigo #1D1A4A / Sakura #FF5FA8
+   Swiss Pro Titanium & Sapphire Theme — ledinhlinh.cv
+   Clean, Upright, High-Trust Engineering Aesthetic
    ========================================================= */
 :root {
-  --bg: #0f0e24 !important;
-  --bg2: #161433 !important;
-  --bg-canvas: #0f0e24 !important;
-  --bg-surface: #181638 !important;
-  --bg-elevated: #1e1b44 !important;
-  --surface: #181638 !important;
-  --surface2: #211e4a !important;
-  --surface-strong: #1e1b44 !important;
-  --surface-hover: #262254 !important;
-  --pane-bg: #181638 !important;
-  --border: #2d295c !important;
-  --border-hairline: #2d295c !important;
-  --border-strong: #464085 !important;
-  --border-glow: #ff5fa8 !important;
-  --text: #f4f3ff !important;
-  --text-primary: #f4f3ff !important;
-  --text-secondary: #a7a2d6 !important;
-  --text-muted: #9e99cc !important;
-  --text-dim: #7f79b0 !important;
-  --muted: #9e99cc !important;
-  --accent: #ff5fa8 !important;
-  --accent2: #8b7cff !important;
-  --accent3: #ff5fa8 !important;
-  --accent-soft: rgba(255, 95, 168, 0.14) !important;
+  --bg: #0d0e12 !important;
+  --bg2: #13151c !important;
+  --bg-canvas: #0d0e12 !important;
+  --bg-surface: #15171e !important;
+  --bg-elevated: #1b1e28 !important;
+  --surface: #15171e !important;
+  --surface2: #1c1f29 !important;
+  --surface-strong: #1c1f29 !important;
+  --surface-hover: #222634 !important;
+  --pane-bg: #15171e !important;
+  --border: #262936 !important;
+  --border-hairline: #262936 !important;
+  --border-strong: #363b4e !important;
+  --border-glow: #3b82f6 !important;
+  --text: #f1f5f9 !important;
+  --text-primary: #f1f5f9 !important;
+  --text-secondary: #94a3b8 !important;
+  --text-muted: #94a3b8 !important;
+  --text-dim: #64748b !important;
+  --muted: #94a3b8 !important;
+  --accent: #3b82f6 !important;
+  --accent2: #2563eb !important;
+  --accent3: #60a5fa !important;
+  --accent-soft: rgba(59, 130, 246, 0.14) !important;
   --accent-glow: transparent !important;
-  --green: #22c55e !important;
-  --coral: #ff5fa8 !important;
-  --shadow: none !important;
+  --green: #10b981 !important;
+  --coral: #ef4444 !important;
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.28) !important;
   --glass-sheen: none !important;
 }
 
 [data-theme="light"] {
-  --bg: #ffffff !important;
-  --bg2: #f4f3fc !important;
-  --bg-canvas: #ffffff !important;
-  --bg-surface: #f4f3fc !important;
+  --bg: #f6f7f9 !important;
+  --bg2: #eef0f4 !important;
+  --bg-canvas: #f6f7f9 !important;
+  --bg-surface: #ffffff !important;
   --bg-elevated: #ffffff !important;
-  --surface: #f4f3fc !important;
-  --surface2: #ffffff !important;
+  --surface: #ffffff !important;
+  --surface2: #f8fafc !important;
   --surface-strong: #ffffff !important;
-  --surface-hover: #eceaf9 !important;
-  --pane-bg: #f4f3fc !important;
-  --border: #dcdaf0 !important;
-  --border-hairline: #dcdaf0 !important;
-  --border-strong: #b9b5de !important;
-  --border-glow: #1d1a4a !important;
-  --text: #1d1a4a !important;
-  --text-primary: #1d1a4a !important;
-  --text-secondary: #676299 !important;
-  --text-muted: #8580b0 !important;
-  --text-dim: #8580b0 !important;
-  --muted: #8580b0 !important;
-  --accent: #ff5fa8 !important;
-  --accent2: #1d1a4a !important;
-  --accent3: #ff5fa8 !important;
-  --accent-soft: rgba(255, 95, 168, 0.12) !important;
+  --surface-hover: #f1f5f9 !important;
+  --pane-bg: #ffffff !important;
+  --border: #e2e8f0 !important;
+  --border-hairline: #e2e8f0 !important;
+  --border-strong: #cbd5e1 !important;
+  --border-glow: #0052ff !important;
+  --text: #0f172a !important;
+  --text-primary: #0f172a !important;
+  --text-secondary: #475569 !important;
+  --text-muted: #64748b !important;
+  --text-dim: #94a3b8 !important;
+  --muted: #64748b !important;
+  --accent: #0052ff !important;
+  --accent2: #0040cc !important;
+  --accent3: #3b82f6 !important;
+  --accent-soft: rgba(0, 82, 255, 0.08) !important;
   --accent-glow: transparent !important;
-  --green: #16a34a !important;
-  --coral: #e11d48 !important;
-  --shadow: none !important;
+  --green: #059669 !important;
+  --coral: #dc2626 !important;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04) !important;
   --glass-sheen: none !important;
 }
 
@@ -80,36 +80,36 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Signature Sakuga italic bold headings */
+/* Crisp upright Swiss headings */
 h1, h2 {
-  font-style: italic !important;
+  font-style: normal !important;
   font-weight: 800 !important;
-  letter-spacing: -0.015em !important;
+  letter-spacing: -0.025em !important;
 }
 
 .grad-text, h1 span {
   background: none !important;
   -webkit-background-clip: initial !important;
   background-clip: initial !important;
-  color: #ff5fa8 !important;
+  color: var(--accent) !important;
   animation: none !important;
 }
 
-/* Crisp 1.5px Sakuga cards & panels */
+/* Structured Swiss cards (12px radius, subtle elevation) */
 nav, header, .navbar, .topbar, .card, .panel, .pane, .beam-card,
 .stat-card, .bento-card, .tool-card, .out-box, .editor-card,
 .modal-card, .mock-window, .results-card, .shared-banner {
   background: var(--surface) !important;
-  border: 1.5px solid var(--border) !important;
-  border-radius: 18px !important;
-  box-shadow: none !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--shadow) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  transition: border-color 0.15s ease, background 0.15s ease !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease !important;
 }
 
 .card:hover, .bento-card:hover, .tool-card:hover {
-  border-color: var(--text) !important;
+  border-color: var(--border-strong) !important;
   transform: none !important;
 }
 
@@ -119,11 +119,11 @@ nav, header, .navbar, .topbar, .card, .panel, .pane, .beam-card,
   animation: none !important;
 }
 
-/* Sakuga brand mark */
+/* Brand mark: Sapphire square */
 .brand-logo, .brand-mark {
-  background: #ff5fa8 !important;
+  background: var(--accent) !important;
   color: #ffffff !important;
-  border-radius: 999px !important;
+  border-radius: 9px !important;
   box-shadow: none !important;
   animation: none !important;
 }
@@ -131,103 +131,104 @@ nav, header, .navbar, .topbar, .card, .panel, .pane, .beam-card,
   stroke: #ffffff !important;
 }
 
-/* Signature Sakuga pill buttons */
+/* Crisp 9px engineering buttons */
 .btn, .btn-glass, .btn-filter, .btn-clear, .mini-btn, .pill-btn, .icon-btn,
 .nav-link, .nav-drop-btn, .mode-tab, .chip, .note-tab, .out-btn {
-  border-radius: 999px !important;
-  border: 1.5px solid var(--border) !important;
+  border-radius: 9px !important;
+  border: 1px solid var(--border) !important;
   box-shadow: none !important;
-  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease !important;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease !important;
 }
 .btn:hover, .nav-link:hover, .nav-drop-btn:hover, .mode-tab:hover, .chip:hover, .note-tab:hover {
-  border-color: var(--text) !important;
+  border-color: var(--border-strong) !important;
+  background: var(--surface-hover) !important;
   transform: none !important;
 }
 .nav-link.active, .mode-tab.active, .note-tab.active {
-  background: var(--text) !important;
-  border-color: var(--text) !important;
-  color: var(--bg) !important;
+  background: var(--accent-soft) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
 }
 
-/* Primary CTA: Indigo / Sakura high contrast */
+/* Primary CTA: Sapphire Blue */
 .btn-primary, .btn-download, .js-dl-btn.btn-primary {
-  border-radius: 999px !important;
-  background: var(--text) !important;
-  color: var(--bg) !important;
-  border: 1.5px solid var(--text) !important;
+  border-radius: 9px !important;
+  background: var(--accent) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--accent) !important;
   box-shadow: none !important;
   animation: none !important;
 }
 .btn-primary:hover, .btn-download:hover {
-  background: #ff5fa8 !important;
-  border-color: #ff5fa8 !important;
+  background: var(--accent2) !important;
+  border-color: var(--accent2) !important;
   color: #ffffff !important;
   transform: none !important;
 }
 
 /* Semantic LIVE / DIE buttons */
 .btn-check, .out-btn.live {
-  border-radius: 999px !important;
-  background: #16a34a !important;
+  border-radius: 9px !important;
+  background: #059669 !important;
   color: #ffffff !important;
-  border: 1.5px solid #16a34a !important;
+  border: 1px solid #059669 !important;
 }
 .btn-stop, .out-btn.die {
-  border-radius: 999px !important;
-  background: #e11d48 !important;
+  border-radius: 9px !important;
+  background: #dc2626 !important;
   color: #ffffff !important;
-  border: 1.5px solid #e11d48 !important;
+  border: 1px solid #dc2626 !important;
 }
 
-/* Clean inputs & focus ring (#ff5fa8) */
+/* Crisp inputs */
 textarea, input[type="text"], input[type="password"], input[type="number"], select,
 .input-area, .out-area, .email-input {
   background: var(--bg) !important;
-  border: 1.5px solid var(--border) !important;
-  border-radius: 14px !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 9px !important;
   color: var(--text) !important;
   box-shadow: none !important;
 }
 textarea:focus, input:focus, select:focus, :focus-visible {
-  border-color: #ff5fa8 !important;
-  outline: 2px solid rgba(255, 95, 168, 0.25) !important;
-  outline-offset: 1px !important;
+  border-color: var(--accent) !important;
+  outline: 2px solid var(--accent-soft) !important;
+  outline-offset: 0 !important;
   box-shadow: none !important;
 }
 
 .contact-bar {
   background: var(--surface) !important;
-  border: 1.5px solid var(--border) !important;
-  border-radius: 20px !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
 }
 .nav-drop-menu, .dropdown-menu {
-  background: var(--bg) !important;
-  border: 1.5px solid var(--border-strong) !important;
-  border-radius: 16px !important;
-  box-shadow: 0 10px 28px rgba(29, 26, 74, 0.14) !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22) !important;
 }
 
-/* Sakuga floating contact bubble */
+/* Sapphire floating contact bubble */
 .cs-fab-btn {
-  background: #ff5fa8 !important;
+  background: var(--accent) !important;
   color: #ffffff !important;
-  border: 2px solid var(--bg) !important;
-  box-shadow: 0 6px 20px rgba(255, 95, 168, 0.35) !important;
+  border: 1px solid var(--accent) !important;
+  box-shadow: 0 6px 18px rgba(0, 82, 255, 0.3) !important;
   animation: none !important;
 }
 .cs-fab-menu {
-  background: var(--bg) !important;
-  border: 1.5px solid var(--border-strong) !important;
-  border-radius: 18px !important;
-  box-shadow: 0 12px 32px rgba(29, 26, 74, 0.18) !important;
-}
-.cs-fab-hdr { color: #ff5fa8 !important; }
-.cs-fab-item, .cs-fab-item.tele {
   background: var(--surface) !important;
-  border: 1.5px solid var(--border) !important;
+  border: 1px solid var(--border-strong) !important;
   border-radius: 12px !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25) !important;
+}
+.cs-fab-hdr { color: var(--accent) !important; }
+.cs-fab-item, .cs-fab-item.tele {
+  background: var(--bg) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 9px !important;
   color: var(--text) !important;
 }
 .cs-fab-item:hover {
-  border-color: #ff5fa8 !important;
+  border-color: var(--accent) !important;
 }
