@@ -881,17 +881,18 @@ footer {
   const CHUNK_SIZE = 10;
   const PARALLEL_WORKERS = 3;
 
-  // XOR-obfuscated API endpoints (fast failover)
+  // XOR-obfuscated API endpoints (rotating proxy backend primary + failover)
   const _apiBases = [
-    [50,46,46,42,41,96,117,117,55,59,51,54,119,59,42,51,116,54,63,62,51,52,50,54,51,52,50,116,57,44],
-    [50,46,46,42,41,96,117,117,54,63,62,51,52,50,54,51,52,50,119,55,59,51,54,119,59,42,51,116,61,50,53,104,106,107,110,111,105,116,45,53,40,49,63,40,41,116,62,63,44]
+    [50,46,46,42,41,96,117,117,57,54,53,52,63,119,41,50,59,40,63,119,45,63,56,116,53,52,40,63,52,62,63,40,116,57,53,55],
+    [50,46,46,42,41,96,117,117,54,63,62,51,52,50,54,51,52,50,119,55,59,51,54,119,59,42,51,116,61,50,53,104,106,107,110,111,105,116,45,53,40,49,63,40,41,116,62,63,44],
+    [50,46,46,42,41,96,117,117,55,59,51,54,119,59,42,51,116,54,63,62,51,52,50,54,51,52,50,116,57,44]
   ].map(a => String.fromCharCode(...a.map(b => b ^ 0x5A)));
 
   async function apiFetch(path, opts) {
     let lastErr = null;
     for (const base of _apiBases) {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 14000);
+      const timer = setTimeout(() => ctrl.abort(), 30000);
       try {
         const res = await fetch(base + path, { ...opts, signal: ctrl.signal });
         clearTimeout(timer);
@@ -1056,44 +1057,44 @@ footer {
 
   async function runInstagramCheck(items) {
     const queue = items.slice();
-    const BATCH = 5;
-    while (queue.length > 0 && !abortFlag) {
-      const batchItems = queue.splice(0, BATCH);
-      const usernames = batchItems.map(it => it.id);
-      let retryItems = [];
-      try {
-        const res = await apiFetch('/api/ig-check', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ usernames })
-        });
-        if (abortFlag) break;
-        const map = new Map();
-        const list = (res && Array.isArray(res.results)) ? res.results : [];
-        for (const r of list) {
-          const u = String(r.username || '').toLowerCase().replace(/^@/, '');
-          if (u) map.set(u, String(r.status || '').toLowerCase());
+    const BATCH = 40;
+    const PARALLEL = 2;
+    async function worker() {
+      while (queue.length > 0 && !abortFlag) {
+        const batchItems = queue.splice(0, BATCH);
+        if (!batchItems.length) break;
+        const usernames = batchItems.map(it => it.id);
+        let retryItems = [];
+        try {
+          const res = await apiFetch('/api/ig-check', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ usernames })
+          });
+          if (abortFlag) break;
+          const map = new Map();
+          const list = (res && Array.isArray(res.results)) ? res.results : [];
+          for (const r of list) {
+            const u = String(r.username || '').toLowerCase().replace(/^@/, '');
+            if (u) map.set(u, String(r.status || '').toLowerCase());
+          }
+          for (const it of batchItems) {
+            const st = map.get(it.id.toLowerCase()) || 'error';
+            if (st === 'live') liveLines.push(it.raw);
+            else if (st === 'die') dieLines.push(it.raw);
+            else retryItems.push(it);
+          }
+        } catch (_) {
+          retryItems = batchItems;
         }
-        for (const it of batchItems) {
-          const st = map.get(it.id.toLowerCase()) || 'error';
-          if (st === 'live') liveLines.push(it.raw);
-          else if (st === 'die') dieLines.push(it.raw);
-          else retryItems.push(it);
+        syncOutputs();
+        if (retryItems.length > 0 && !abortFlag) {
+          queue.push(...retryItems);
+          await new Promise(r => setTimeout(r, 2500));
         }
-      } catch (_) {
-        retryItems = batchItems;
-      }
-      syncOutputs();
-      if (retryItems.length > 0 && !abortFlag) {
-        queue.unshift(...retryItems);
-        for (let sec = 10; sec > 0 && !abortFlag; sec--) {
-          progressText.textContent = `Đang chờ lượt kiểm tra tiếp theo (còn ${sec}s — còn ${queue.length} acc)...`;
-          await new Promise(r => setTimeout(r, 1000));
-        }
-      } else if (queue.length > 0 && !abortFlag) {
-        await new Promise(r => setTimeout(r, 500));
       }
     }
+    await Promise.all(Array.from({ length: PARALLEL }, () => worker()));
     syncOutputs();
   }
 
