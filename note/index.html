@@ -1303,7 +1303,7 @@ body.shared-only .shared-content {
         );
         const res = await fetchNoteApi('/api/note', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'text/plain' },
           body: JSON.stringify({ payload: payloadStr, ttl: ttlSec, burn })
         });
         if (res.data && res.data.ok && res.data.id) {
