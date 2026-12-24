@@ -176,19 +176,23 @@ def bm_link_check():
             px = random.choice(proxies_list)
             px_cfg = {"http": px, "https": px}
         hdrs = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-            "Accept-Language": "vi-VN,vi;q=0.9,en-US;q=0.8",
+            "Accept-Language": "en-US,en;q=0.9",
             "Sec-Fetch-Dest": "document",
             "Sec-Fetch-Mode": "navigate",
             "Sec-Fetch-Site": "none",
+            "Sec-Fetch-User": "?1",
             "Upgrade-Insecure-Requests": "1",
         }
+        fetch_url = target
         if cookie:
             hdrs["Cookie"] = cookie
+            if "business.facebook.com/invitation" in fetch_url and "chosen_account_type=" not in fetch_url:
+                fetch_url += ("&" if "?" in fetch_url else "?") + "chosen_account_type=1"
         try:
             # Use fresh requests.get (never shared _SESSION cookie jar) and direct IP when cookie is provided
-            r = requests.get(target, headers=hdrs, proxies=(None if cookie else px_cfg), timeout=15, allow_redirects=True)
+            r = requests.get(fetch_url, headers=hdrs, proxies=(None if cookie else px_cfg), timeout=15, allow_redirects=True)
             html = r.text or ""
             hl = html.lower()
             bm_id = ""
