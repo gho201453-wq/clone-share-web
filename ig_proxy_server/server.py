@@ -199,11 +199,17 @@ def bm_link_check():
             if not bm_id:
                 bm_id = fb_id
             bm_name = ""
-            nm = re.search(r'"businessName"\s*:\s*"([^"]+)"', html) or re.search(r'"business_name"\s*:\s*"([^"]+)"', html)
-            if nm:
-                bm_name = nm.group(1)
+            from urllib.parse import urlparse, parse_qs
+            qs = parse_qs(urlparse(r.url or "").query)
+            if qs.get("invite_business_name"):
+                bm_name = qs["invite_business_name"][0]
+            if not bm_name:
+                nm = re.search(r'"businessName"\s*:\s*"([^"]+)"', html) or re.search(r'"business_name"\s*:\s*"([^"]+)"', html)
+                if nm:
+                    bm_name = nm.group(1)
+            has_invite_flow = "is_from_invitation_flow=1" in (r.url or "") or bool(qs.get("invite_business_name"))
             is_die = r.status_code in (404, 410) or any(k in hl for k in die_markers)
-            status = "die" if is_die else ("live" if (bm_id or "invitation" in (r.url or "").lower()) else "die")
+            status = "die" if is_die else ("live" if (bm_id or has_invite_flow or "invitation" in (r.url or "").lower()) else "die")
             return {"link": target, "finalUrl": r.url or target, "status": status, "bmId": bm_id, "bmName": bm_name, "reason": "Link hết hạn / không hợp lệ" if status == "die" else ""}
         except Exception:
             return {"link": target, "finalUrl": "", "status": "die", "bmId": fb_id, "bmName": "", "reason": "Lỗi kết nối"}
