@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer" />
+<title>Check Live BM & Soi Thông Tin BM Online · CLONE SHARE</title>
+<meta name="description" content="Kiểm tra Live/Die Business Manager (BM), phân loại BM50/BM350, XMDN và đếm TKQC trực tiếp 100% trên trình duyệt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/mobile-fix.css" />
+<link rel="stylesheet" href="/minimal.css" />
+<script src="/contact-bubble.js" defer></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.55;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 20px 64px;
+}
+/* Navbar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 18px;
+  margin-bottom: 28px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text);
+  font-weight: 700;
+  font-size: 15px;
+}
+.brand-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 13px;
+}
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.nav-pill {
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  transition: all 0.15s ease;
+}
+.nav-pill:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.theme-btn {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 7px 11px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Hero */
+.hero-head {
+  margin-bottom: 24px;
+}
+.badge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.badge-green {
+  background: rgba(5, 150, 105, 0.1);
+  color: var(--green);
+}
+.hero-head h1 {
+  font-size: clamp(24px, 3.6vw, 34px);
+  letter-spacing: -0.025em;
+  margin-bottom: 6px;
+}
+.hero-head p {
+  color: var(--text-secondary);
+  font-size: 14.5px;
+  max-width: 700px;
+}
+
+/* Cards & Inputs */
+.panel {
+  padding: 20px;
+  margin-bottom: 18px;
+}
+.field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.field-hint {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.token-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.input-mono, .textarea-mono {
+  width: 100%;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface2);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 11px 13px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.input-mono:focus, .textarea-mono:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.textarea-mono {
+  min-height: 150px;
+  resize: vertical;
+  line-height: 1.6;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface2);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--surface-hover); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover { background: var(--accent2); border-color: var(--accent2); }
+.btn-danger {
+  background: rgba(220, 38, 38, 0.1);
+  border-color: rgba(220, 38, 38, 0.25);
+  color: var(--coral);
+}
+.btn-sm {
+  padding: 7px 12px;
+  font-size: 12.5px;
+  border-radius: 8px;
+}
+.controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.controls-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Progress */
+.progress-wrap {
+  margin-top: 14px;
+  display: none;
+}
+.progress-wrap.active { display: block; }
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.progress-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg2);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+/* KPI Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.stat-card {
+  padding: 16px 18px;
+}
+.stat-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.stat-val {
+  font-size: 26px;
+  font-weight: 800;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.val-green { color: var(--green); }
+.val-red { color: var(--coral); }
+.val-blue { color: var(--accent); }
+
+/* Quick Copy Boxes */
+.copy-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.out-box {
+  padding: 16px;
+}
+.out-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.out-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.dot-live, .dot-die {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.dot-live { background: var(--green); }
+.dot-die { background: var(--coral); }
+.out-area {
+  width: 100%;
+  min-height: 125px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12.5px;
+  color: var(--text);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  resize: vertical;
+  outline: none;
+}
+
+/* Table */
+.table-panel {
+  padding: 18px;
+}
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.filter-tabs {
+  display: flex;
+  gap: 6px;
+}
+.tab-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+th {
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-strong);
+  white-space: nowrap;
+}
+td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+.mono {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12.5px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pill-live { background: rgba(5, 150, 105, 0.12); color: var(--green); }
+.pill-die { background: rgba(220, 38, 38, 0.12); color: var(--coral); }
+.pill-bm350 { background: rgba(0, 113, 227, 0.12); color: var(--accent); }
+.pill-bm50 { background: rgba(100, 116, 139, 0.14); color: var(--text-secondary); }
+.pill-verified { background: rgba(5, 150, 105, 0.12); color: var(--green); }
+.pill-unverified { background: rgba(217, 119, 6, 0.12); color: #b45309; }
+[data-theme="dark"] .pill-unverified { color: #fbbf24; }
+.ad-counts {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+}
+.ad-tag {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+}
+.empty-row {
+  text-align: center;
+  padding: 32px 12px;
+  color: var(--text-muted);
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #0a2540;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.2s ease;
+  z-index: 999;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 820px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .copy-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="topbar">
+    <a href="/" class="brand">
+      <span class="brand-dot">CS</span>
+      <span>CLONE SHARE</span>
+    </a>
+    <div class="nav-actions">
+      <a href="/check-token/" class="nav-pill">Check Token</a>
+      <a href="/check-fb/" class="nav-pill">Check FB</a>
+      <a href="/api-docs/" class="nav-pill">API Docs</a>
+      <button class="theme-btn" id="themeToggle" type="button">🌙 Dark</button>
+    </div>
+  </header>
+
+  <section class="hero-head">
+    <div class="badge-row">
+      <span class="badge">⚡ 15 Luồng Song Song</span>
+      <span class="badge badge-green">🔒 100% Client-Side · Không gửi Token lên Server</span>
+    </div>
+    <h1>Check Live BM &amp; Soi Thông Tin BM Online</h1>
+    <p>Kiểm tra hàng loạt Business Manager (BM) trực tiếp từ trình duyệt qua Graph API v20.0. Tự động phân loại <strong>BM Live / Die</strong>, <strong>BM350 / BM50</strong>, trạng thái <strong>XMDN</strong> và thống kê số lượng <strong>TKQC Live / Die / Pay</strong>.</p>
+  </section>
+
+  <section class="panel">
+    <div class="field-label">
+      <span>1. Token EAAG mồi (bắt buộc)</span>
+      <span class="field-hint">Chỉ dùng trực tiếp trên trình duyệt của bạn</span>
+    </div>
+    <div class="token-row">
+      <input type="password" id="tokenInput" class="input-mono" placeholder="Dán token EAAG... (ví dụ: EAAGNO4a7...)" autocomplete="off" spellcheck="false" />
+      <button type="button" class="btn" id="toggleTokenBtn">👁 Hiện</button>
+    </div>
+
+    <div class="field-label">
+      <span>2. Danh sách BM ID (mỗi dòng 1 BM ID hoặc dán nguyên chuỗi bất kỳ)</span>
+      <span class="field-hint" id="detectedCount">Đã nhận diện: 0 BM ID</span>
+    </div>
+    <textarea id="bmInput" class="textarea-mono" placeholder="Dán danh sách BM ID 12–20 chữ số (tự động lọc trùng &amp; bóc tách ID)...&#10;Ví dụ:&#10;1029384756102938&#10;BM_VIP|293847561029384|note"></textarea>
+
+    <div class="controls-row">
+      <div class="controls-left">
+        <button type="button" class="btn btn-primary" id="startBtn">▶ Bắt đầu Check BM (15 luồng)</button>
+        <button type="button" class="btn btn-danger" id="stopBtn" disabled>■ Dừng</button>
+        <button type="button" class="btn" id="clearBtn">✕ Xóa dữ liệu</button>
+      </div>
+      <span class="field-hint" id="speedInfo">Sẵn sàng</span>
+    </div>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-meta">
+        <span id="progressText">Đang kiểm tra 0 / 0</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Tổng BM</div>
+      <div class="stat-val" id="statTotal">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">BM Live</div>
+      <div class="stat-val val-green" id="statLive">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">BM Die / Lỗi</div>
+      <div class="stat-val val-red" id="statDie">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">BM350 / Đã XMDN</div>
+      <div class="stat-val val-blue" id="stat350">0 / 0</div>
+    </div>
+  </section>
+
+  <section class="copy-grid">
+    <div class="out-box">
+      <div class="out-head">
+        <div class="out-title"><span class="dot-live"></span> BM LIVE (<span id="liveBoxCount">0</span>)</div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-sm" id="copyLiveBtn">📋 Copy BM Live</button>
+          <button type="button" class="btn btn-sm" id="exportLiveBtn">⬇ Xuất .TXT Live</button>
+        </div>
+      </div>
+      <textarea id="liveOut" class="out-area" readonly placeholder="BM Live sẽ hiển thị tại đây..."></textarea>
+    </div>
+
+    <div class="out-box">
+      <div class="out-head">
+        <div class="out-title"><span class="dot-die"></span> BM DIE (<span id="dieBoxCount">0</span>)</div>
+        <button type="button" class="btn btn-sm" id="copyDieBtn">📋 Copy BM Die</button>
+      </div>
+      <textarea id="dieOut" class="out-area" readonly placeholder="BM Die / Không truy cập được sẽ hiển thị tại đây..."></textarea>
+    </div>
+  </section>
+
+  <section class="table-panel panel">
+    <div class="table-toolbar">
+      <div class="out-title">Chi tiết kết quả soi BM</div>
+      <div class="filter-tabs" id="filterTabs">
+        <button type="button" class="tab-btn active" data-filter="all">Tất cả</button>
+        <button type="button" class="tab-btn" data-filter="live">BM Live</button>
+        <button type="button" class="tab-btn" data-filter="die">BM Die</button>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>BM ID</th>
+            <th>Tên BM</th>
+            <th>Trạng thái</th>
+            <th>Loại BM</th>
+            <th>XMDN</th>
+            <th>TKQC (Live / Die / Pay)</th>
+            <th>Ngày tạo · TZ</th>
+          </tr>
+        </thead>
+        <tbody id="resultTbody">
+          <tr><td colspan="7" class="empty-row">Chưa có dữ liệu. Nhập Token EAAG và danh sách BM ID để bắt đầu.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const html = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  const savedTheme = localStorage.getItem('cs_theme') || 'light';
+  html.setAttribute('data-theme', savedTheme);
+  themeBtn.textContent = savedTheme === 'dark' ? '☀ Light' : '🌙 Dark';
+  themeBtn.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('cs_theme', next);
+    themeBtn.textContent = next === 'dark' ? '☀ Light' : '🌙 Dark';
+  });
+
+  const tokenInput = document.getElementById('tokenInput');
+  const toggleTokenBtn = document.getElementById('toggleTokenBtn');
+  const bmInput = document.getElementById('bmInput');
+  const detectedCount = document.getElementById('detectedCount');
+  const startBtn = document.getElementById('startBtn');
+  const stopBtn = document.getElementById('stopBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const speedInfo = document.getElementById('speedInfo');
+  const progressWrap = document.getElementById('progressWrap');
+  const progressText = document.getElementById('progressText');
+  const progressPct = document.getElementById('progressPct');
+  const progressFill = document.getElementById('progressFill');
+
+  const statTotal = document.getElementById('statTotal');
+  const statLive = document.getElementById('statLive');
+  const statDie = document.getElementById('statDie');
+  const stat350 = document.getElementById('stat350');
+  const liveBoxCount = document.getElementById('liveBoxCount');
+  const dieBoxCount = document.getElementById('dieBoxCount');
+  const liveOut = document.getElementById('liveOut');
+  const dieOut = document.getElementById('dieOut');
+  const resultTbody = document.getElementById('resultTbody');
+  const toastEl = document.getElementById('toast');
+
+  let abortFlag = false;
+  let running = false;
+  let currentFilter = 'all';
+  let results = [];
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  function extractBmIds(raw) {
+    const matches = raw.match(/\b\d{12,20}\b/g) || [];
+    return [...new Set(matches)];
+  }
+
+  bmInput.addEventListener('input', () => {
+    const ids = extractBmIds(bmInput.value);
+    detectedCount.textContent = `Đã nhận diện: ${ids.length} BM ID`;
+  });
+
+  toggleTokenBtn.addEventListener('click', () => {
+    const isPwd = tokenInput.type === 'password';
+    tokenInput.type = isPwd ? 'text' : 'password';
+    toggleTokenBtn.textContent = isPwd ? '🙈 Ẩn' : '👁 Hiện';
+  });
+
+  function escHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function renderTable() {
+    const filtered = results.filter(r => {
+      if (currentFilter === 'live') return r.isLive;
+      if (currentFilter === 'die') return !r.isLive;
+      return true;
+    });
+    if (!filtered.length) {
+      resultTbody.innerHTML = '<tr><td colspan="7" class="empty-row">Không có kết quả phù hợp.</td></tr>';
+      return;
+    }
+    resultTbody.innerHTML = filtered.map(r => `
+      <tr>
+        <td class="mono">${escHtml(r.id)}</td>
+        <td><strong>${escHtml(r.name)}</strong>${r.error ? `<div style="font-size:11.5px;color:var(--coral);margin-top:2px;">${escHtml(r.error)}</div>` : ''}</td>
+        <td><span class="pill ${r.isLive ? 'pill-live' : 'pill-die'}">${r.isLive ? 'BM Live' : 'BM Die'}</span></td>
+        <td>${r.bmType ? `<span class="pill ${r.bmType === 'BM350' ? 'pill-bm350' : 'pill-bm50'}">${r.bmType}</span>` : '—'}</td>
+        <td>${r.verifiedLabel ? `<span class="pill ${r.isVerified ? 'pill-verified' : 'pill-unverified'}">${r.verifiedLabel}</span>` : '—'}</td>
+        <td>
+          ${r.hasAds ? `<div class="ad-counts">
+            <span class="ad-tag" style="color:var(--green)">L:${r.adLive}</span>
+            <span class="ad-tag" style="color:var(--coral)">D:${r.adDie}</span>
+            <span class="ad-tag" style="color:var(--accent)">P:${r.adPay}</span>
+          </div>` : '—'}
+        </td>
+        <td class="mono">${escHtml(r.created || '—')}${r.tz ? ` · TZ:${escHtml(r.tz)}` : ''}</td>
+      </tr>
+    `).join('');
+  }
+
+  function updateSummary() {
+    const liveArr = results.filter(r => r.isLive);
+    const dieArr = results.filter(r => !r.isLive);
+    const bm350Count = liveArr.filter(r => r.bmType === 'BM350').length;
+    const xmdnCount = liveArr.filter(r => r.isVerified).length;
+
+    statTotal.textContent = results.length;
+    statLive.textContent = liveArr.length;
+    statDie.textContent = dieArr.length;
+    stat350.textContent = `${bm350Count} / ${xmdnCount}`;
+
+    liveBoxCount.textContent = liveArr.length;
+    dieBoxCount.textContent = dieArr.length;
+
+    liveOut.value = liveArr.map(r => `${r.id}|${r.name}|${r.bmType}|${r.verifiedLabel}|TKQC:${r.adLive}L/${r.adDie}D/${r.adPay}P`).join('\n');
+    dieOut.value = dieArr.map(r => r.id).join('\n');
+    renderTable();
+  }
+
+  async function checkOneBm(bid, tok) {
+    const fields = 'id,name,created_time,timezone_id,verification_status,allow_page_management_in_www,sharing_eligibility_status,can_create_ad_account,owned_ad_accounts{account_id,account_status}';
+    const url = `https://graph.facebook.com/v20.0/${bid}?fields=${encodeURIComponent(fields)}&access_token=${encodeURIComponent(tok)}`;
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        return {
+          id: bid,
+          name: 'Không truy cập được',
+          isLive: false,
+          bmType: '',
+          isVerified: false,
+          verifiedLabel: '',
+          hasAds: false,
+          adLive: 0, adDie: 0, adPay: 0,
+          created: '',
+          tz: '',
+          error: data.error ? (data.error.message || `Error ${data.error.code}`) : `HTTP ${res.status}`
+        };
+      }
+      const isLive = data.allow_page_management_in_www === true;
+      const bmType = data.sharing_eligibility_status === 'enabled' ? 'BM350' : 'BM50';
+      const isVerified = data.verification_status !== 'not_verified' && !!data.verification_status;
+      const verifiedLabel = data.verification_status === 'not_verified' ? 'Chưa XMDN' : 'Đã XMDN';
+
+      let adLive = 0, adDie = 0, adPay = 0;
+      const ads = (data.owned_ad_accounts && Array.isArray(data.owned_ad_accounts.data)) ? data.owned_ad_accounts.data : [];
+      for (const a of ads) {
+        if (a.account_status === 1) adLive++;
+        else if (a.account_status === 2) adDie++;
+        else if (a.account_status === 3) adPay++;
+      }
+      const created = data.created_time ? String(data.created_time).slice(0, 10) : '';
+      return {
+        id: data.id || bid,
+        name: data.name || '(Không tên)',
+        isLive,
+        bmType,
+        isVerified,
+        verifiedLabel,
+        hasAds: true,
+        adLive, adDie, adPay,
+        created,
+        tz: data.timezone_id ?? '',
+        error: ''
+      };
+    } catch (err) {
+      return {
+        id: bid,
+        name: 'Lỗi kết nối',
+        isLive: false,
+        bmType: '',
+        isVerified: false,
+        verifiedLabel: '',
+        hasAds: false,
+        adLive: 0, adDie: 0, adPay: 0,
+        created: '',
+        tz: '',
+        error: err.message || 'Network Error'
+      };
+    }
+  }
+
+  startBtn.addEventListener('click', async () => {
+    const tok = tokenInput.value.trim();
+    if (!tok) {
+      showToast('Vui lòng nhập Token EAAG mồi!');
+      tokenInput.focus();
+      return;
+    }
+    const ids = extractBmIds(bmInput.value);
+    if (!ids.length) {
+      showToast('Không tìm thấy BM ID hợp lệ (12–20 chữ số)!');
+      bmInput.focus();
+      return;
+    }
+
+    abortFlag = false;
+    running = true;
+    results = [];
+    updateSummary();
+
+    startBtn.disabled = true;
+    stopBtn.disabled = false;
+    progressWrap.classList.add('active');
+    const t0 = performance.now();
+    let done = 0;
+    let cursor = 0;
+    const CONCURRENCY = 15;
+
+    function updateProgress() {
+      const pct = Math.round((done / ids.length) * 100);
+      progressText.textContent = `Đang kiểm tra ${done} / ${ids.length}`;
+      progressPct.textContent = `${pct}%`;
+      progressFill.style.width = `${pct}%`;
+      const sec = ((performance.now() - t0) / 1000).toFixed(1);
+      speedInfo.textContent = `Đã chạy ${sec}s · 15 luồng`;
+    }
+    updateProgress();
+
+    async function worker() {
+      while (!abortFlag) {
+        const idx = cursor++;
+        if (idx >= ids.length) break;
+        const r = await checkOneBm(ids[idx], tok);
+        results.push(r);
+        done++;
+        updateProgress();
+        updateSummary();
+      }
+    }
+
+    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, ids.length) }, worker));
+
+    running = false;
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+    const totalSec = ((performance.now() - t0) / 1000).toFixed(2);
+    speedInfo.textContent = abortFlag ? `Đã dừng (${done}/${ids.length})` : `Hoàn tất ${ids.length} BM trong ${totalSec}s`;
+    showToast(abortFlag ? 'Đã dừng kiểm tra.' : `Hoàn tất kiểm tra ${ids.length} BM!`);
+  });
+
+  stopBtn.addEventListener('click', () => {
+    if (running) {
+      abortFlag = true;
+      stopBtn.disabled = true;
+    }
+  });
+
+  clearBtn.addEventListener('click', () => {
+    if (running) return;
+    bmInput.value = '';
+    detectedCount.textContent = 'Đã nhận diện: 0 BM ID';
+    results = [];
+    progressWrap.classList.remove('active');
+    speedInfo.textContent = 'Sẵn sàng';
+    updateSummary();
+  });
+
+  document.getElementById('filterTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    renderTable();
+  });
+
+  document.getElementById('copyLiveBtn').addEventListener('click', async () => {
+    if (!liveOut.value) return showToast('Chưa có BM Live để copy!');
+    await navigator.clipboard.writeText(liveOut.value);
+    showToast('Đã copy danh sách BM Live!');
+  });
+
+  document.getElementById('copyDieBtn').addEventListener('click', async () => {
+    if (!dieOut.value) return showToast('Chưa có BM Die để copy!');
+    await navigator.clipboard.writeText(dieOut.value);
+    showToast('Đã copy danh sách BM Die!');
+  });
+
+  document.getElementById('exportLiveBtn').addEventListener('click', () => {
+    if (!liveOut.value) return showToast('Chưa có BM Live để xuất file!');
+    const blob = new Blob([liveOut.value], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `bm-live-${Date.now()}.txt`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast('Đã tải xuống file .TXT BM Live!');
+  });
+})();
+</script>
+</body>
+</html>

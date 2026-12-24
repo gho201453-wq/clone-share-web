@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer" />
+<title>Check Live Token Facebook (EAAG / EAAAAU / EAAB) · CLONE SHARE</title>
+<meta name="description" content="Kiểm tra hàng loạt Token Facebook EAAG, EAAAAU, EAAB tốc độ cao 20 luồng song song, chạy 100% trên trình duyệt, tự động bóc tách Token từ chuỗi bất kỳ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/mobile-fix.css" />
+<link rel="stylesheet" href="/minimal.css" />
+<script src="/contact-bubble.js" defer></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.55;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 20px 64px;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 18px;
+  margin-bottom: 28px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text);
+  font-weight: 700;
+  font-size: 15px;
+}
+.brand-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 13px;
+}
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.nav-pill {
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  transition: all 0.15s ease;
+}
+.nav-pill:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.theme-btn {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 7px 11px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.hero-head { margin-bottom: 24px; }
+.badge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.badge-green {
+  background: rgba(5, 150, 105, 0.1);
+  color: var(--green);
+}
+.hero-head h1 {
+  font-size: clamp(24px, 3.6vw, 34px);
+  letter-spacing: -0.025em;
+  margin-bottom: 6px;
+}
+.hero-head p {
+  color: var(--text-secondary);
+  font-size: 14.5px;
+  max-width: 700px;
+}
+
+.panel {
+  padding: 20px;
+  margin-bottom: 18px;
+}
+.field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.field-hint {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.textarea-mono {
+  width: 100%;
+  min-height: 165px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12.5px;
+  color: var(--text);
+  background: var(--surface2);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 12px 13px;
+  outline: none;
+  resize: vertical;
+  line-height: 1.6;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.textarea-mono:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface2);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--surface-hover); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover { background: var(--accent2); border-color: var(--accent2); }
+.btn-danger {
+  background: rgba(220, 38, 38, 0.1);
+  border-color: rgba(220, 38, 38, 0.25);
+  color: var(--coral);
+}
+.btn-sm {
+  padding: 6px 11px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+.controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.controls-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.progress-wrap {
+  margin-top: 14px;
+  display: none;
+}
+.progress-wrap.active { display: block; }
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.progress-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg2);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.stat-card { padding: 16px 18px; }
+.stat-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.stat-val {
+  font-size: 26px;
+  font-weight: 800;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.val-green { color: var(--green); }
+.val-red { color: var(--coral); }
+
+.split-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.out-box { padding: 18px; }
+.out-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.out-title {
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.dot-live, .dot-die {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.dot-live { background: var(--green); }
+.dot-die { background: var(--coral); }
+
+.mode-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.mode-pill {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mode-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.out-area {
+  width: 100%;
+  min-height: 280px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 12px;
+  resize: vertical;
+  outline: none;
+  line-height: 1.55;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #0a2540;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.2s ease;
+  z-index: 999;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 820px) {
+  .split-grid { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="topbar">
+    <a href="/" class="brand">
+      <span class="brand-dot">CS</span>
+      <span>CLONE SHARE</span>
+    </a>
+    <div class="nav-actions">
+      <a href="/check-bm/" class="nav-pill">Check BM</a>
+      <a href="/check-fb/" class="nav-pill">Check FB</a>
+      <a href="/api-docs/" class="nav-pill">API Docs</a>
+      <button class="theme-btn" id="themeToggle" type="button">🌙 Dark</button>
+    </div>
+  </header>
+
+  <section class="hero-head">
+    <div class="badge-row">
+      <span class="badge">⚡ 20 Luồng Song Song</span>
+      <span class="badge badge-green">🔒 100% Client-Side · Không lưu Token</span>
+    </div>
+    <h1>Check Live Token Facebook (EAAG / EAAAAU / EAAB)</h1>
+    <p>Dán 1 hoặc hàng trăm dòng Token thô hoặc định dạng <code>uid|pass|2fa|cookie|token</code>. Hệ thống tự động bóc tách mã <code>EAA...</code> và kiểm tra trực tiếp qua Graph API v20.0.</p>
+  </section>
+
+  <section class="panel">
+    <div class="field-label">
+      <span>Danh sách Token đầu vào (tự động nhận diện <code>EAA[A-Za-z0-9_-]{30,}</code>)</span>
+      <span class="field-hint" id="detectedCount">Đã nhận diện: 0 Token</span>
+    </div>
+    <textarea id="tokenInput" class="textarea-mono" placeholder="Dán danh sách Token (mỗi dòng 1 token hoặc uid|pass|2fa|cookie|token)...&#10;Ví dụ:&#10;100012345678901|Pass123|2FAKEY|c_user=...;|EAAGNO4a7...&#10;EAAAAUaZA8jlAB..."></textarea>
+
+    <div class="controls-row">
+      <div class="controls-left">
+        <button type="button" class="btn btn-primary" id="startBtn">▶ Bắt đầu Check Token (20 luồng)</button>
+        <button type="button" class="btn btn-danger" id="stopBtn" disabled>■ Dừng</button>
+        <button type="button" class="btn" id="clearBtn">✕ Xóa dữ liệu</button>
+      </div>
+      <span class="field-hint" id="speedInfo">Sẵn sàng</span>
+    </div>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-meta">
+        <span id="progressText">Đang kiểm tra 0 / 0</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Tổng Token</div>
+      <div class="stat-val" id="statTotal">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Token LIVE</div>
+      <div class="stat-val val-green" id="statLive">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Token DIE</div>
+      <div class="stat-val val-red" id="statDie">0</div>
+    </div>
+  </section>
+
+  <section class="split-grid">
+    <div class="out-box">
+      <div class="out-head">
+        <div class="out-title"><span class="dot-live"></span> LIVE (<span id="liveCount">0</span>)</div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-sm" id="copyLiveBtn">📋 Copy</button>
+          <button type="button" class="btn btn-sm" id="exportLiveBtn">⬇ Xuất .TXT</button>
+        </div>
+      </div>
+      <div class="mode-bar" id="liveModeBar">
+        <button type="button" class="mode-pill active" data-mode="raw">Full dòng gốc</button>
+        <button type="button" class="mode-pill" data-mode="token">Chỉ Token</button>
+        <button type="button" class="mode-pill" data-mode="uid_name_token">UID|Tên|Token</button>
+      </div>
+      <textarea id="liveOut" class="out-area" readonly placeholder="Token LIVE sẽ hiển thị tại đây..."></textarea>
+    </div>
+
+    <div class="out-box">
+      <div class="out-head">
+        <div class="out-title"><span class="dot-die"></span> DIE (<span id="dieCount">0</span>)</div>
+        <button type="button" class="btn btn-sm" id="copyDieBtn">📋 Copy</button>
+      </div>
+      <div class="mode-bar" style="visibility:hidden;" aria-hidden="true">
+        <button type="button" class="mode-pill">Spacer</button>
+      </div>
+      <textarea id="dieOut" class="out-area" readonly placeholder="Token DIE / Hết hạn sẽ hiển thị tại đây..."></textarea>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const html = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  const savedTheme = localStorage.getItem('cs_theme') || 'light';
+  html.setAttribute('data-theme', savedTheme);
+  themeBtn.textContent = savedTheme === 'dark' ? '☀ Light' : '🌙 Dark';
+  themeBtn.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('cs_theme', next);
+    themeBtn.textContent = next === 'dark' ? '☀ Light' : '🌙 Dark';
+  });
+
+  const tokenInput = document.getElementById('tokenInput');
+  const detectedCount = document.getElementById('detectedCount');
+  const startBtn = document.getElementById('startBtn');
+  const stopBtn = document.getElementById('stopBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const speedInfo = document.getElementById('speedInfo');
+  const progressWrap = document.getElementById('progressWrap');
+  const progressText = document.getElementById('progressText');
+  const progressPct = document.getElementById('progressPct');
+  const progressFill = document.getElementById('progressFill');
+
+  const statTotal = document.getElementById('statTotal');
+  const statLive = document.getElementById('statLive');
+  const statDie = document.getElementById('statDie');
+  const liveCount = document.getElementById('liveCount');
+  const dieCount = document.getElementById('dieCount');
+  const liveOut = document.getElementById('liveOut');
+  const dieOut = document.getElementById('dieOut');
+  const toastEl = document.getElementById('toast');
+
+  const TOKEN_REGEX = /EAA[A-Za-z0-9_-]{30,}/;
+
+  let abortFlag = false;
+  let running = false;
+  let liveMode = 'raw';
+  let liveItems = [];
+  let dieItems = [];
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  function parseEntries(raw) {
+    const lines = raw.split(/\r?\n/);
+    const seen = new Set();
+    const out = [];
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      const m = trimmed.match(TOKEN_REGEX);
+      if (m && !seen.has(m[0])) {
+        seen.add(m[0]);
+        out.push({ raw: trimmed, token: m[0] });
+      }
+    }
+    return out;
+  }
+
+  tokenInput.addEventListener('input', () => {
+    const items = parseEntries(tokenInput.value);
+    detectedCount.textContent = `Đã nhận diện: ${items.length} Token`;
+  });
+
+  function renderOutputs() {
+    statTotal.textContent = liveItems.length + dieItems.length;
+    statLive.textContent = liveItems.length;
+    statDie.textContent = dieItems.length;
+    liveCount.textContent = liveItems.length;
+    dieCount.textContent = dieItems.length;
+
+    liveOut.value = liveItems.map(item => {
+      if (liveMode === 'token') return item.token;
+      if (liveMode === 'uid_name_token') return `${item.uid}|${item.name}|${item.token}`;
+      return item.raw;
+    }).join('\n');
+
+    dieOut.value = dieItems.map(item => item.raw).join('\n');
+  }
+
+  document.getElementById('liveModeBar').addEventListener('click', e => {
+    const btn = e.target.closest('.mode-pill');
+    if (!btn) return;
+    document.querySelectorAll('#liveModeBar .mode-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    liveMode = btn.dataset.mode;
+    renderOutputs();
+  });
+
+  async function checkOneToken(entry) {
+    const url = `https://graph.facebook.com/v20.0/me?fields=id,name&access_token=${encodeURIComponent(entry.token)}`;
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      if (res.ok && data && data.id) {
+        return { live: true, raw: entry.raw, token: entry.token, uid: data.id, name: data.name || '' };
+      }
+      return { live: false, raw: entry.raw, token: entry.token };
+    } catch {
+      return { live: false, raw: entry.raw, token: entry.token };
+    }
+  }
+
+  startBtn.addEventListener('click', async () => {
+    const entries = parseEntries(tokenInput.value);
+    if (!entries.length) {
+      showToast('Không tìm thấy Token EAA... hợp lệ!');
+      tokenInput.focus();
+      return;
+    }
+
+    abortFlag = false;
+    running = true;
+    liveItems = [];
+    dieItems = [];
+    renderOutputs();
+
+    startBtn.disabled = true;
+    stopBtn.disabled = false;
+    progressWrap.classList.add('active');
+
+    const t0 = performance.now();
+    let done = 0;
+    let cursor = 0;
+    const CONCURRENCY = 20;
+
+    function updateProgress() {
+      const pct = Math.round((done / entries.length) * 100);
+      progressText.textContent = `Đang kiểm tra ${done} / ${entries.length}`;
+      progressPct.textContent = `${pct}%`;
+      progressFill.style.width = `${pct}%`;
+      const sec = ((performance.now() - t0) / 1000).toFixed(1);
+      speedInfo.textContent = `Đã chạy ${sec}s · 20 luồng`;
+    }
+    updateProgress();
+
+    async function worker() {
+      while (!abortFlag) {
+        const idx = cursor++;
+        if (idx >= entries.length) break;
+        const r = await checkOneToken(entries[idx]);
+        if (r.live) liveItems.push(r);
+        else dieItems.push(r);
+        done++;
+        updateProgress();
+        renderOutputs();
+      }
+    }
+
+    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, entries.length) }, worker));
+
+    running = false;
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+    const totalSec = ((performance.now() - t0) / 1000).toFixed(2);
+    speedInfo.textContent = abortFlag ? `Đã dừng (${done}/${entries.length})` : `Hoàn tất ${entries.length} Token trong ${totalSec}s`;
+    showToast(abortFlag ? 'Đã dừng kiểm tra.' : `Hoàn tất: ${liveItems.length} LIVE / ${dieItems.length} DIE`);
+  });
+
+  stopBtn.addEventListener('click', () => {
+    if (running) {
+      abortFlag = true;
+      stopBtn.disabled = true;
+    }
+  });
+
+  clearBtn.addEventListener('click', () => {
+    if (running) return;
+    tokenInput.value = '';
+    detectedCount.textContent = 'Đã nhận diện: 0 Token';
+    liveItems = [];
+    dieItems = [];
+    progressWrap.classList.remove('active');
+    speedInfo.textContent = 'Sẵn sàng';
+    renderOutputs();
+  });
+
+  document.getElementById('copyLiveBtn').addEventListener('click', async () => {
+    if (!liveOut.value) return showToast('Chưa có Token LIVE để copy!');
+    await navigator.clipboard.writeText(liveOut.value);
+    showToast('Đã copy danh sách Token LIVE!');
+  });
+
+  document.getElementById('copyDieBtn').addEventListener('click', async () => {
+    if (!dieOut.value) return showToast('Chưa có Token DIE để copy!');
+    await navigator.clipboard.writeText(dieOut.value);
+    showToast('Đã copy danh sách Token DIE!');
+  });
+
+  document.getElementById('exportLiveBtn').addEventListener('click', () => {
+    if (!liveOut.value) return showToast('Chưa có Token LIVE để xuất file!');
+    const blob = new Blob([liveOut.value], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `token-live-${Date.now()}.txt`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast('Đã tải xuống file .TXT Token LIVE!');
+  });
+})();
+</script>
+</body>
+</html>

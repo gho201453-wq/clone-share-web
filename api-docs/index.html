@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer" />
+<title>API Reference · ledinhlinh.cv — CLONE SHARE</title>
+<meta name="description" content="Tài liệu API công khai ledinhlinh.cv: Check Live FB/IG, Get UID Facebook, Đọc Mail Ảo @ledinhlinh.cv và Ghi chú ngắn 10 ký tự.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/mobile-fix.css" />
+<link rel="stylesheet" href="/minimal.css" />
+<script src="/contact-bubble.js" defer></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+.docs-shell {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 18px 20px 80px;
+}
+
+/* Topbar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 18px;
+  margin-bottom: 24px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text);
+  font-weight: 700;
+  font-size: 15px;
+}
+.brand-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 13px;
+}
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.nav-pill {
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  transition: all 0.15s ease;
+}
+.nav-pill:hover { color: var(--text); border-color: var(--border-strong); }
+.theme-btn {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 7px 11px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Stripe Docs Layout: Left Sticky TOC + Main 2-column Endpoint Rows */
+.docs-layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.sidebar {
+  position: sticky;
+  top: 20px;
+  padding: 16px;
+}
+.toc-group {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 12px 0 8px 10px;
+}
+.toc-group:first-child { margin-top: 2px; }
+.toc-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 10px;
+  border-radius: 8px;
+  transition: all 0.15s ease;
+}
+.toc-link:hover, .toc-link.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.m-tag {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 5px;
+  min-width: 36px;
+  text-align: center;
+}
+.m-post { background: rgba(0, 113, 227, 0.12); color: var(--accent); }
+.m-get { background: rgba(5, 150, 105, 0.12); color: var(--green); }
+
+/* Intro Banner */
+.intro-card {
+  padding: 24px 26px;
+  margin-bottom: 24px;
+}
+.intro-card h1 {
+  font-size: clamp(24px, 3vw, 32px);
+  letter-spacing: -0.025em;
+  margin-bottom: 8px;
+}
+.intro-card p {
+  color: var(--text-secondary);
+  font-size: 14.5px;
+  max-width: 720px;
+  margin-bottom: 14px;
+}
+.base-url-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border-strong);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+}
+.base-url-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Endpoint 2-column Row */
+.endpoint-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 470px);
+  gap: 22px;
+  padding: 24px;
+  margin-bottom: 22px;
+  align-items: start;
+}
+.ep-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.ep-method {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 6px;
+}
+.ep-path {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.ep-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.ep-desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+.param-heading {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin: 14px 0 8px;
+}
+.param-list {
+  border-top: 1px solid var(--border);
+}
+.param-item {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.param-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 3px;
+}
+.param-name {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+.param-type {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.param-req {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--coral);
+  background: rgba(220, 38, 38, 0.1);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.param-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Right Dark Code Showcase (Stripe-style) */
+.code-card {
+  background: #0f172a !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+}
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #1e293b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-wrap: wrap;
+}
+.lang-tabs {
+  display: flex;
+  gap: 4px;
+}
+.lang-tab {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.lang-tab.active {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.code-actions {
+  display: flex;
+  gap: 6px;
+}
+.code-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.code-btn:hover { background: rgba(255, 255, 255, 0.16); }
+.code-btn-run {
+  background: #0071e3;
+  border-color: #0071e3;
+  color: #fff;
+}
+.code-btn-run:hover { background: #005bb5; }
+
+.code-pre {
+  padding: 14px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-x: auto;
+  color: #e2e8f0;
+  white-space: pre;
+  margin: 0;
+}
+.try-output {
+  display: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: #020617;
+  padding: 12px 14px;
+}
+.try-output.show { display: block; }
+.try-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: #94a3b8;
+  margin-bottom: 6px;
+}
+.status-ok { color: #34d399; font-weight: 700; }
+.status-err { color: #f87171; font-weight: 700; }
+.try-pre {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  color: #cbd5e1;
+  max-height: 220px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #0a2540;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.2s ease;
+  z-index: 999;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 1120px) {
+  .endpoint-section { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  .docs-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; }
+}
+</style>
+</head>
+<body>
+<div class="docs-shell">
+  <header class="topbar">
+    <a href="/" class="brand">
+      <span class="brand-dot">CS</span>
+      <span>CLONE SHARE · API Docs</span>
+    </a>
+    <div class="nav-actions">
+      <a href="/check-bm/" class="nav-pill">Check BM</a>
+      <a href="/check-token/" class="nav-pill">Check Token</a>
+      <a href="/mail/" class="nav-pill">Mail Ảo</a>
+      <button class="theme-btn" id="themeToggle" type="button">🌙 Dark</button>
+    </div>
+  </header>
+
+  <div class="docs-layout">
+    <aside class="sidebar panel">
+      <div class="toc-group">Tổng quan</div>
+      <a href="#intro" class="toc-link active">Giới thiệu &amp; Base URL</a>
+
+      <div class="toc-group">Endpoints</div>
+      <a href="#ep-fb-check" class="toc-link"><span class="m-tag m-post">POST</span> fb-check</a>
+      <a href="#ep-ig-check" class="toc-link"><span class="m-tag m-post">POST</span> ig-check</a>
+      <a href="#ep-get-uid" class="toc-link"><span class="m-tag m-get">GET</span> get-uid</a>
+      <a href="#ep-inbox" class="toc-link"><span class="m-tag m-get">GET</span> inbox</a>
+      <a href="#ep-note" class="toc-link"><span class="m-tag m-post">POST</span> note</a>
+    </aside>
+
+    <main>
+      <section id="intro" class="intro-card panel">
+        <h1>Tài liệu API công khai · ledinhlinh.cv</h1>
+        <p>Tích hợp nhanh các tiện ích kiểm tra Live Facebook/Instagram, lấy UID, đọc hộp thư Mail Ảo <code>@ledinhlinh.cv</code> và tạo ghi chú ngắn 10 ký tự trực tiếp vào script Python, Node.js hoặc cURL của bạn.</p>
+        <div class="base-url-box">
+          <span class="base-url-label">Base URL</span>
+          <span>https://mail-api.ledinhlinh.cv</span>
+        </div>
+      </section>
+
+      <!-- 1. POST /api/fb-check -->
+      <section id="ep-fb-check" class="endpoint-section panel" data-ep="fb-check">
+        <div>
+          <div class="ep-header">
+            <span class="ep-method m-post">POST</span>
+            <span class="ep-path">/api/fb-check</span>
+          </div>
+          <h2 class="ep-title">Check Live Facebook UID</h2>
+          <p class="ep-desc">Kiểm tra hàng loạt trạng thái Live / Die của tài khoản Facebook theo danh sách UID.</p>
+
+          <div class="param-heading">Body Parameters (JSON)</div>
+          <div class="param-list">
+            <div class="param-item">
+              <div class="param-top">
+                <span class="param-name">uids</span>
+                <span class="param-type">string[]</span>
+                <span class="param-req">required</span>
+              </div>
+              <div class="param-desc">Mảng chứa danh sách Facebook UID cần kiểm tra (ví dụ: <code>["4", "100000000000001"]</code>).</div>
+            </div>
+          </div>
+
+          <div class="param-heading">Response</div>
+          <div class="param-list">
+            <div class="param-item">
+              <div class="param-top">
+                <span class="param-name">results</span>
+                <span class="param-type">object[]</span>
+              </div>
+              <div class="param-desc">Danh sách kết quả từng UID kèm trạng thái <code>live</code> hoặc <code>die</code>.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <div class="lang-tabs">
+              <button type="button" class="lang-tab active" data-lang="python">Python</button>
+              <button type="button" class="lang-tab" data-lang="js">JavaScript</button>
+              <button type="button" class="lang-tab" data-lang="curl">cURL</button>
+            </div>
+            <div class="code-actions">
+              <button type="button" class="code-btn copy-code-btn">Copy</button>
+              <button type="button" class="code-btn code-btn-run run-try-btn">▶ Chạy thử</button>
+            </div>
+          </div>
+          <pre class="code-pre"></pre>
+          <div class="try-output">
+            <div class="try-meta"><span class="try-status"></span><span class="try-time"></span></div>
+            <pre class="try-pre"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. POST /api/ig-check -->
+      <section id="ep-ig-check" class="endpoint-section panel" data-ep="ig-check">
+        <div>
+          <div class="ep-header">
+            <span class="ep-method m-post">POST</span>
+            <span class="ep-path">/api/ig-check</span>
+          </div>
+          <h2 class="ep-title">Check Live Instagram</h2>
+          <p class="ep-desc">Kiểm tra nhanh trạng thái tồn tại (Live / Die) của danh sách username Instagram.</p>
+
+          <div class="param-heading">Body Parameters (JSON)</div>
+          <div class="param-list">
+            <div class="param-item">
+              <div class="param-top">
+                <span class="param-name">usernames</span>
+                <span class="param-type">string[]</span>
+                <span class="param-req">required</span>
+              </div>
+              <div class="param-desc">Mảng username Instagram cần kiểm tra (ví dụ: <code>["instagram", "zuck"]</code>).</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <div class="lang-tabs">
+              <button type="button" class="lang-tab active" data-lang="python">Python</button>
+              <button type="button" class="lang-tab" data-lang="js">JavaScript</button>
+              <button type="button" class="lang-tab" data-lang="curl">cURL</button>
+            </div>
+            <div class="code-actions">
+              <button type="button" class="code-btn copy-code-btn">Copy</button>
+              <button type="button" class="code-btn code-btn-run run-try-btn">▶ Chạy thử</button>
+            </div>
+          </div>
+          <pre class="code-pre"></pre>
+          <div class="try-output">
+            <div class="try-meta"><span class="try-status"></span><span class="try-time"></span></div>
+            <pre class="try-pre"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. GET /api/get-uid -->
+      <section id="ep-get-uid" class="endpoint-section panel" data-ep="get-uid">
+        <div>
+          <div class="ep-header">
+            <span class="ep-method m-get">GET</span>
+            <span class="ep-path">/api/get-uid?q=...</span>
+          </div>
+          <h2 class="ep-title">Get UID Facebook</h2>
+          <p class="ep-desc">Chuyển đổi link trang cá nhân, fanpage hoặc username Facebook sang UID số chính xác.</p>
+
+          <div class="param-heading">Query Parameters</div>
+          <div class="param-list">
+            <div class="param-item">
+              <div class="param-top">
+                <span class="param-name">q</span>
+                <span class="param-type">string</span>
+                <span class="param-req">required</span>
+              </div>
+              <div class="param-desc">URL Facebook hoặc username cần lấy UID (ví dụ: <code>https://www.facebook.com/zuck</code>).</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <div class="lang-tabs">
+              <button type="button" class="lang-tab active" data-lang="python">Python</button>
+              <button type="button" class="lang-tab" data-lang="js">JavaScript</button>
+              <button type="button" class="lang-tab" data-lang="curl">cURL</button>
+            </div>
+            <div class="code-actions">
+              <button type="button" class="code-btn copy-code-btn">Copy</button>
+              <button type="button" class="code-btn code-btn-run run-try-btn">▶ Chạy thử</button>
+            </div>
+          </div>
+          <pre class="code-pre"></pre>
+          <div class="try-output">
+            <div class="try-meta"><span class="try-status"></span><span class="try-time"></span></div>
+            <pre class="try-pre"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. GET /api/inbox -->
+      <section id="ep-inbox" class="endpoint-section panel" data-ep="inbox">
+        <div>
+          <div class="ep-header">
+            <span class="ep-method m-get">GET</span>
+            <span class="ep-path">/api/inbox?email=...</span>
+          </div>
+          <h2 class="ep-title">Đọc Mail Ảo @ledinhlinh.cv</h2>
+          <p class="ep-desc">Lấy danh sách thư đến mới nhất và mã OTP tự động của bất kỳ địa chỉ <code>@ledinhlinh.cv</code> nào.</p>
+
+          <div class="param-heading">Query Parameters</div>
+          <div class="param-list">
+            <div class="param-item">
+              <div class="param-top">
+                <span class="param-name">email</span>
+                <span class="param-type">string</span>
+                <span class="param-req">required</span>
+              </div>
+              <div class="param-desc">Địa chỉ email đầy đủ đuôi <code>@ledinhlinh.cv</code> (ví dụ: <code>demo@ledinhlinh.cv</code>).</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <div class="lang-tabs">
+              <button type="button" class="lang-tab active" data-lang="python">Python</button>
+              <button type="button" class="lang-tab" data-lang="js">JavaScript</button>
+              <button type="button" class="lang-tab" data-lang="curl">cURL</button>
+            </div>
+            <div class="code-actions">
+              <button type="button" class="code-btn copy-code-btn">Copy</button>
+              <button type="button" class="code-btn code-btn-run run-try-btn">▶ Chạy thử</button>
+            </div>
+          </div>
+          <pre class="code-pre"></pre>
+          <div class="try-output">
+            <div class="try-meta"><span class="try-status"></span><span class="try-time"></span></div>
+            <pre class="try-pre"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. POST /api/note & GET /api/note?id=... -->
+      <section id="ep-note" class="endpoint-section panel" data-ep="note">
+        <div>
+          <div class="ep-header">
+            <span class="ep-method m-post">POST</span>
+            <span class="ep-method m-get">GET</span>
+            <span class="ep-path">/api/note</span>
+          </div>
+          <h2 class="ep-title">Ghi chú mã hóa ngắn 10 ký tự</h2>
+          <p class="ep-desc">Tạo ghi chú tạm thời trả về mã <code>id</code> ngắn 10 ký tự (<code>POST /api/note</code>) và đọc lại nội dung qua <code>GET /api/note?id=...</code>.</p>
+
+          <div class="param-heading">POST Body Parameters (JSON)</div>
+          <div class="param-list">
+            <div class="param-item">
+              <div class="param-top">
+                <span class="param-name">content</span>
+                <span class="param-type">string</span>
+                <span class="param-req">required</span>
+              </div>
+              <div class="param-desc">Nội dung văn bản hoặc chuỗi mã hóa cần lưu trữ.</div>
+            </div>
+          </div>
+
+          <div class="param-heading">GET Query Parameters</div>
+          <div class="param-list">
+            <div class="param-item">
+              <div class="param-top">
+                <span class="param-name">id</span>
+                <span class="param-type">string</span>
+                <span class="param-req">required</span>
+              </div>
+              <div class="param-desc">Mã định danh 10 ký tự nhận được sau khi gọi <code>POST /api/note</code>.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <div class="lang-tabs">
+              <button type="button" class="lang-tab active" data-lang="python">Python</button>
+              <button type="button" class="lang-tab" data-lang="js">JavaScript</button>
+              <button type="button" class="lang-tab" data-lang="curl">cURL</button>
+            </div>
+            <div class="code-actions">
+              <button type="button" class="code-btn copy-code-btn">Copy</button>
+              <button type="button" class="code-btn code-btn-run run-try-btn">▶ Chạy thử</button>
+            </div>
+          </div>
+          <pre class="code-pre"></pre>
+          <div class="try-output">
+            <div class="try-meta"><span class="try-status"></span><span class="try-time"></span></div>
+            <pre class="try-pre"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const html = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  const savedTheme = localStorage.getItem('cs_theme') || 'light';
+  html.setAttribute('data-theme', savedTheme);
+  themeBtn.textContent = savedTheme === 'dark' ? '☀ Light' : '🌙 Dark';
+  themeBtn.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('cs_theme', next);
+    themeBtn.textContent = next === 'dark' ? '☀ Light' : '🌙 Dark';
+  });
+
+  const BASE = 'https://mail-api.ledinhlinh.cv';
+  const toastEl = document.getElementById('toast');
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  const ENDPOINTS = {
+    'fb-check': {
+      snippets: {
+        python: `import requests
+
+res = requests.post(
+    "${BASE}/api/fb-check",
+    json={"uids": ["4", "100000000000001"]}
+)
+print(res.json())`,
+        js: `const res = await fetch("${BASE}/api/fb-check", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ uids: ["4", "100000000000001"] })
+});
+const data = await res.json();
+console.log(data);`,
+        curl: `curl -X POST "${BASE}/api/fb-check" \\
+  -H "Content-Type: application/json" \\
+  -d '{"uids":["4","100000000000001"]}'`
+      },
+      run: () => fetch(`${BASE}/api/fb-check`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uids: ['4'] })
+      })
+    },
+    'ig-check': {
+      snippets: {
+        python: `import requests
+
+res = requests.post(
+    "${BASE}/api/ig-check",
+    json={"usernames": ["instagram", "zuck"]}
+)
+print(res.json())`,
+        js: `const res = await fetch("${BASE}/api/ig-check", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ usernames: ["instagram", "zuck"] })
+});
+const data = await res.json();
+console.log(data);`,
+        curl: `curl -X POST "${BASE}/api/ig-check" \\
+  -H "Content-Type: application/json" \\
+  -d '{"usernames":["instagram","zuck"]}'`
+      },
+      run: () => fetch(`${BASE}/api/ig-check`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ usernames: ['instagram'] })
+      })
+    },
+    'get-uid': {
+      snippets: {
+        python: `import requests
+
+res = requests.get(
+    "${BASE}/api/get-uid",
+    params={"q": "https://www.facebook.com/zuck"}
+)
+print(res.json())`,
+        js: `const q = encodeURIComponent("https://www.facebook.com/zuck");
+const res = await fetch(\`${BASE}/api/get-uid?q=\${q}\`);
+const data = await res.json();
+console.log(data);`,
+        curl: `curl -G "${BASE}/api/get-uid" \\
+  --data-urlencode "q=https://www.facebook.com/zuck"`
+      },
+      run: () => fetch(`${BASE}/api/get-uid?q=${encodeURIComponent('https://www.facebook.com/zuck')}`)
+    },
+    'inbox': {
+      snippets: {
+        python: `import requests
+
+res = requests.get(
+    "${BASE}/api/inbox",
+    params={"email": "demo@ledinhlinh.cv"}
+)
+print(res.json())`,
+        js: `const email = encodeURIComponent("demo@ledinhlinh.cv");
+const res = await fetch(\`${BASE}/api/inbox?email=\${email}\`);
+const data = await res.json();
+console.log(data);`,
+        curl: `curl "${BASE}/api/inbox?email=demo@ledinhlinh.cv"`
+      },
+      run: () => fetch(`${BASE}/api/inbox?email=${encodeURIComponent('demo@ledinhlinh.cv')}`)
+    },
+    'note': {
+      snippets: {
+        python: `import requests
+
+# 1. Tạo ghi chú ngắn 10 ký tự
+created = requests.post(
+    "${BASE}/api/note",
+    json={"content": "Xin chào từ ledinhlinh.cv"}
+).json()
+print("Created:", created)
+
+# 2. Đọc lại ghi chú theo ID
+note_id = created.get("id", "")
+if note_id:
+    print(requests.get("${BASE}/api/note", params={"id": note_id}).json())`,
+        js: `// 1. Tạo ghi chú ngắn 10 ký tự
+const res = await fetch("${BASE}/api/note", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ content: "Xin chào từ ledinhlinh.cv" })
+});
+const created = await res.json();
+
+// 2. Đọc lại ghi chú theo ID
+const readRes = await fetch(\`${BASE}/api/note?id=\${created.id}\`);
+console.log(await readRes.json());`,
+        curl: `# 1. Tạo ghi chú
+curl -X POST "${BASE}/api/note" \\
+  -H "Content-Type: application/json" \\
+  -d '{"content":"Xin chào từ ledinhlinh.cv"}'
+
+# 2. Đọc lại ghi chú
+curl "${BASE}/api/note?id=YOUR_10_CHAR_ID"`
+      },
+      run: () => fetch(`${BASE}/api/note`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: 'API Docs Try-It Test · ledinhlinh.cv' })
+      })
+    }
+  };
+
+  document.querySelectorAll('.endpoint-section').forEach(sec => {
+    const key = sec.dataset.ep;
+    const cfg = ENDPOINTS[key];
+    if (!cfg) return;
+
+    const pre = sec.querySelector('.code-pre');
+    const tabs = sec.querySelectorAll('.lang-tab');
+    const copyBtn = sec.querySelector('.copy-code-btn');
+    const runBtn = sec.querySelector('.run-try-btn');
+    const tryOut = sec.querySelector('.try-output');
+    const tryStatus = sec.querySelector('.try-status');
+    const tryTime = sec.querySelector('.try-time');
+    const tryPre = sec.querySelector('.try-pre');
+
+    let currentLang = 'python';
+    pre.textContent = cfg.snippets[currentLang];
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentLang = tab.dataset.lang;
+        pre.textContent = cfg.snippets[currentLang];
+      });
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(cfg.snippets[currentLang]);
+      showToast('Đã copy đoạn mã!');
+    });
+
+    runBtn.addEventListener('click', async () => {
+      runBtn.disabled = true;
+      runBtn.textContent = '⏳ Đang gọi...';
+      tryOut.classList.add('show');
+      tryStatus.textContent = 'Đang gửi request...';
+      tryStatus.className = 'try-status';
+      tryTime.textContent = '';
+      tryPre.textContent = '';
+
+      const t0 = performance.now();
+      try {
+        const res = await cfg.run();
+        const ms = Math.round(performance.now() - t0);
+        const text = await res.text();
+        let formatted = text;
+        try { formatted = JSON.stringify(JSON.parse(text), null, 2); } catch {}
+        tryStatus.textContent = `HTTP ${res.status} ${res.ok ? 'OK' : 'ERROR'}`;
+        tryStatus.className = `try-status ${res.ok ? 'status-ok' : 'status-err'}`;
+        tryTime.textContent = `${ms} ms`;
+        tryPre.textContent = formatted;
+      } catch (err) {
+        const ms = Math.round(performance.now() - t0);
+        tryStatus.textContent = 'Network Error';
+        tryStatus.className = 'try-status status-err';
+        tryTime.textContent = `${ms} ms`;
+        tryPre.textContent = err.message || 'Không thể kết nối đến máy chủ API.';
+      } finally {
+        runBtn.disabled = false;
+        runBtn.textContent = '▶ Chạy thử';
+      }
+    });
+  });
+
+  // Highlight active TOC link on click
+  document.querySelectorAll('.toc-link').forEach(link => {
+    link.addEventListener('click', () => {
+      document.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+    });
+  });
+})();
+</script>
+</body>
+</html>
