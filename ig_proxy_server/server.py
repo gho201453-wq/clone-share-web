@@ -187,7 +187,8 @@ def bm_link_check():
         if cookie:
             hdrs["Cookie"] = cookie
         try:
-            r = _SESSION.get(target, headers=hdrs, proxies=px_cfg, timeout=15, allow_redirects=True)
+            # Use fresh requests.get (never shared _SESSION cookie jar) and direct IP when cookie is provided
+            r = requests.get(target, headers=hdrs, proxies=(None if cookie else px_cfg), timeout=15, allow_redirects=True)
             html = r.text or ""
             hl = html.lower()
             bm_id = ""
