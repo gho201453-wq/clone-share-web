@@ -816,12 +816,21 @@ export default {
           return jsonResponse({ ok: false, error: "Tin nhắn không được để trống." }, 400, corsHeaders);
         }
 
+        const rawType = String((body && body.type) || "text").trim().toLowerCase();
+        const type = rawType === "sticker" || rawType === "system" ? rawType : "text";
+
+        const rawTtl = Number(body && body.ttl);
+        const ttl =
+          !Number.isFinite(rawTtl) || rawTtl <= 0
+            ? 86400
+            : Math.min(2592000, Math.max(3600, Math.floor(rawTtl)));
+
         const key = "room:" + room;
         const existing = (await env.MAIL_KV.get(key, "json")) || [];
         const id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
-        existing.push({ id, name, text, ts: Date.now() });
-        const messages = existing.slice(-60);
-        await env.MAIL_KV.put(key, JSON.stringify(messages), { expirationTtl: 3600 });
+        existing.push({ id, name, text, type, ts: Date.now() });
+        const messages = existing.slice(-100);
+        await env.MAIL_KV.put(key, JSON.stringify(messages), { expirationTtl: ttl });
         return jsonResponse({ ok: true, messages }, 200, corsHeaders);
       }
 
@@ -831,6 +840,68 @@ export default {
           return jsonResponse({ ok: false, error: "Mã phòng không hợp lệ." }, 400, corsHeaders);
         }
         await env.MAIL_KV.delete("room:" + room);
+        return jsonResponse({ ok: true }, 200, corsHeaders);
+      }
+
+      return jsonResponse({ ok: false, error: "Method not allowed" }, 405, corsHeaders);
+    }
+
+    // WebRTC Signaling API for Secret Room (GET/POST/DELETE /api/room-signal)
+    if (url.pathname === "/api/room-signal") {
+      const ROOM_RE = /^[a-zA-Z0-9_-]{4,24}$/;
+      const ALLOWED_KINDS = new Set(["offer", "answer", "ice", "hangup", "ring"]);
+
+      if (request.method === "GET") {
+        const room = String(url.searchParams.get("room") || "").trim();
+        if (!ROOM_RE.test(room)) {
+          return jsonResponse({ ok: false, error: "Mã phòng không hợp lệ." }, 400, corsHeaders);
+        }
+        const since = Number(url.searchParams.get("since") || 0) || 0;
+        const all = (await env.MAIL_KV.get("sig:" + room, "json")) || [];
+        const signals = all.filter((s) => s && Number(s.ts) > since);
+        return jsonResponse({ ok: true, signals }, 200, corsHeaders);
+      }
+
+      if (request.method === "POST") {
+        let body;
+        try {
+          body = JSON.parse(await request.text());
+        } catch (_) {
+          return jsonResponse({ ok: false, error: "Dữ liệu không hợp lệ." }, 400, corsHeaders);
+        }
+
+        const room = String((body && body.room) || "").trim();
+        if (!ROOM_RE.test(room)) {
+          return jsonResponse({ ok: false, error: "Mã phòng không hợp lệ." }, 400, corsHeaders);
+        }
+
+        const kind = String((body && body.kind) || "").trim().toLowerCase();
+        if (!ALLOWED_KINDS.has(kind)) {
+          return jsonResponse({ ok: false, error: "Loại tín hiệu không hợp lệ." }, 400, corsHeaders);
+        }
+
+        const from = String((body && body.from) || "Ẩn danh").trim().slice(0, 48) || "Ẩn danh";
+        const key = "sig:" + room;
+        const existing = (await env.MAIL_KV.get(key, "json")) || [];
+        const id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+        existing.push({
+          id,
+          from,
+          kind,
+          data: body.data !== undefined ? body.data : null,
+          ts: Date.now(),
+        });
+        const signals = existing.slice(-40);
+        await env.MAIL_KV.put(key, JSON.stringify(signals), { expirationTtl: 120 });
+        return jsonResponse({ ok: true }, 200, corsHeaders);
+      }
+
+      if (request.method === "DELETE") {
+        const room = String(url.searchParams.get("room") || "").trim();
+        if (!ROOM_RE.test(room)) {
+          return jsonResponse({ ok: false, error: "Mã phòng không hợp lệ." }, 400, corsHeaders);
+        }
+        await env.MAIL_KV.delete("sig:" + room);
         return jsonResponse({ ok: true }, 200, corsHeaders);
       }
 
