@@ -129,23 +129,55 @@
   wrap.innerHTML = `
     <div class="cs-fab-menu" role="menu">
       <div class="cs-fab-hdr">
-        <span>⚡ Hỗ trợ & Mua Key</span>
-        <span style="color:#10b981;font-size:11px;">● Online</span>
+        <span>Hỗ trợ & Mua Key</span>
+        <span style="color:#16a34a;font-size:11px;">● Online</span>
       </div>
       <a class="cs-fab-item tele" href="https://t.me/Phobo889222" target="_blank" rel="noopener noreferrer">
-        <span style="font-size:18px;">✈️</span>
+        <svg class="cs-ico" style="width:18px;height:18px;" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
         <span>Telegram @Phobo889222<span class="cs-fab-sub">Nhắn Admin mua Key / hỗ trợ 24/7</span></span>
       </a>
       <a class="cs-fab-item" href="/">
-        <span style="font-size:18px;">🔐</span>
+        <svg class="cs-ico" style="width:18px;height:18px;" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         <span>Tải CLONE SHARE .EXE<span class="cs-fab-sub">Nhập Key bản quyền để tải ngay</span></span>
       </a>
     </div>
     <button class="cs-fab-btn" id="csFabToggle" aria-label="Liên hệ Admin">
-      💬<span class="cs-fab-dot"></span>
+      <svg class="cs-ico" style="width:20px;height:20px;" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span class="cs-fab-dot"></span>
     </button>
   `;
   document.body.appendChild(wrap);
+
+  // Unified crisp 1.85px SVG icon system (replaces noisy emojis in UI controls)
+  const SVG_MAP = {
+    "📋": '<svg class="cs-ico" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>',
+    "💾": '<svg class="cs-ico" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>',
+    "🗑": '<svg class="cs-ico" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
+    "🧹": '<svg class="cs-ico" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>',
+    "🚀": '<svg class="cs-ico" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
+    "⏹": '<svg class="cs-ico" viewBox="0 0 24 24"><rect width="14" height="14" x="5" y="5" rx="2"/></svg>',
+    "🔗": '<svg class="cs-ico" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+    "📂": '<svg class="cs-ico" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>',
+    "✨": '<svg class="cs-ico" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>',
+    "🆔": '<svg class="cs-ico" viewBox="0 0 24 24"><rect width="18" height="14" x="3" y="5" rx="2"/><path d="M7 15h4"/><path d="M15 15h2"/><path d="M7 11h2"/><path d="M13 11h4"/></svg>',
+    "🔐": '<svg class="cs-ico" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+    "📬": '<svg class="cs-ico" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>',
+    "⚡": '<svg class="cs-ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+    "📘": '<svg class="cs-ico" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>',
+    "📸": '<svg class="cs-ico" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>',
+    "🌐": '<svg class="cs-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+    "🍪": '<svg class="cs-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="10" r="1"/><circle cx="10" cy="15" r="1"/></svg>',
+    "🎲": '<svg class="cs-ico" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/></svg>',
+    "🔥": '<svg class="cs-ico" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+    "🕒": '<svg class="cs-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+    "🪪": '<svg class="cs-ico" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M14 10h4"/><path d="M14 14h4"/></svg>'
+  };
+  const emoRe = new RegExp(Object.keys(SVG_MAP).join("|"), "g");
+  document.querySelectorAll("button, a.nav-drop-item, a.mode-tab, a.btn, a.btn-primary, a.btn-glass").forEach((el) => {
+    if (el.closest("#csContactFab") || el.querySelector("svg")) return;
+    if (emoRe.test(el.innerHTML)) {
+      el.innerHTML = el.innerHTML.replace(/\uFE0F/g, "").replace(emoRe, (m) => SVG_MAP[m] || m);
+    }
+  });
 
   const btn = document.getElementById("csFabToggle");
   btn.addEventListener("click", (e) => {
