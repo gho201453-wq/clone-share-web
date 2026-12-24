@@ -30,8 +30,8 @@
   --accent-glow: transparent !important;
   --green: #16a34a !important;
   --coral: #ff5fa8 !important;
-  --ink-shadow: 0 4px 0 #c4bdf7 !important;
-  --shadow: 0 3px 0 #ebe9f8 !important;
+  --ink-shadow: 0 3px 0 #dcdaf0 !important;
+  --shadow: 0 3px 0 #dcdaf0 !important;
   --glass-sheen: none !important;
 }
 
@@ -80,6 +80,10 @@ body {
   color: var(--text) !important;
   font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif !important;
   -webkit-font-smoothing: antialiased;
+}
+h1, h2, .brand {
+  font-style: italic !important;
+  font-weight: 800 !important;
 }
 
 /* Clean cards with crisp border */
