@@ -563,6 +563,140 @@ export default {
       return jsonResponse({ ok: false, error: "Method not allowed" }, 405, corsHeaders);
     }
 
+    // Branded URL Shortener API (POST/GET /api/short)
+    if (url.pathname === "/api/short") {
+      if (request.method === "POST") {
+        let body;
+        try {
+          body = await request.json();
+        } catch (_) {
+          return jsonResponse({ ok: false, error: "Dữ liệu không hợp lệ." }, 400, corsHeaders);
+        }
+
+        const targetUrl = String((body && body.url) || "").trim();
+        if (!targetUrl || targetUrl.length > 2048 || !/^https?:\/\//i.test(targetUrl)) {
+          return jsonResponse(
+            { ok: false, error: "Link gốc phải bắt đầu bằng http:// hoặc https:// (tối đa 2048 ký tự)." },
+            400,
+            corsHeaders
+          );
+        }
+        try {
+          new URL(targetUrl);
+        } catch (_) {
+          return jsonResponse({ ok: false, error: "Định dạng URL không hợp lệ." }, 400, corsHeaders);
+        }
+
+        const rawAlias = String((body && body.alias) || "").trim();
+        let code = "";
+        if (rawAlias) {
+          if (!/^[a-zA-Z0-9_-]{3,24}$/.test(rawAlias)) {
+            return jsonResponse(
+              { ok: false, error: "Đuôi tùy chỉnh chỉ gồm chữ, số, gạch ngang/dưới (3–24 ký tự)." },
+              400,
+              corsHeaders
+            );
+          }
+          const exists = await env.MAIL_KV.get("short:" + rawAlias);
+          if (exists) {
+            return jsonResponse(
+              { ok: false, error: "Đuôi link này đã có người dùng, hãy chọn tên khác." },
+              409,
+              corsHeaders
+            );
+          }
+          code = rawAlias;
+        } else {
+          const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+          for (let attempt = 0; attempt < 6; attempt++) {
+            const rand = new Uint8Array(6);
+            crypto.getRandomValues(rand);
+            let cand = "";
+            for (let i = 0; i < 6; i++) {
+              cand += chars[rand[i] % chars.length];
+            }
+            const exists = await env.MAIL_KV.get("short:" + cand);
+            if (!exists) {
+              code = cand;
+              break;
+            }
+          }
+          if (!code) {
+            return jsonResponse({ ok: false, error: "Không thể tạo mã rút gọn duy nhất." }, 503, corsHeaders);
+          }
+        }
+
+        const rawTtl = Number(body && body.ttl);
+        const ttl = Number.isFinite(rawTtl) && rawTtl > 0
+          ? Math.min(2592000, Math.max(60, Math.floor(rawTtl)))
+          : 0;
+
+        const record = {
+          url: targetUrl,
+          clicks: 0,
+          password: String((body && body.password) || "").trim(),
+          createdAt: Date.now(),
+        };
+
+        if (ttl > 0) {
+          await env.MAIL_KV.put("short:" + code, JSON.stringify(record), { expirationTtl: ttl });
+        } else {
+          await env.MAIL_KV.put("short:" + code, JSON.stringify(record));
+        }
+
+        return jsonResponse(
+          { ok: true, code, shortUrl: "https://ledinhlinh.cv/s/#" + code },
+          200,
+          corsHeaders
+        );
+      }
+
+      if (request.method === "GET") {
+        const code = String(url.searchParams.get("code") || "").trim();
+        if (!/^[a-zA-Z0-9_-]{3,24}$/.test(code)) {
+          return jsonResponse({ ok: false, error: "Mã rút gọn không hợp lệ." }, 400, corsHeaders);
+        }
+
+        const data = await env.MAIL_KV.get("short:" + code, "json");
+        if (!data || typeof data.url !== "string") {
+          return jsonResponse(
+            { ok: false, error: "Link rút gọn không tồn tại hoặc đã hết hạn." },
+            404,
+            corsHeaders
+          );
+        }
+
+        const info = url.searchParams.get("info");
+        if (info === "1") {
+          return jsonResponse(
+            { ok: true, code, clicks: data.clicks || 0, locked: !!data.password },
+            200,
+            corsHeaders
+          );
+        }
+
+        const pw = String(url.searchParams.get("pw") || "").trim();
+        if (data.password && pw !== data.password) {
+          return jsonResponse(
+            { ok: true, locked: true, wrongPw: !!pw, clicks: data.clicks || 0 },
+            200,
+            corsHeaders
+          );
+        }
+
+        data.clicks = (data.clicks || 0) + 1;
+        await env.MAIL_KV.put("short:" + code, JSON.stringify(data));
+
+        return jsonResponse(
+          { ok: true, locked: false, url: data.url, clicks: data.clicks },
+          200,
+          corsHeaders
+        );
+      }
+
+      return jsonResponse({ ok: false, error: "Method not allowed" }, 405, corsHeaders);
+    }
+
     return new Response("ledinhlinh.cv Mail API OK", { headers: corsHeaders });
   },
 };
