@@ -1,0 +1,199 @@
+/* =========================================================
+   Minimalist Clean Theme — ledinhlinh.cv (Vercel / Linear)
+   ========================================================= */
+:root {
+  --bg: #09090b !important;
+  --bg2: #111113 !important;
+  --bg-canvas: #09090b !important;
+  --bg-surface: #111113 !important;
+  --bg-elevated: #141417 !important;
+  --surface: #111113 !important;
+  --surface2: #18181b !important;
+  --surface-strong: #18181b !important;
+  --surface-hover: #1f1f23 !important;
+  --pane-bg: #111113 !important;
+  --border: #27272a !important;
+  --border-hairline: #27272a !important;
+  --border-strong: #3f3f46 !important;
+  --border-glow: #52525b !important;
+  --text: #fafafa !important;
+  --text-primary: #fafafa !important;
+  --text-secondary: #a1a1aa !important;
+  --text-muted: #a1a1aa !important;
+  --text-dim: #71717a !important;
+  --muted: #a1a1aa !important;
+  --accent: #fafafa !important;
+  --accent2: #d4d4d8 !important;
+  --accent3: #a1a1aa !important;
+  --accent-soft: rgba(250, 250, 250, 0.08) !important;
+  --accent-glow: transparent !important;
+  --green: #22c55e !important;
+  --coral: #ef4444 !important;
+  --shadow: none !important;
+  --glass-sheen: none !important;
+}
+
+[data-theme="light"] {
+  --bg: #fafafa !important;
+  --bg2: #f4f4f5 !important;
+  --bg-canvas: #fafafa !important;
+  --bg-surface: #ffffff !important;
+  --bg-elevated: #ffffff !important;
+  --surface: #ffffff !important;
+  --surface2: #f4f4f5 !important;
+  --surface-strong: #ffffff !important;
+  --surface-hover: #f4f4f5 !important;
+  --pane-bg: #ffffff !important;
+  --border: #e4e4e7 !important;
+  --border-hairline: #e4e4e7 !important;
+  --border-strong: #d4d4d8 !important;
+  --border-glow: #a1a1aa !important;
+  --text: #09090b !important;
+  --text-primary: #09090b !important;
+  --text-secondary: #52525b !important;
+  --text-muted: #52525b !important;
+  --text-dim: #71717a !important;
+  --muted: #52525b !important;
+  --accent: #09090b !important;
+  --accent2: #27272a !important;
+  --accent3: #52525b !important;
+  --accent-soft: rgba(9, 9, 11, 0.06) !important;
+  --accent-glow: transparent !important;
+  --green: #16a34a !important;
+  --coral: #dc2626 !important;
+  --shadow: none !important;
+  --glass-sheen: none !important;
+}
+
+/* Remove all flashy backgrounds, orbs, particles, spotlights & monkey FX */
+.aurora, .orb, #bgCanvas, .spotlight, .bg-mesh, .bg-grid, .dot-grid,
+.cs-fx-layer, #monkeyToggle, .monkey-btn {
+  display: none !important;
+}
+
+body {
+  background: var(--bg) !important;
+  background-image: none !important;
+  color: var(--text) !important;
+}
+
+/* Clean flat cards & panels (no conic beams, no neon shadows) */
+nav, header, .navbar, .topbar, .card, .panel, .pane, .beam-card,
+.stat-card, .bento-card, .tool-card, .out-box, .editor-card,
+.modal-card, .mock-window, .results-card, .shared-banner {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.beam-card::before, .beam-card::after,
+.btn-primary::after, .otp-spotlight::before, .otp-banner::before {
+  display: none !important;
+  animation: none !important;
+}
+
+/* Crisp typography — remove animated rainbow gradients */
+.grad-text, h1 span {
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  color: var(--text) !important;
+  animation: none !important;
+}
+
+/* Minimalist logo mark */
+.brand-logo, .brand-mark {
+  background: var(--text) !important;
+  color: var(--bg) !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+.brand-mark svg {
+  stroke: var(--bg) !important;
+}
+
+/* Primary buttons: high-contrast monochrome */
+.btn-primary, .btn-download, .js-dl-btn.btn-primary {
+  background: var(--text) !important;
+  color: var(--bg) !important;
+  border: 1px solid var(--text) !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+.btn-primary:hover, .btn-download:hover {
+  opacity: 0.88 !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Keep semantic green/red for LIVE/DIE & Check Live */
+.btn-check, .out-btn.live {
+  background: #16a34a !important;
+  color: #ffffff !important;
+  border-color: #16a34a !important;
+  box-shadow: none !important;
+}
+.btn-stop, .out-btn.die {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  border-color: #dc2626 !important;
+  box-shadow: none !important;
+}
+
+/* Clean secondary buttons & inputs */
+.btn, .btn-glass, .btn-filter, .btn-clear, .mini-btn, .pill-btn, .icon-btn,
+.nav-link, .nav-drop-btn, .mode-tab, .chip, .note-tab {
+  box-shadow: none !important;
+}
+.nav-link.active, .mode-tab.active, .note-tab.active {
+  background: var(--accent-soft) !important;
+  border-color: var(--border-strong) !important;
+  color: var(--text) !important;
+}
+
+textarea, input[type="text"], input[type="password"], input[type="number"], select,
+.input-area, .out-area, .email-input {
+  background: var(--bg) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+}
+textarea:focus, input:focus, select:focus {
+  border-color: var(--text) !important;
+  box-shadow: none !important;
+}
+
+/* Clean contact bar & dropdown */
+.contact-bar {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+}
+.nav-drop-menu, .dropdown-menu {
+  background: var(--surface) !important;
+  border: 1px solid var(--border-strong) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Minimalist floating contact bubble */
+.cs-fab-btn {
+  background: var(--text) !important;
+  color: var(--bg) !important;
+  border: 1px solid var(--border-strong) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
+  animation: none !important;
+}
+.cs-fab-menu {
+  background: var(--surface) !important;
+  border: 1px solid var(--border-strong) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important;
+}
+.cs-fab-hdr {
+  color: var(--text) !important;
+}
+.cs-fab-item, .cs-fab-item.tele {
+  background: var(--bg) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text) !important;
+}
