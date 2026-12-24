@@ -459,18 +459,12 @@ tr:last-child td { border-bottom: none; }
   </header>
 
   <section class="hero-head">
-    <div class="badge-row">
-      <span class="badge">⚡ 15 Luồng Song Song</span>
-      <span class="badge badge-green">🔒 100% Client-Side · Không gửi Token lên Server</span>
-    </div>
-    <h1>Check Live BM &amp; Soi Thông Tin BM Online</h1>
-    <p>Kiểm tra hàng loạt Business Manager (BM) trực tiếp từ trình duyệt qua Graph API v20.0. Tự động phân loại <strong>BM Live / Die</strong>, <strong>BM350 / BM50</strong>, trạng thái <strong>XMDN</strong> và thống kê số lượng <strong>TKQC Live / Die / Pay</strong>.</p>
+    <h1>Check Live BM</h1>
   </section>
 
   <section class="panel">
     <div class="field-label">
-      <span>1. Token EAAG mồi (bắt buộc)</span>
-      <span class="field-hint">Chỉ dùng trực tiếp trên trình duyệt của bạn</span>
+      <span>1. Token EAAG mồi</span>
     </div>
     <div class="token-row">
       <input type="password" id="tokenInput" class="input-mono" placeholder="Dán token EAAG... (ví dụ: EAAGNO4a7...)" autocomplete="off" spellcheck="false" />
@@ -485,7 +479,7 @@ tr:last-child td { border-bottom: none; }
 
     <div class="controls-row">
       <div class="controls-left">
-        <button type="button" class="btn btn-primary" id="startBtn">▶ Bắt đầu Check BM (15 luồng)</button>
+        <button type="button" class="btn btn-primary" id="startBtn">Bắt đầu</button>
         <button type="button" class="btn btn-danger" id="stopBtn" disabled>■ Dừng</button>
         <button type="button" class="btn" id="clearBtn">✕ Xóa dữ liệu</button>
       </div>
@@ -747,7 +741,13 @@ tr:last-child td { border-bottom: none; }
         else if (a.account_status === 2) adDie++;
         else if (a.account_status === 3) adPay++;
       }
-      const created = data.created_time ? String(data.created_time).slice(0, 10) : '';
+      let created = '';
+      if (data.created_time) {
+        const dt = new Date(data.created_time);
+        created = !isNaN(dt.getTime())
+          ? `${String(dt.getDate()).padStart(2,'0')}/${String(dt.getMonth()+1).padStart(2,'0')}/${dt.getFullYear()}`
+          : String(data.created_time).slice(0, 10);
+      }
       return {
         id: data.id || bid,
         name: data.name || '(Không tên)',

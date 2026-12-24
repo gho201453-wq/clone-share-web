@@ -448,11 +448,19 @@ export default {
       if (!/^\d{10,22}$/.test(bid) || !token) {
         return jsonResponse({ ok: false, error: "Thiếu BM ID hoặc Token EAAG." }, 400, corsHeaders);
       }
-      const fields = "id,name,created_time,timezone_id,verification_status,allow_page_management_in_www,sharing_eligibility_status,can_create_ad_account,owned_ad_accounts{account_id,account_status}";
-      const graphUrl = `https://graph.facebook.com/v20.0/${bid}?fields=${encodeURIComponent(fields)}&access_token=${encodeURIComponent(token)}`;
+      const fullFields = "id,name,created_time,timezone_id,verification_status,allow_page_management_in_www,sharing_eligibility_status,can_create_ad_account,primary_page{name,id},business_users{id,name},owned_ad_accounts{account_id,account_status}";
+      const basicFields = "id,name,created_time,timezone_id,verification_status,allow_page_management_in_www,sharing_eligibility_status,can_create_ad_account";
       try {
-        const res = await fetch(graphUrl, { headers: { "User-Agent": "Mozilla/5.0" } });
-        const data = await res.json().catch(() => ({}));
+        let res = await fetch(`https://graph.facebook.com/v20.0/${bid}?fields=${encodeURIComponent(fullFields)}&access_token=${encodeURIComponent(token)}`, { headers: { "User-Agent": "Mozilla/5.0" } });
+        let data = await res.json().catch(() => ({}));
+        if (!res.ok || data.error) {
+          const res2 = await fetch(`https://graph.facebook.com/v20.0/${bid}?fields=${encodeURIComponent(basicFields)}&access_token=${encodeURIComponent(token)}`, { headers: { "User-Agent": "Mozilla/5.0" } });
+          const data2 = await res2.json().catch(() => ({}));
+          if (res2.ok && !data2.error) {
+            res = res2;
+            data = data2;
+          }
+        }
         return jsonResponse({ ok: res.ok && !data.error, status: res.status, data }, 200, corsHeaders);
       } catch (_) {
         return jsonResponse({ ok: false, error: "Không thể kết nối máy chủ Facebook." }, 502, corsHeaders);
