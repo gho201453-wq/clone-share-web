@@ -1057,8 +1057,8 @@ footer {
 
   async function runInstagramCheck(items) {
     const queue = items.slice();
-    const BATCH = 40;
-    const PARALLEL = 2;
+    const BATCH = 15;
+    const PARALLEL = 4;
     async function worker() {
       while (queue.length > 0 && !abortFlag) {
         const batchItems = queue.splice(0, BATCH);

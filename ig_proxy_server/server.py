@@ -9,6 +9,7 @@ import random
 from concurrent.futures import ThreadPoolExecutor
 
 import requests
+from requests.adapters import HTTPAdapter
 from flask import Flask, jsonify, make_response, request
 
 app = Flask(__name__)
@@ -20,7 +21,12 @@ ALLOWED_ORIGINS = {
     "http://127.0.0.1:8000",
 }
 UPSTREAM_URL = "https://tools.dvpro.vn/check_usname_instagram/api.php"
-MAX_WORKERS = int(os.getenv("MAX_WORKERS", "50"))
+MAX_WORKERS = int(os.getenv("MAX_WORKERS", "60"))
+
+_SESSION = requests.Session()
+_ADAPTER = HTTPAdapter(pool_connections=80, pool_maxsize=80, max_retries=0)
+_SESSION.mount("http://", _ADAPTER)
+_SESSION.mount("https://", _ADAPTER)
 
 
 def load_proxies() -> list[str]:
@@ -58,14 +64,14 @@ def add_cors(resp):
 
 
 def check_one(username: str, proxies_list: list[str]) -> dict:
-    attempts = 3 if proxies_list else 1
+    attempts = 2 if proxies_list else 1
     for _ in range(attempts):
         proxy_cfg = None
         if proxies_list:
             px = random.choice(proxies_list)
             proxy_cfg = {"http": px, "https": px}
         try:
-            r = requests.post(
+            r = _SESSION.post(
                 UPSTREAM_URL,
                 json={"username": username},
                 headers={
@@ -73,7 +79,7 @@ def check_one(username: str, proxies_list: list[str]) -> dict:
                     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
                 },
                 proxies=proxy_cfg,
-                timeout=12,
+                timeout=6,
             )
             if r.status_code == 429:
                 continue
