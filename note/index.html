@@ -304,7 +304,49 @@ body::after {
 /* Editor Card */
 body.shared-only .tabbar,
 body.shared-only .tabs-row,
-body.shared-only .editor-card {
+body.shared-only .code-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+.line-gutter {
+  flex: none;
+  min-width: 46px;
+  padding: 14px 10px 14px 6px;
+  text-align: right;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-dim, #71717a);
+  background: rgba(128, 128, 128, 0.06);
+  border-right: 1px solid var(--border);
+  user-select: none;
+  overflow: hidden;
+  white-space: pre;
+}
+.code-wrap textarea {
+  flex: 1;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 14px !important;
+  font-family: "JetBrains Mono", ui-monospace, monospace !important;
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+  white-space: pre !important;
+  overflow: auto !important;
+  resize: none !important;
+}
+body.shared-only .shared-code-wrap {
+  height: calc(100dvh - 205px);
+  max-height: calc(100dvh - 205px);
+  min-height: 320px;
+}
+
+.editor-card {
   display: none !important;
 }
 body.shared-only .shared-banner.show {
@@ -322,6 +364,48 @@ body.shared-only .shared-content {
   overflow-y: auto !important;
   resize: vertical;
   outline: none;
+}
+
+.code-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+.line-gutter {
+  flex: none;
+  min-width: 46px;
+  padding: 14px 10px 14px 6px;
+  text-align: right;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-dim, #71717a);
+  background: rgba(128, 128, 128, 0.06);
+  border-right: 1px solid var(--border);
+  user-select: none;
+  overflow: hidden;
+  white-space: pre;
+}
+.code-wrap textarea {
+  flex: 1;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 14px !important;
+  font-family: "JetBrains Mono", ui-monospace, monospace !important;
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+  white-space: pre !important;
+  overflow: auto !important;
+  resize: none !important;
+}
+body.shared-only .shared-code-wrap {
+  height: calc(100dvh - 205px);
+  max-height: calc(100dvh - 205px);
+  min-height: 320px;
 }
 
 .editor-card {
@@ -763,7 +847,10 @@ body.shared-only .shared-content {
       <button id="sharedSaveTabBtn" class="btn" type="button" style="display:none">💾 Lưu vào tab mới của tôi</button>
       <button id="sharedCloseBtn" class="btn btn-danger" type="button">✕ Đóng</button>
     </div>
-    <textarea id="sharedContent" class="shared-content" spellcheck="false" style="display:none"></textarea>
+    <div id="sharedCodeWrap" class="code-wrap shared-code-wrap" style="display:none">
+      <div id="sharedGutter" class="line-gutter">1</div>
+      <textarea id="sharedContent" class="shared-content" spellcheck="false"></textarea>
+    </div>
   </section>
 
   <div class="tabbar">
@@ -788,7 +875,10 @@ body.shared-only .shared-content {
       </div>
     </div>
 
-    <textarea id="noteArea" class="note-area" spellcheck="false" placeholder="Nhập hoặc dán ghi chú, danh sách Acc, Proxy, Cookie, Prompt... Mọi thay đổi được tự động lưu cục bộ ngay lập tức trên trình duyệt của bạn."></textarea>
+    <div class="code-wrap" style="margin:0 14px 12px;">
+      <div id="noteGutter" class="line-gutter">1</div>
+      <textarea id="noteArea" class="note-area" spellcheck="false" placeholder="Nhập hoặc dán ghi chú, danh sách Acc, Proxy, Cookie, Prompt... Mọi thay đổi được tự động lưu cục bộ ngay lập tức trên trình duyệt của bạn."></textarea>
+    </div>
 
     <div class="statusbar">
       <div class="stats-pills">
@@ -1376,7 +1466,8 @@ body.shared-only .shared-content {
     sharedPassRow.style.display = 'none';
     sharedErr.style.display = 'none';
     sharedContentEl.value = noteObj.c || '';
-    sharedContentEl.style.display = 'block';
+    document.getElementById('sharedCodeWrap').style.display = 'flex';
+    if (window._syncSharedGutter) window._syncSharedGutter();
     sharedCopyBtn.style.display = 'inline-flex';
     sharedSaveTabBtn.style.display = 'inline-flex';
 
@@ -1399,7 +1490,7 @@ body.shared-only .shared-content {
     sharedBanner.classList.add('show');
     sharedPassRow.style.display = 'none';
     sharedErr.style.display = 'none';
-    sharedContentEl.style.display = 'none';
+    document.getElementById('sharedCodeWrap').style.display = 'none';
     sharedCopyBtn.style.display = 'none';
     sharedSaveTabBtn.style.display = 'none';
     sharedMetaEl.textContent = '';
@@ -1565,6 +1656,28 @@ body.shared-only .shared-content {
       try { history.replaceState(null, '', location.pathname); } catch (_) {}
     }
   });
+
+  function bindGutter(textareaEl, gutterEl) {
+    if (!textareaEl || !gutterEl) return () => {};
+    let lastLines = 0;
+    const update = () => {
+      const n = Math.max(1, (textareaEl.value || '').split('\n').length);
+      if (n !== lastLines) {
+        lastLines = n;
+        const arr = new Array(n);
+        for (let i = 0; i < n; i++) arr[i] = i + 1;
+        gutterEl.textContent = arr.join('\n');
+      }
+      gutterEl.scrollTop = textareaEl.scrollTop;
+    };
+    textareaEl.addEventListener('input', update);
+    textareaEl.addEventListener('scroll', () => { gutterEl.scrollTop = textareaEl.scrollTop; });
+    update();
+    return update;
+  }
+  const _syncNoteGutter = bindGutter(document.getElementById('noteArea'), document.getElementById('noteGutter'));
+  window._syncSharedGutter = bindGutter(document.getElementById('sharedContent'), document.getElementById('sharedGutter'));
+  setInterval(_syncNoteGutter, 300);
 
   window.addEventListener('hashchange', inspectHashLink);
   inspectHashLink();
