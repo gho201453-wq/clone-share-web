@@ -507,6 +507,184 @@ export default {
       }
     }
 
+    // Facebook Business Manager Invite Link Checker (POST /api/bm-link-check)
+    if (url.pathname === "/api/bm-link-check") {
+      if (request.method !== "POST") {
+        return jsonResponse({ ok: false, error: "Method not allowed" }, 405, corsHeaders);
+      }
+      let body;
+      try {
+        body = await request.json();
+      } catch (_) {
+        return jsonResponse({ ok: false, error: "Dữ liệu không hợp lệ." }, 400, corsHeaders);
+      }
+      const rawLinks = body && Array.isArray(body.links) ? body.links : null;
+      if (!rawLinks || rawLinks.length === 0) {
+        return jsonResponse({ ok: false, error: "Danh sách link trống." }, 400, corsHeaders);
+      }
+      const cookie = String((body && body.cookie) || "").trim();
+      const links = rawLinks
+        .map((l) => String(l || "").trim())
+        .filter((l) => l.length > 0)
+        .slice(0, 15);
+
+      if (links.length === 0) {
+        return jsonResponse({ ok: false, error: "Không có link hợp lệ." }, 400, corsHeaders);
+      }
+
+      const dieMarkers = [
+        "invitation has expired",
+        "already been accepted",
+        "no longer valid",
+        "link is invalid",
+        "lời mời đã hết hạn",
+        "không còn hợp lệ",
+        "something went wrong",
+        "page isn't available",
+        "page isn&#039;t available",
+      ];
+
+      const decodeTitle = (str) =>
+        String(str || "")
+          .replace(/&amp;/g, "&")
+          .replace(/&quot;/g, '"')
+          .replace(/&#039;/g, "'")
+          .replace(/&lt;/g, "<")
+          .replace(/&gt;/g, ">")
+          .replace(/\s+/g, " ")
+          .trim();
+
+      const results = await Promise.all(
+        links.map(async (rawLine) => {
+          const urlMatch = rawLine.match(/https?:\/\/[^\s|]+/i);
+          const targetUrl = urlMatch ? urlMatch[0] : (/^(fb\.me|business\.facebook\.com)\//i.test(rawLine) ? "https://" + rawLine.split(/[\s|]/)[0] : rawLine);
+          const fallbackIdMatch = rawLine.match(/\b(\d{12,20})\b/);
+          const fallbackId = fallbackIdMatch ? fallbackIdMatch[1] : "";
+
+          if (!/^https?:\/\/(www\.)?(fb\.me|business\.facebook\.com|facebook\.com)\//i.test(targetUrl)) {
+            return {
+              link: targetUrl,
+              finalUrl: "",
+              status: "die",
+              bmId: fallbackId,
+              bmName: "",
+              reason: "Link không đúng định dạng FB/BM",
+            };
+          }
+
+          try {
+            const headers = {
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+              "Accept-Language": "en-US,en;q=0.9",
+            };
+            if (cookie) {
+              headers["Cookie"] = cookie;
+            }
+            const res = await fetch(targetUrl, {
+              redirect: "follow",
+              headers,
+            });
+            const finalUrl = res.url || targetUrl;
+            const html = await res.text().catch(() => "");
+            const htmlLower = html.toLowerCase();
+
+            // 1. Extract bmId from finalUrl query params
+            let bmId = "";
+            try {
+              const parsedFinal = new URL(finalUrl);
+              for (const param of ["business_id", "bm_id", "id"]) {
+                const v = (parsedFinal.searchParams.get(param) || "").trim();
+                if (/^\d{12,20}$/.test(v)) {
+                  bmId = v;
+                  break;
+                }
+              }
+            } catch (_) {}
+
+            // 2. Extract bmId from HTML body regex
+            if (!bmId && html) {
+              const idPatterns = [
+                /"business_id"\s*:\s*"?(\d{12,20})"?/,
+                /"businessID"\s*:\s*"?(\d{12,20})"?/,
+                /business_id=(\d{12,20})/,
+                /"entity_id"\s*:\s*"?(\d{12,20})"?/,
+              ];
+              for (const re of idPatterns) {
+                const m = html.match(re);
+                if (m && m[1]) {
+                  bmId = m[1];
+                  break;
+                }
+              }
+            }
+
+            // 3. Fallback to original input line
+            if (!bmId && fallbackId) {
+              bmId = fallbackId;
+            }
+
+            // Extract bmName
+            let bmName = "";
+            const nameMatch = html.match(/"business_name"\s*:\s*"([^"]+)"/);
+            if (nameMatch && nameMatch[1]) {
+              bmName = nameMatch[1].replace(/\\u([0-9a-fA-F]{4})/g, (_, g) => String.fromCharCode(parseInt(g, 16)));
+            } else {
+              const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
+              if (titleMatch && titleMatch[1]) {
+                const t = decodeTitle(titleMatch[1]);
+                if (t && !/^(facebook|log in|meta business suite|error)/i.test(t)) {
+                  bmName = t;
+                }
+              }
+            }
+
+            // Determine status
+            let status = "die";
+            let reason = "";
+            const matchedMarker = dieMarkers.find((m) => htmlLower.includes(m));
+            if (res.status === 404 || res.status === 410) {
+              status = "die";
+              reason = `HTTP ${res.status}`;
+            } else if (matchedMarker) {
+              status = "die";
+              reason = "Link hết hạn / đã dùng / không hợp lệ";
+            } else if (
+              res.status === 200 &&
+              (finalUrl.toLowerCase().includes("business.facebook.com/invitation") ||
+                htmlLower.includes("invitation") ||
+                htmlLower.includes("business_id"))
+            ) {
+              status = "live";
+              reason = "Link mời hoạt động";
+            } else {
+              status = "die";
+              reason = `HTTP ${res.status}`;
+            }
+
+            return {
+              link: targetUrl,
+              finalUrl,
+              status,
+              bmId,
+              bmName,
+              reason,
+            };
+          } catch (_) {
+            return {
+              link: targetUrl,
+              finalUrl: "",
+              status: "die",
+              bmId: fallbackId,
+              bmName: "",
+              reason: "Lỗi kết nối",
+            };
+          }
+        })
+      );
+
+      return jsonResponse({ ok: true, results }, 200, corsHeaders);
+    }
+
     // Facebook Get UID API (GET /api/get-uid?q=... & POST /api/get-uid)
     if (url.pathname === "/api/get-uid") {
       const extractSlugOrUid = (raw) => {

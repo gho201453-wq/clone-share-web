@@ -116,7 +116,33 @@ body {
 .hero-head h1 {
   font-size: clamp(24px, 3.6vw, 34px);
   letter-spacing: -0.025em;
-  margin-bottom: 6px;
+  margin-bottom: 12px;
+}
+.mode-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+}
+.mode-tab {
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 15px;
+  border-radius: 9px;
+  color: var(--text-secondary);
+  transition: all 0.15s ease;
+}
+.mode-tab:hover {
+  color: var(--text);
+}
+.mode-tab.active {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 113, 227, 0.22);
 }
 .hero-head p {
   color: var(--text-secondary);
@@ -460,6 +486,10 @@ tr:last-child td { border-bottom: none; }
 
   <section class="hero-head">
     <h1>Check Live BM</h1>
+    <div class="mode-switcher" role="tablist">
+      <a href="/check-bm/" class="mode-tab active">Check BM ID</a>
+      <a href="/check-bm-link/" class="mode-tab">Check Link Mời BM</a>
+    </div>
   </section>
 
   <section class="panel">
