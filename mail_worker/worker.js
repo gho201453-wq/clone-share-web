@@ -575,7 +575,12 @@ export default {
           try {
             const headers = {
               "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-              "Accept-Language": "en-US,en;q=0.9",
+              "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+              "Accept-Language": "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7",
+              "Sec-Fetch-Dest": "document",
+              "Sec-Fetch-Mode": "navigate",
+              "Sec-Fetch-Site": "none",
+              "Upgrade-Insecure-Requests": "1",
             };
             if (cookie) {
               headers["Cookie"] = cookie;
@@ -604,8 +609,8 @@ export default {
             // 2. Extract bmId from HTML body regex
             if (!bmId && html) {
               const idPatterns = [
+                /"businessID"\s*:\s*"(\d{12,20})"/,
                 /"business_id"\s*:\s*"?(\d{12,20})"?/,
-                /"businessID"\s*:\s*"?(\d{12,20})"?/,
                 /business_id=(\d{12,20})/,
                 /"entity_id"\s*:\s*"?(\d{12,20})"?/,
               ];
