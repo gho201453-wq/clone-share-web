@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="UTF-8">
@@ -1085,11 +1085,13 @@ footer {
       }
       syncOutputs();
       if (retryItems.length > 0 && !abortFlag) {
-        progressText.textContent = 'API IG đang giới hạn tốc độ, tự động đợi 5 giây rồi kiểm tra tiếp...';
         queue.unshift(...retryItems);
-        await new Promise(r => setTimeout(r, 5000));
+        for (let sec = 10; sec > 0 && !abortFlag; sec--) {
+          progressText.textContent = `Đang chờ lượt kiểm tra tiếp theo (còn ${sec}s — còn ${queue.length} acc)...`;
+          await new Promise(r => setTimeout(r, 1000));
+        }
       } else if (queue.length > 0 && !abortFlag) {
-        await new Promise(r => setTimeout(r, 600));
+        await new Promise(r => setTimeout(r, 500));
       }
     }
     syncOutputs();
