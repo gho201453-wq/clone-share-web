@@ -81,6 +81,40 @@
     background: var(--blue);
     box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.16);
   }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .perm-pill {
+    appearance: none;
+    border: 1px solid rgba(0, 113, 227, 0.22);
+    background: rgba(0, 113, 227, 0.08);
+    color: var(--blue);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+  }
+  .perm-pill:hover { background: rgba(0, 113, 227, 0.15); }
+  .perm-pill:active { transform: scale(0.97); }
+  .perm-pill.ready {
+    background: #ECFDF3;
+    border-color: rgba(6, 118, 71, 0.28);
+    color: #067647;
+  }
+  .perm-pill.denied {
+    background: #FEF3F2;
+    border-color: rgba(217, 45, 32, 0.28);
+    color: #D92D20;
+  }
   .ttl-pill {
     display: inline-flex;
     align-items: center;
@@ -115,58 +149,193 @@
     gap: 12px;
   }
 
-  /* Incoming Call Banner */
-  .incoming-banner {
+  /* Messenger-Style Full-Screen Incoming Call Overlay */
+  .incoming-call-overlay {
     display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    background: radial-gradient(circle at 50% 30%, #1E293B 0%, #0F172A 55%, #020617 100%);
+    color: #FFFFFF;
+    flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    background: linear-gradient(135deg, #0F172A, #1E293B);
-    color: #FFFFFF;
-    padding: 13px 18px;
-    border-radius: 16px;
-    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    animation: slideDown 0.25s ease;
+    padding: 56px 24px 52px;
+    animation: fadeInCall 0.25s ease;
   }
-  .incoming-banner.show { display: flex; }
-  @keyframes slideDown {
-    from { opacity: 0; transform: translateY(-8px); }
-    to { opacity: 1; transform: translateY(0); }
+  .incoming-call-overlay.show { display: flex; }
+  @keyframes fadeInCall {
+    from { opacity: 0; transform: scale(1.03); }
+    to { opacity: 1; transform: scale(1); }
   }
-  .incoming-info {
+  .incoming-top-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.82);
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.14);
+    padding: 6px 14px;
+    border-radius: 999px;
+    backdrop-filter: blur(10px);
+  }
+  .incoming-center {
     display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 18px;
+  }
+  .caller-avatar-ring {
+    position: relative;
+    width: 124px;
+    height: 124px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .caller-avatar-ring::before,
+  .caller-avatar-ring::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(56, 189, 248, 0.55);
+    animation: ringRipple 2s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+  }
+  .caller-avatar-ring::after {
+    animation-delay: 1s;
+  }
+  @keyframes ringRipple {
+    0% { transform: scale(1); opacity: 0.85; }
+    100% { transform: scale(1.75); opacity: 0; }
+  }
+  .caller-avatar-circle {
+    position: relative;
+    z-index: 2;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0071E3 0%, #6366F1 55%, #EC4899 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 44px;
+    font-weight: 800;
+    color: #FFFFFF;
+    box-shadow: 0 18px 42px rgba(0, 113, 227, 0.45);
+    border: 3px solid rgba(255,255,255,0.28);
+  }
+  .incoming-caller-name {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #FFFFFF;
+  }
+  .incoming-call-sub {
+    font-size: 15px;
+    font-weight: 500;
+    color: #94A3B8;
+  }
+  .incoming-btn-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 54px;
+    width: 100%;
+    max-width: 340px;
+  }
+  .incoming-action-col {
+    display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 10px;
-    font-size: 14px;
-    font-weight: 700;
   }
-  .incoming-pulse {
-    width: 10px;
-    height: 10px;
+  .incoming-round-btn {
+    width: 72px;
+    height: 72px;
     border-radius: 50%;
-    background: #22C55E;
-    box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.25);
-    animation: pulse 1.2s infinite;
-  }
-  .incoming-actions {
+    border: none;
+    cursor: pointer;
+    font-size: 28px;
     display: flex;
     align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+  }
+  .incoming-round-btn:active { transform: scale(0.92); }
+  .incoming-round-btn.accept {
+    background: linear-gradient(135deg, #22C55E, #16A34A);
+    box-shadow: 0 12px 30px rgba(22, 163, 74, 0.48);
+    animation: gentleBounce 1.4s ease-in-out infinite;
+  }
+  .incoming-round-btn.reject {
+    background: linear-gradient(135deg, #EF4444, #DC2626);
+    box-shadow: 0 12px 30px rgba(220, 38, 38, 0.45);
+  }
+  @keyframes gentleBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  .incoming-action-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.88);
+  }
+
+  /* Permission Modal */
+  .perm-status-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .perm-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #F8F9FA;
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .perm-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #E2E8F0;
+    color: #475569;
+  }
+  .perm-badge.ok { background: #ECFDF3; color: #067647; }
+  .perm-badge.err { background: #FEF3F2; color: #D92D20; }
+  .perm-guide-box {
+    display: none;
+    background: #FEF3F2;
+    border: 1px solid rgba(217, 45, 32, 0.25);
+    color: #991B1B;
+    border-radius: 13px;
+    padding: 12px 13px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+  .perm-guide-box.show { display: block; }
+  .perm-actions {
+    display: flex;
+    flex-direction: column;
     gap: 8px;
   }
-  .btn-accept {
-    background: #16A34A;
-    border-color: #16A34A;
-    color: #FFFFFF;
+  .perm-actions .btn {
+    justify-content: center;
+    padding: 10px 14px;
+    font-size: 13.5px;
   }
-  .btn-accept:hover { background: #15803D; border-color: #15803D; }
-  .btn-reject {
-    background: #DC2626;
-    border-color: #DC2626;
-    color: #FFFFFF;
-  }
-  .btn-reject:hover { background: #B91C1C; border-color: #B91C1C; }
 
   .room-header {
     background: var(--surface);
@@ -829,11 +998,12 @@
     transform: scaleX(-1);
   }
   .call-controls {
-    padding: 18px 20px 26px;
+    padding: 18px 16px 28px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 10px;
     background: linear-gradient(0deg, rgba(11,17,32,0.95), transparent);
     z-index: 3;
   }
@@ -900,25 +1070,17 @@
       <span class="brand-dot"></span>
       <span>← Trang chủ</span>
     </a>
-    <div class="ttl-pill">
-      <span class="live-dot"></span>
-      <span id="ttlPillText">Tự hủy sau 24 giờ</span>
+    <div class="topbar-right">
+      <button type="button" class="perm-pill" id="permPillBtn" title="Cấp quyền Micro, Camera & Thông báo">🎙 Cấp quyền</button>
+      <div class="ttl-pill">
+        <span class="live-dot"></span>
+        <span id="ttlPillText">Tự hủy sau 24 giờ</span>
+      </div>
     </div>
   </div>
 </header>
 
 <main class="wrap">
-  <div class="incoming-banner" id="incomingBanner" role="alert">
-    <div class="incoming-info">
-      <span class="incoming-pulse"></span>
-      <span id="incomingText">📞 Ai đó đang gọi...</span>
-    </div>
-    <div class="incoming-actions">
-      <button type="button" class="btn btn-accept" id="acceptCallBtn">✅ Nghe máy</button>
-      <button type="button" class="btn btn-reject" id="rejectCallBtn">❌ Từ chối</button>
-    </div>
-  </div>
-
   <section class="room-header">
     <div class="room-row">
       <div class="room-title-group">
@@ -1023,6 +1185,62 @@
   </div>
 </div>
 
+<!-- Permission Prompt Modal -->
+<div class="modal-backdrop" id="permModal" role="dialog" aria-modal="true" aria-label="Cấp quyền Micro, Camera và Thông báo">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>🎙 Quyền Micro, Camera & Thông báo</h2>
+      <button type="button" class="btn" id="closePermBtn">Đóng</button>
+    </div>
+    <div class="perm-status-list">
+      <div class="perm-row">
+        <span>🎤 Micro & 📷 Camera</span>
+        <span class="perm-badge" id="mediaPermBadge">Chưa cấp</span>
+      </div>
+      <div class="perm-row">
+        <span>🔔 Thông báo cuộc gọi & tin nhắn</span>
+        <span class="perm-badge" id="notifPermBadge">Chưa bật</span>
+      </div>
+    </div>
+    <div class="perm-guide-box" id="permGuideBox">
+      Trình duyệt đang chặn Micro/Camera. Trên điện thoại: bấm biểu tượng <strong>🔒</strong> hoặc <strong>AA</strong> trên thanh địa chỉ → <strong>Cài đặt trang web</strong> → bật <strong>Micro &amp; Camera</strong> → bấm <strong>Thử lại</strong>.
+    </div>
+    <div class="perm-actions">
+      <button type="button" class="btn btn-primary" id="retryMediaPermBtn">🎙 Thử cấp quyền lại (Micro &amp; Camera)</button>
+      <button type="button" class="btn" id="enableNotifBtn">🔔 Bật thông báo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Messenger-Style Full-Screen Incoming Call Screen -->
+<div class="incoming-call-overlay" id="incomingCallOverlay" role="alertdialog" aria-modal="true" aria-label="Cuộc gọi đến">
+  <div class="incoming-top-badge">
+    <span class="live-dot"></span>
+    <span id="incomingRoomTag">Phòng Chat Bí Mật</span>
+  </div>
+
+  <div class="incoming-center">
+    <div class="caller-avatar-ring">
+      <div class="caller-avatar-circle" id="incomingAvatar">📞</div>
+    </div>
+    <div>
+      <div class="incoming-caller-name" id="incomingCallerName">Ai đó</div>
+      <div class="incoming-call-sub" id="incomingCallSub">Đang gọi thoại đến...</div>
+    </div>
+  </div>
+
+  <div class="incoming-btn-row">
+    <div class="incoming-action-col">
+      <button type="button" class="incoming-round-btn reject" id="rejectCallBtn" aria-label="Từ chối">📵</button>
+      <span class="incoming-action-label">Từ chối</span>
+    </div>
+    <div class="incoming-action-col">
+      <button type="button" class="incoming-round-btn accept" id="acceptCallBtn" aria-label="Trả lời">📞</button>
+      <span class="incoming-action-label">Trả lời</span>
+    </div>
+  </div>
+</div>
+
 <!-- WebRTC Call Overlay -->
 <div class="call-overlay" id="callOverlay" aria-label="Cuộc gọi P2P">
   <div class="call-top">
@@ -1033,17 +1251,18 @@
   </div>
 
   <div class="call-stage">
-    <video id="remoteVideo" class="remote-video" autoplay playsinline></video>
+    <video id="remoteVideo" class="remote-video" autoplay playsinline webkit-playsinline></video>
     <div class="audio-avatar-wrap" id="audioAvatarWrap">
       <div class="audio-avatar" id="audioAvatarIcon">📞</div>
       <div style="font-size:15px;font-weight:700;" id="audioCallLabel">Cuộc gọi thoại P2P</div>
     </div>
-    <video id="localVideo" class="local-pip" autoplay playsinline muted></video>
+    <video id="localVideo" class="local-pip" autoplay playsinline webkit-playsinline muted></video>
   </div>
 
   <div class="call-controls">
     <button type="button" class="call-ctrl-btn" id="toggleMicBtn">🔇 Tắt Mic</button>
     <button type="button" class="call-ctrl-btn" id="toggleCamBtn">📷 Tắt Cam</button>
+    <button type="button" class="call-ctrl-btn" id="flipCamBtn">🔄 Đổi Camera</button>
     <button type="button" class="call-ctrl-btn end" id="endCallBtn">📵 Kết thúc</button>
   </div>
 </div>
@@ -1138,11 +1357,24 @@
   const wpFileInput = document.getElementById('wpFileInput');
   const wpResetBtn = document.getElementById('wpResetBtn');
 
+  // Permission DOM
+  const permPillBtn = document.getElementById('permPillBtn');
+  const permModal = document.getElementById('permModal');
+  const closePermBtn = document.getElementById('closePermBtn');
+  const mediaPermBadge = document.getElementById('mediaPermBadge');
+  const notifPermBadge = document.getElementById('notifPermBadge');
+  const permGuideBox = document.getElementById('permGuideBox');
+  const retryMediaPermBtn = document.getElementById('retryMediaPermBtn');
+  const enableNotifBtn = document.getElementById('enableNotifBtn');
+
   // Call DOM
   const voiceCallBtn = document.getElementById('voiceCallBtn');
   const videoCallBtn = document.getElementById('videoCallBtn');
-  const incomingBanner = document.getElementById('incomingBanner');
-  const incomingText = document.getElementById('incomingText');
+  const incomingCallOverlay = document.getElementById('incomingCallOverlay');
+  const incomingRoomTag = document.getElementById('incomingRoomTag');
+  const incomingAvatar = document.getElementById('incomingAvatar');
+  const incomingCallerName = document.getElementById('incomingCallerName');
+  const incomingCallSub = document.getElementById('incomingCallSub');
   const acceptCallBtn = document.getElementById('acceptCallBtn');
   const rejectCallBtn = document.getElementById('rejectCallBtn');
   const callOverlay = document.getElementById('callOverlay');
@@ -1155,6 +1387,7 @@
   const audioCallLabel = document.getElementById('audioCallLabel');
   const toggleMicBtn = document.getElementById('toggleMicBtn');
   const toggleCamBtn = document.getElementById('toggleCamBtn');
+  const flipCamBtn = document.getElementById('flipCamBtn');
   const endCallBtn = document.getElementById('endCallBtn');
 
   let currentRoom = '';
@@ -1162,19 +1395,23 @@
   let isPolling = false;
   let toastTimer = null;
 
-  // WebRTC state
+  // WebRTC & Media Permission state
   let pc = null;
   let localStream = null;
   let isInCall = false;
   let isVideoCall = false;
   let micMuted = false;
   let camOff = false;
+  let currentFacingMode = 'user';
+  let mediaPermState = 'prompt'; // 'prompt' | 'granted' | 'denied'
   let pendingOffer = null;
   let pendingIceQueue = [];
   let lastSignalTs = Date.now() - 2000;
   let isPollingSignal = false;
   let callTimerInterval = null;
   let callStartTime = 0;
+  let ringtoneCtx = null;
+  let ringtoneTimer = null;
 
   function showToast(msg) {
     toastEl.textContent = msg;
@@ -1347,8 +1584,9 @@
 
   function setRoom(code) {
     if (isInCall) cleanupCall(false);
+    stopRingtone();
     pendingOffer = null;
-    incomingBanner.classList.remove('show');
+    incomingCallOverlay.classList.remove('show');
     currentRoom = code;
     lastRenderHash = '';
     lastSignalTs = Date.now() - 2000;
@@ -1490,6 +1728,176 @@
     showToast('Đã khôi phục hình nền mặc định');
   });
 
+  // ===== PERMISSIONS & MESSENGER RINGTONE =====
+  function updatePermissionUI() {
+    permPillBtn.classList.remove('ready', 'denied');
+    mediaPermBadge.classList.remove('ok', 'err');
+    if (mediaPermState === 'granted') {
+      permPillBtn.classList.add('ready');
+      permPillBtn.textContent = '✓ Mic/Cam sẵn sàng';
+      mediaPermBadge.classList.add('ok');
+      mediaPermBadge.textContent = 'Đã cấp quyền';
+      permGuideBox.classList.remove('show');
+    } else if (mediaPermState === 'denied') {
+      permPillBtn.classList.add('denied');
+      permPillBtn.textContent = '🎙 Cấp quyền';
+      mediaPermBadge.classList.add('err');
+      mediaPermBadge.textContent = 'Đang bị chặn';
+      permGuideBox.classList.add('show');
+    } else {
+      permPillBtn.textContent = '🎙 Cấp quyền';
+      mediaPermBadge.textContent = 'Chưa cấp';
+      permGuideBox.classList.remove('show');
+    }
+
+    notifPermBadge.classList.remove('ok', 'err');
+    if (typeof Notification === 'undefined') {
+      notifPermBadge.textContent = 'Không hỗ trợ';
+      enableNotifBtn.disabled = true;
+    } else if (Notification.permission === 'granted') {
+      notifPermBadge.classList.add('ok');
+      notifPermBadge.textContent = 'Đã bật';
+      enableNotifBtn.textContent = '🔔 Thông báo đã bật';
+    } else if (Notification.permission === 'denied') {
+      notifPermBadge.classList.add('err');
+      notifPermBadge.textContent = 'Đang bị chặn';
+      enableNotifBtn.textContent = '🔔 Bật thông báo';
+    } else {
+      notifPermBadge.textContent = 'Chưa bật';
+      enableNotifBtn.textContent = '🔔 Bật thông báo';
+    }
+  }
+
+  function openPermModal(showDeniedGuide) {
+    if (showDeniedGuide) {
+      mediaPermState = 'denied';
+    }
+    updatePermissionUI();
+    if (showDeniedGuide) permGuideBox.classList.add('show');
+    permModal.classList.add('show');
+  }
+
+  async function detectInitialPermissions() {
+    try {
+      if (navigator.permissions && navigator.permissions.query) {
+        const mic = await navigator.permissions.query({ name: 'microphone' }).catch(() => null);
+        if (mic) {
+          mediaPermState = mic.state;
+          mic.onchange = () => {
+            mediaPermState = mic.state;
+            updatePermissionUI();
+          };
+        }
+      }
+    } catch (_) {}
+    updatePermissionUI();
+  }
+
+  async function requestMediaStream(isVideo) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast('Trình duyệt không hỗ trợ gọi thoại/video.');
+      return null;
+    }
+    const constraints = isVideo
+      ? { audio: true, video: { facingMode: currentFacingMode } }
+      : { audio: true, video: false };
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      mediaPermState = 'granted';
+      updatePermissionUI();
+      return stream;
+    } catch (err) {
+      const errName = (err && err.name) || '';
+      if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError' || errName === 'SecurityError') {
+        openPermModal(true);
+      } else {
+        showToast('Không tìm thấy Micro/Camera hoặc thiết bị đang bận.');
+      }
+      return null;
+    }
+  }
+
+  function playRingtoneBurst() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!ringtoneCtx) ringtoneCtx = new AudioCtx();
+      if (ringtoneCtx.state === 'suspended') ringtoneCtx.resume().catch(() => {});
+      const now = ringtoneCtx.currentTime;
+      const notes = [587.33, 783.99, 987.77, 1174.66]; // Soft Messenger-like chime
+      notes.forEach((freq, idx) => {
+        const osc = ringtoneCtx.createOscillator();
+        const gain = ringtoneCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+        gain.gain.setValueAtTime(0.0001, now + idx * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.11 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.34);
+        osc.connect(gain);
+        gain.connect(ringtoneCtx.destination);
+        osc.start(now + idx * 0.11);
+        osc.stop(now + idx * 0.11 + 0.36);
+      });
+    } catch (_) {}
+  }
+
+  function startRingtone() {
+    stopRingtone();
+    playRingtoneBurst();
+    ringtoneTimer = setInterval(playRingtoneBurst, 2200);
+  }
+
+  function stopRingtone() {
+    if (ringtoneTimer) {
+      clearInterval(ringtoneTimer);
+      ringtoneTimer = null;
+    }
+  }
+
+  function notifyIncomingCall(caller, isVideo) {
+    try {
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        new Notification(caller + (isVideo ? ' đang gọi Video' : ' đang gọi thoại'), {
+          body: 'Phòng #' + currentRoom + ' · Nhấn để trả lời',
+          tag: 'secret-room-call'
+        });
+      }
+    } catch (_) {}
+  }
+
+  permPillBtn.addEventListener('click', () => openPermModal(false));
+  closePermBtn.addEventListener('click', () => permModal.classList.remove('show'));
+  permModal.addEventListener('click', (e) => {
+    if (e.target === permModal) permModal.classList.remove('show');
+  });
+
+  retryMediaPermBtn.addEventListener('click', async () => {
+    const stream = await requestMediaStream(true);
+    if (stream) {
+      stream.getTracks().forEach(t => t.stop());
+      permModal.classList.remove('show');
+      showToast('Đã cấp quyền Micro & Camera thành công!');
+    }
+  });
+
+  enableNotifBtn.addEventListener('click', async () => {
+    if (typeof Notification === 'undefined') {
+      showToast('Trình duyệt không hỗ trợ thông báo.');
+      return;
+    }
+    try {
+      const res = await Notification.requestPermission();
+      updatePermissionUI();
+      if (res === 'granted') {
+        showToast('Đã bật thông báo cuộc gọi & tin nhắn!');
+      } else {
+        showToast('Trình duyệt đang chặn thông báo.');
+      }
+    } catch (_) {
+      showToast('Không thể bật thông báo lúc này.');
+    }
+  });
+
   // ===== WEBRTC SIGNALING & CALL =====
   async function sendSignal(kind, data) {
     if (!currentRoom) return;
@@ -1548,7 +1956,9 @@
     audioAvatarIcon.textContent = videoMode ? '🎥' : '📞';
     audioCallLabel.textContent = videoMode ? 'Cuộc gọi Video P2P' : 'Cuộc gọi thoại P2P';
     localVideo.style.display = videoMode ? 'block' : 'none';
+    localVideo.style.transform = currentFacingMode === 'user' ? 'scaleX(-1)' : 'scaleX(1)';
     toggleCamBtn.style.display = videoMode ? 'inline-flex' : 'none';
+    flipCamBtn.style.display = videoMode ? 'inline-flex' : 'none';
     micMuted = false;
     camOff = false;
     toggleMicBtn.textContent = '🔇 Tắt Mic';
@@ -1559,6 +1969,7 @@
   }
 
   function cleanupCall(notifyPeer) {
+    stopRingtone();
     if (notifyPeer && currentRoom) {
       sendSignal('hangup', { by: getMyName() });
     }
@@ -1581,16 +1992,9 @@
 
   async function startOutgoingCall(videoMode) {
     if (isInCall) return;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      showToast('Trình duyệt không hỗ trợ gọi thoại/video.');
-      return;
-    }
-    try {
-      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: videoMode });
-    } catch (_) {
-      showToast('Không thể truy cập Micro / Camera. Hãy cấp quyền trình duyệt.');
-      return;
-    }
+    currentFacingMode = 'user';
+    localStream = await requestMediaStream(videoMode);
+    if (!localStream) return;
 
     isInCall = true;
     showCallOverlay((videoMode ? '🎥 Đang gọi Video' : '📞 Đang gọi thoại') + ' · #' + currentRoom, videoMode);
@@ -1611,18 +2015,18 @@
 
   async function acceptIncomingCall() {
     if (!pendingOffer || isInCall) return;
+    stopRingtone();
     const offerPayload = pendingOffer;
-    pendingOffer = null;
-    incomingBanner.classList.remove('show');
-
     const videoMode = !!offerPayload.isVideo;
-    try {
-      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: videoMode });
-    } catch (_) {
-      showToast('Không thể truy cập Micro / Camera.');
-      sendSignal('hangup', { by: getMyName() });
+
+    currentFacingMode = 'user';
+    localStream = await requestMediaStream(videoMode);
+    if (!localStream) {
       return;
     }
+
+    pendingOffer = null;
+    incomingCallOverlay.classList.remove('show');
 
     isInCall = true;
     showCallOverlay((videoMode ? '🎥 Video với ' : '📞 Thoại với ') + (offerPayload.callerName || 'Bạn bè'), videoMode);
@@ -1663,9 +2067,14 @@
             if (!isInCall) {
               pendingOffer = sig.data;
               const caller = sig.data.callerName || 'Ai đó';
-              const modeLabel = sig.data.isVideo ? 'Video' : 'Thoại';
-              incomingText.textContent = '📞 ' + caller + ' đang gọi ' + modeLabel;
-              incomingBanner.classList.add('show');
+              const isVid = !!sig.data.isVideo;
+              incomingRoomTag.textContent = 'Phòng #' + currentRoom;
+              incomingCallerName.textContent = caller;
+              incomingCallSub.textContent = isVid ? 'Đang gọi Video đến...' : 'Đang gọi thoại đến...';
+              incomingAvatar.textContent = (caller.trim().charAt(0) || (isVid ? '🎥' : '📞')).toUpperCase();
+              incomingCallOverlay.classList.add('show');
+              startRingtone();
+              notifyIncomingCall(caller, isVid);
             }
           } else if (sig.kind === 'answer' && sig.data && sig.data.sdp) {
             if (pc && pc.signalingState === 'have-local-offer') {
@@ -1687,8 +2096,9 @@
               cleanupCall(false);
               showToast('Cuộc gọi đã kết thúc.');
             } else if (pendingOffer) {
+              stopRingtone();
               pendingOffer = null;
-              incomingBanner.classList.remove('show');
+              incomingCallOverlay.classList.remove('show');
               showToast('Người gọi đã hủy cuộc gọi.');
             }
           }
@@ -1704,8 +2114,9 @@
   videoCallBtn.addEventListener('click', () => startOutgoingCall(true));
   acceptCallBtn.addEventListener('click', acceptIncomingCall);
   rejectCallBtn.addEventListener('click', () => {
+    stopRingtone();
     pendingOffer = null;
-    incomingBanner.classList.remove('show');
+    incomingCallOverlay.classList.remove('show');
     sendSignal('hangup', { by: getMyName() });
     showToast('Đã từ chối cuộc gọi.');
   });
@@ -1728,6 +2139,40 @@
     localStream.getVideoTracks().forEach(t => { t.enabled = !camOff; });
     toggleCamBtn.textContent = camOff ? '📷 Bật Cam' : '📷 Tắt Cam';
     toggleCamBtn.classList.toggle('off', camOff);
+  });
+
+  flipCamBtn.addEventListener('click', async () => {
+    if (!isInCall || !isVideoCall || !localStream) return;
+    const nextMode = currentFacingMode === 'user' ? 'environment' : 'user';
+    try {
+      const newStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { exact: nextMode } },
+        audio: false
+      }).catch(() => navigator.mediaDevices.getUserMedia({
+        video: { facingMode: nextMode },
+        audio: false
+      }));
+      const newVideoTrack = newStream.getVideoTracks()[0];
+      if (!newVideoTrack) return;
+
+      const oldVideoTrack = localStream.getVideoTracks()[0];
+      if (pc) {
+        const sender = pc.getSenders().find(s => s.track && s.track.kind === 'video');
+        if (sender) await sender.replaceTrack(newVideoTrack);
+      }
+      if (oldVideoTrack) {
+        localStream.removeTrack(oldVideoTrack);
+        oldVideoTrack.stop();
+      }
+      localStream.addTrack(newVideoTrack);
+      newVideoTrack.enabled = !camOff;
+      currentFacingMode = nextMode;
+      localVideo.srcObject = localStream;
+      localVideo.style.transform = currentFacingMode === 'user' ? 'scaleX(-1)' : 'scaleX(1)';
+      showToast(currentFacingMode === 'user' ? 'Đã chuyển sang Camera trước' : 'Đã chuyển sang Camera sau');
+    } catch (_) {
+      showToast('Thiết bị không hỗ trợ đổi Camera.');
+    }
   });
 
   // ===== ROOM & FORM EVENTS =====
@@ -1817,6 +2262,7 @@
     if (isInCall) cleanupCall(true);
   });
 
+  detectInitialPermissions();
   loadSavedWallpaper();
   initRoomFromHash();
   setInterval(() => pollRoom(false), 1000);
