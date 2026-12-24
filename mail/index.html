@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="vi" data-theme="dark">
+<html lang="vi" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1253,7 +1253,7 @@ body::after {
 
   // Theme
   const root = document.documentElement;
-  root.setAttribute('data-theme', localStorage.getItem('cs_theme') || 'dark');
+  root.setAttribute('data-theme', localStorage.getItem('cs_theme') || 'light');
   document.getElementById('themeToggle').addEventListener('click', () => {
     const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);

@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="vi" data-theme="dark">
+<html lang="vi" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -709,7 +709,7 @@ footer a:hover { text-decoration: underline; }
 
   // Theme Toggle
   const root = document.documentElement;
-  const savedTheme = localStorage.getItem('cs_theme') || 'dark';
+  const savedTheme = localStorage.getItem('cs_theme') || 'light';
   root.setAttribute('data-theme', savedTheme);
   document.getElementById('themeToggle').addEventListener('click', () => {
     const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';

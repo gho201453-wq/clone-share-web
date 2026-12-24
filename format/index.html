@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="vi" data-theme="dark">
+<html lang="vi" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -732,7 +732,7 @@ footer {
   // === Theme ===
   const html = document.documentElement;
   const themeBtn = document.getElementById('themeToggle');
-  const savedTheme = localStorage.getItem('cs_theme') || 'dark';
+  const savedTheme = localStorage.getItem('cs_theme') || 'light';
   html.setAttribute('data-theme', savedTheme);
   themeBtn.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
   themeBtn.addEventListener('click', () => {
