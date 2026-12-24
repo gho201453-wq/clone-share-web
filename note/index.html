@@ -1111,7 +1111,7 @@ body.shared-only .shared-content {
     let lastErr = null;
     for (const base of _noteEndpoints) {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 4500);
+      const timer = setTimeout(() => ctrl.abort(), 12000);
       try {
         const res = await fetch(base + path, { ...opts, signal: ctrl.signal });
         clearTimeout(timer);
@@ -1292,8 +1292,9 @@ body.shared-only .shared-content {
       const burn = shareBurnCheck.checked;
 
       let url = '';
+      let errMsg = '';
       try {
-        const { payloadStr, shortKey } = await createShortEncryptedPayload(
+        const { payloadStr } = await createShortEncryptedPayload(
           tab.content,
           tab.title,
           password,
@@ -1307,19 +1308,22 @@ body.shared-only .shared-content {
         });
         if (res.data && res.data.ok && res.data.id) {
           url = `https://ledinhlinh.cv/note/#${res.data.id}`;
+        } else if (res.data && res.data.error) {
+          errMsg = res.data.error;
         }
-      } catch (_) {
+      } catch (e) {
+        errMsg = (e && e.message) ? e.message : '';
         url = '';
       }
 
       if (!url) {
-        showToast('❌ Không thể tạo link ngắn lúc này, vui lòng thử lại!');
+        showToast('❌ ' + (errMsg || 'Không thể kết nối máy chủ, vui lòng thử lại!'));
         return;
       }
 
       shareLinkOutput.value = url;
       shareResultBox.classList.add('show');
-      showToast('✓ Đã tạo link chia sẻ mã hóa!');
+      showToast('✓ Tạo link thành công!');
     } catch (_) {
       showToast('❌ Lỗi mã hóa trên trình duyệt!');
     } finally {
