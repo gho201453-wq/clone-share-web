@@ -316,13 +316,53 @@ export default {
           return jsonResponse({ ok: false, error: "Danh sách username trống." }, 400, corsHeaders);
         }
 
+        const rawCookies = body && Array.isArray(body.cookies)
+          ? body.cookies.map((c) => String(c || "").trim()).filter((c) => c.includes("sessionid="))
+          : [];
+
         const usernames = rawList
           .map((u) => String(u || "").trim().replace(/^@/, ""))
           .filter((u) => u.length > 0)
-          .slice(0, 30);
+          .slice(0, rawCookies.length > 0 ? 40 : 30);
 
         if (usernames.length === 0) {
           return jsonResponse({ ok: false, error: "Không có username hợp lệ." }, 400, corsHeaders);
+        }
+
+        // Turbo Direct IG Mode using user's rotating bait cookie(s) (1000+ IG in seconds!)
+        if (rawCookies.length > 0) {
+          const results = await Promise.all(
+            usernames.map(async (username, idx) => {
+              const ck = rawCookies[idx % rawCookies.length];
+              const csrfMatch = ck.match(/csrftoken=([^;\s]+)/i);
+              const csrf = csrfMatch ? csrfMatch[1] : "";
+              try {
+                const r = await fetch(
+                  "https://i.instagram.com/api/v1/users/web_profile_info/?username=" + encodeURIComponent(username),
+                  {
+                    headers: {
+                      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+                      "x-ig-app-id": "936619743392459",
+                      "x-csrftoken": csrf,
+                      "Cookie": ck,
+                      "Accept": "*/*",
+                    },
+                  }
+                );
+                if (r.status === 404) return { username, status: "die" };
+                if (r.status === 429) return { username, status: "rate_limit" };
+                if (r.status === 200) {
+                  const d = await r.json().catch(() => ({}));
+                  const usr = d && d.data && d.data.user;
+                  return { username, status: usr ? "live" : "die" };
+                }
+                return { username, status: "error" };
+              } catch (_) {
+                return { username, status: "error" };
+              }
+            })
+          );
+          return jsonResponse({ ok: true, taskStatus: "done", mode: "bait", results }, 200, corsHeaders);
         }
 
         try {
