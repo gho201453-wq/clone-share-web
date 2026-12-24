@@ -235,10 +235,10 @@ export default {
         const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
         let id = "";
         for (let attempt = 0; attempt < 5; attempt++) {
-          const rand = new Uint8Array(12);
+          const rand = new Uint8Array(10);
           crypto.getRandomValues(rand);
           let cand = "";
-          for (let i = 0; i < 12; i++) {
+          for (let i = 0; i < 10; i++) {
             cand += chars[rand[i] % chars.length];
           }
           const exists = await env.MAIL_KV.get("note:" + cand);

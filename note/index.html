@@ -1185,7 +1185,7 @@ body.shared-only .shared-content {
       const rawKey = crypto.getRandomValues(new Uint8Array(16));
       key = await crypto.subtle.importKey('raw', rawKey, { name: 'AES-GCM' }, false, ['encrypt']);
       shortKey = b64uEncode(rawKey);
-      extra = { p: 0 };
+      extra = { p: 0, k: shortKey };
     }
 
     const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(plain));
@@ -1306,9 +1306,7 @@ body.shared-only .shared-content {
           body: JSON.stringify({ payload: payloadStr, ttl: ttlSec, burn })
         });
         if (res.data && res.data.ok && res.data.id) {
-          url = password
-            ? `https://ledinhlinh.cv/note/#s=${res.data.id}`
-            : `https://ledinhlinh.cv/note/#s=${res.data.id}.${shortKey}`;
+          url = `https://ledinhlinh.cv/note/#${res.data.id}`;
         }
       } catch (_) {
         url = '';
@@ -1403,9 +1401,9 @@ body.shared-only .shared-content {
     currentSharedPayload = null;
     currentDecryptedNote = null;
 
-    // Short encrypted link: #s=<id> or #s=<id>.<shortKey>
-    if (raw.startsWith('s=')) {
-      const spec = raw.slice(2);
+    // Short encrypted link: #<10chars> OR #s=<id> / #s=<id>.<shortKey>
+    if (raw.startsWith('s=') || /^[a-zA-Z0-9]{6,16}$/.test(raw)) {
+      const spec = raw.startsWith('s=') ? raw.slice(2) : raw;
       const dotIdx = spec.indexOf('.');
       const shortId = (dotIdx === -1 ? spec : spec.slice(0, dotIdx)).trim();
       const shortKey = dotIdx === -1 ? '' : spec.slice(dotIdx + 1).trim();
@@ -1453,7 +1451,7 @@ body.shared-only .shared-content {
       payload.burn = !!(res.data.burn || payload.burn);
       currentSharedPayload = payload;
 
-      if (payload.p || !shortKey) {
+      if (payload.p || (!shortKey && !payload.k)) {
         sharedTitleEl.textContent = '🔒 Ghi chú được bảo vệ bằng mật khẩu';
         sharedMetaEl.textContent = payload.burn ? '🔥 Đã xóa khỏi máy chủ sau khi tải' : 'AES-256-GCM + PBKDF2';
         sharedPassRow.style.display = 'flex';
