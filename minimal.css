@@ -1,57 +1,57 @@
 /* =========================================================
-   Crisp White Ink-Outline & Spring-Bounce Theme — ledinhlinh.cv
-   Pure White #FFFFFF · Indigo Ink #1D1A4A · Periwinkle Shadow #C4BDF7 · Pink #FF5FA8
+   Pro Anime-Refined Theme — ledinhlinh.cv
+   Professional Clean UI + Subtle Anime Spring & Katana Gleam
    ========================================================= */
 :root, [data-theme="light"] {
   --bg: #ffffff !important;
-  --bg2: #f6f5fd !important;
+  --bg2: #f7f6fc !important;
   --bg-canvas: #ffffff !important;
   --bg-surface: #ffffff !important;
   --bg-elevated: #ffffff !important;
   --surface: #ffffff !important;
-  --surface2: #f6f5fd !important;
+  --surface2: #f7f6fc !important;
   --surface-strong: #ffffff !important;
-  --surface-hover: #f2f0fc !important;
+  --surface-hover: #f2f0fb !important;
   --pane-bg: #ffffff !important;
-  --border: #dcdaf0 !important;
-  --border-hairline: #dcdaf0 !important;
+  --border: #dcd9f0 !important;
+  --border-hairline: #dcd9f0 !important;
   --border-strong: #1d1a4a !important;
-  --border-glow: #1d1a4a !important;
+  --border-glow: #ff5fa8 !important;
   --text: #1d1a4a !important;
   --text-primary: #1d1a4a !important;
-  --text-secondary: #686399 !important;
-  --text-muted: #8580b0 !important;
-  --text-dim: #8580b0 !important;
-  --muted: #8580b0 !important;
+  --text-secondary: #5c578a !important;
+  --text-muted: #7e79ab !important;
+  --text-dim: #8c87b8 !important;
+  --muted: #7e79ab !important;
   --accent: #ff5fa8 !important;
-  --accent2: #1d1a4a !important;
-  --accent3: #8b7cff !important;
-  --accent-soft: rgba(139, 124, 255, 0.16) !important;
+  --accent2: #7c6df7 !important;
+  --accent3: #ff5fa8 !important;
+  --accent-soft: rgba(124, 109, 247, 0.12) !important;
   --accent-glow: transparent !important;
   --green: #16a34a !important;
   --coral: #ff5fa8 !important;
-  --ink-shadow: 0 3px 0 #dcdaf0 !important;
-  --shadow: 0 3px 0 #dcdaf0 !important;
+  --ink-shadow: 0 3px 0 #d5d0f2 !important;
+  --shadow: 0 3px 0 #ece9fa !important;
   --glass-sheen: none !important;
 }
 
 [data-theme="dark"] {
-  --bg: #0f0e24 !important;
-  --bg2: #161433 !important;
-  --bg-canvas: #0f0e24 !important;
-  --bg-surface: #181638 !important;
-  --bg-elevated: #1e1b44 !important;
-  --surface: #181638 !important;
-  --surface2: #211e4a !important;
-  --surface-strong: #1e1b44 !important;
-  --surface-hover: #262254 !important;
-  --pane-bg: #181638 !important;
-  --border: #2f2b61 !important;
-  --border-hairline: #2f2b61 !important;
-  --border-strong: #f4f3ff !important;
+  --bg: #0f0e21 !important;
+  --bg2: #161430 !important;
+  --bg-canvas: #0f0e21 !important;
+  --bg-surface: #171534 !important;
+  --bg-elevated: #1e1b42 !important;
+  --surface: #171534 !important;
+  --surface2: #1f1c45 !important;
+  --surface-strong: #1e1b42 !important;
+  --surface-hover: #252252 !important;
+  --pane-bg: #171534 !important;
+  --border: #2c285c !important;
+  --border-hairline: #2c285c !important;
+  --border-strong: #e8e6ff !important;
   --border-glow: #ff5fa8 !important;
-  --text: #f4f3ff !important;
-  --text-primary: #f4f3ff !important;
+  --text: #f5f4ff !important;
+  --text-primary: #f5f4ff !important;
   --text-secondary: #aba6d9 !important;
   --text-muted: #9a95c9 !important;
   --text-dim: #7f79b0 !important;
@@ -59,12 +59,12 @@
   --accent: #ff5fa8 !important;
   --accent2: #8b7cff !important;
   --accent3: #ff5fa8 !important;
-  --accent-soft: rgba(255, 95, 168, 0.16) !important;
+  --accent-soft: rgba(255, 95, 168, 0.15) !important;
   --accent-glow: transparent !important;
   --green: #22c55e !important;
   --coral: #ff5fa8 !important;
-  --ink-shadow: 0 4px 0 #3c367a !important;
-  --shadow: 0 3px 0 #1f1b47 !important;
+  --ink-shadow: 0 3px 0 #363070 !important;
+  --shadow: 0 3px 0 #1e1a44 !important;
   --glass-sheen: none !important;
 }
 
@@ -74,19 +74,41 @@
   display: none !important;
 }
 
+/* Subtle manga halftone background texture */
 body {
-  background: var(--bg) !important;
-  background-image: none !important;
+  background-color: var(--bg) !important;
+  background-image: radial-gradient(rgba(124, 109, 247, 0.09) 1px, transparent 1px) !important;
+  background-size: 22px 22px !important;
   color: var(--text) !important;
   font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif !important;
   -webkit-font-smoothing: antialiased;
 }
-h1, h2, .brand {
+
+/* Clean pro headings + subtle italic brand */
+h1, h2 {
+  font-style: normal !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.025em !important;
+}
+.brand {
   font-style: italic !important;
   font-weight: 800 !important;
 }
+.grad-text, h1 span {
+  background: linear-gradient(95deg, #1d1a4a 0%, #7c6df7 55%, #ff5fa8 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  animation: none !important;
+}
+[data-theme="dark"] .grad-text, [data-theme="dark"] h1 span {
+  background: linear-gradient(95deg, #f5f4ff 0%, #a78bfa 55%, #ff5fa8 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
 
-/* Clean cards with crisp border */
+/* Pro Cards with crisp anime border & hover lift */
 nav, header, .navbar, .topbar, .card, .panel, .pane, .beam-card,
 .stat-card, .bento-card, .tool-card, .out-box, .editor-card,
 .modal-card, .mock-window, .results-card, .shared-banner {
@@ -96,39 +118,40 @@ nav, header, .navbar, .topbar, .card, .panel, .pane, .beam-card,
   box-shadow: var(--shadow) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+  transition: border-color 0.16s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease !important;
+}
+
+.card:hover, .bento-card:hover, .tool-card:hover, .stat-card:hover {
+  border-color: var(--border-strong) !important;
+  box-shadow: 0 5px 0 var(--border) !important;
+  transform: translateY(-2px) !important;
 }
 
 .beam-card::before, .beam-card::after,
-.btn-primary::after, .otp-spotlight::before, .otp-banner::before {
+.otp-spotlight::before, .otp-banner::before {
   display: none !important;
-  animation: none !important;
-}
-
-.grad-text, h1 span {
-  background: none !important;
-  -webkit-background-clip: initial !important;
-  background-clip: initial !important;
-  color: #ff5fa8 !important;
   animation: none !important;
 }
 
 /* Brand mark */
 .brand-logo, .brand-mark {
-  background: var(--text) !important;
-  color: var(--bg) !important;
+  background: linear-gradient(135deg, #1d1a4a, #7c6df7) !important;
+  color: #ffffff !important;
   border-radius: 10px !important;
-  box-shadow: 0 3px 0 #c4bdf7 !important;
+  box-shadow: 0 3px 0 #d5d0f2 !important;
   animation: none !important;
 }
-.brand-mark svg { stroke: var(--bg) !important; }
+.brand-mark svg { stroke: #ffffff !important; }
 
-/* Signature 2px Ink-Outlined Spring Controls (matches screenshots!) */
+/* Anime-Pro Spring Buttons with Katana Gleam */
 .btn, .btn-glass, .btn-filter, .btn-clear, .mini-btn, .pill-btn, .icon-btn,
 .mode-tab, .note-tab, .out-btn {
+  position: relative;
+  overflow: hidden;
   background: var(--surface) !important;
   color: var(--text) !important;
   border: 2px solid var(--border-strong) !important;
-  border-radius: 12px !important;
+  border-radius: 11px !important;
   box-shadow: var(--ink-shadow) !important;
   transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, background 0.14s ease !important;
 }
@@ -140,8 +163,42 @@ nav, header, .navbar, .topbar, .card, .panel, .pane, .beam-card,
 .btn:active, .btn-glass:active, .btn-filter:active, .btn-clear:active, .mini-btn:active,
 .mode-tab:active, .note-tab:active, .out-btn:active, .btn-primary:active, .btn-check:active {
   transform: translateY(2px) scale(0.96) !important;
-  box-shadow: 0 1px 0 #c4bdf7 !important;
+  box-shadow: 0 1px 0 #d5d0f2 !important;
 }
+
+/* Primary CTA with sleek anime katana-gleam sweep */
+.btn-primary, .btn-download, .js-dl-btn.btn-primary {
+  position: relative;
+  overflow: hidden;
+  border-radius: 11px !important;
+  background: #1d1a4a !important;
+  color: #ffffff !important;
+  border: 2px solid #1d1a4a !important;
+  box-shadow: 0 4px 0 #c4bdf7 !important;
+  animation: none !important;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease !important;
+}
+[data-theme="dark"] .btn-primary, [data-theme="dark"] .btn-download {
+  background: #ff5fa8 !important;
+  border-color: #f5f4ff !important;
+  box-shadow: 0 4px 0 #363070 !important;
+}
+.btn-primary:hover, .btn-download:hover {
+  background: #ff5fa8 !important;
+  border-color: #1d1a4a !important;
+  color: #ffffff !important;
+  transform: translateY(-2px) !important;
+}
+.btn-primary::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  top: 0; left: -120%; width: 55%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.42), transparent);
+  transform: skewX(-24deg);
+  transition: left 0.45s ease;
+}
+.btn-primary:hover::after { left: 150%; }
 
 .nav-link, .nav-drop-btn, .chip {
   border-radius: 999px !important;
@@ -158,71 +215,54 @@ nav, header, .navbar, .topbar, .card, .panel, .pane, .beam-card,
   color: var(--bg) !important;
 }
 
-/* Primary CTA with 2px outline + spring shadow */
-.btn-primary, .btn-download, .js-dl-btn.btn-primary {
-  border-radius: 12px !important;
-  background: var(--text) !important;
-  color: var(--bg) !important;
-  border: 2px solid var(--border-strong) !important;
-  box-shadow: var(--ink-shadow) !important;
-  animation: none !important;
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease !important;
-}
-.btn-primary:hover, .btn-download:hover {
-  background: #ff5fa8 !important;
-  border-color: #1d1a4a !important;
-  color: #ffffff !important;
-  transform: translateY(-2px) !important;
-}
-
-/* Semantic LIVE / DIE buttons with crisp 2px outline */
+/* Semantic LIVE / DIE */
 .btn-check, .out-btn.live {
   background: #16a34a !important;
   color: #ffffff !important;
   border: 2px solid #1d1a4a !important;
-  box-shadow: 0 4px 0 #bbf7d0 !important;
+  box-shadow: 0 3px 0 #bbf7d0 !important;
 }
 .btn-stop, .out-btn.die {
   background: #ff5fa8 !important;
   color: #ffffff !important;
   border: 2px solid #1d1a4a !important;
-  box-shadow: 0 4px 0 #fbcfe8 !important;
+  box-shadow: 0 3px 0 #fbcfe8 !important;
 }
 
-/* Signature Pink Progress Bar */
+/* Crisp Progress Bar */
 .progress-track {
   border: 2px solid var(--border-strong) !important;
   border-radius: 999px !important;
   background: var(--bg) !important;
-  height: 12px !important;
+  height: 11px !important;
   overflow: hidden !important;
 }
 .progress-bar {
-  background: #ff5fa8 !important;
+  background: linear-gradient(90deg, #7c6df7, #ff5fa8) !important;
   border-radius: 999px !important;
 }
 
-/* Crisp 2px outlined inputs with periwinkle shadow */
+/* Inputs */
 textarea, input[type="text"], input[type="password"], input[type="number"], select,
 .input-area, .out-area, .email-input {
   background: var(--bg) !important;
   border: 2px solid var(--border-strong) !important;
-  border-radius: 12px !important;
+  border-radius: 11px !important;
   color: var(--text) !important;
   box-shadow: var(--ink-shadow) !important;
 }
 textarea:focus, input:focus, select:focus {
   border-color: #ff5fa8 !important;
-  box-shadow: 0 4px 0 rgba(255, 95, 168, 0.35) !important;
+  box-shadow: 0 3px 0 rgba(255, 95, 168, 0.35) !important;
   outline: none !important;
 }
 
-/* Floating contact bubble */
+/* Floating Contact Bubble */
 .cs-fab-btn {
-  background: #ffffff !important;
-  color: #1d1a4a !important;
-  border: 2px solid #1d1a4a !important;
-  box-shadow: 0 4px 0 #c4bdf7 !important;
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border: 2px solid var(--border-strong) !important;
+  box-shadow: var(--ink-shadow) !important;
   animation: none !important;
 }
 .cs-fab-menu {
