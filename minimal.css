@@ -1,71 +1,72 @@
 /* =========================================================
-   Minimalist Clean Theme — ledinhlinh.cv (Vercel / Linear)
+   Sakuga VFX Gallery Minimalist Theme — ledinhlinh.cv
+   Palette: Crisp White / Deep Indigo #1D1A4A / Sakura #FF5FA8
    ========================================================= */
 :root {
-  --bg: #09090b !important;
-  --bg2: #111113 !important;
-  --bg-canvas: #09090b !important;
-  --bg-surface: #111113 !important;
-  --bg-elevated: #141417 !important;
-  --surface: #111113 !important;
-  --surface2: #18181b !important;
-  --surface-strong: #18181b !important;
-  --surface-hover: #1f1f23 !important;
-  --pane-bg: #111113 !important;
-  --border: #27272a !important;
-  --border-hairline: #27272a !important;
-  --border-strong: #3f3f46 !important;
-  --border-glow: #52525b !important;
-  --text: #fafafa !important;
-  --text-primary: #fafafa !important;
-  --text-secondary: #a1a1aa !important;
-  --text-muted: #a1a1aa !important;
-  --text-dim: #71717a !important;
-  --muted: #a1a1aa !important;
-  --accent: #fafafa !important;
-  --accent2: #d4d4d8 !important;
-  --accent3: #a1a1aa !important;
-  --accent-soft: rgba(250, 250, 250, 0.08) !important;
+  --bg: #0f0e24 !important;
+  --bg2: #161433 !important;
+  --bg-canvas: #0f0e24 !important;
+  --bg-surface: #181638 !important;
+  --bg-elevated: #1e1b44 !important;
+  --surface: #181638 !important;
+  --surface2: #211e4a !important;
+  --surface-strong: #1e1b44 !important;
+  --surface-hover: #262254 !important;
+  --pane-bg: #181638 !important;
+  --border: #2d295c !important;
+  --border-hairline: #2d295c !important;
+  --border-strong: #464085 !important;
+  --border-glow: #ff5fa8 !important;
+  --text: #f4f3ff !important;
+  --text-primary: #f4f3ff !important;
+  --text-secondary: #a7a2d6 !important;
+  --text-muted: #9e99cc !important;
+  --text-dim: #7f79b0 !important;
+  --muted: #9e99cc !important;
+  --accent: #ff5fa8 !important;
+  --accent2: #8b7cff !important;
+  --accent3: #ff5fa8 !important;
+  --accent-soft: rgba(255, 95, 168, 0.14) !important;
   --accent-glow: transparent !important;
   --green: #22c55e !important;
-  --coral: #ef4444 !important;
+  --coral: #ff5fa8 !important;
   --shadow: none !important;
   --glass-sheen: none !important;
 }
 
 [data-theme="light"] {
-  --bg: #fafafa !important;
-  --bg2: #f4f4f5 !important;
-  --bg-canvas: #fafafa !important;
-  --bg-surface: #ffffff !important;
+  --bg: #ffffff !important;
+  --bg2: #f4f3fc !important;
+  --bg-canvas: #ffffff !important;
+  --bg-surface: #f4f3fc !important;
   --bg-elevated: #ffffff !important;
-  --surface: #ffffff !important;
-  --surface2: #f4f4f5 !important;
+  --surface: #f4f3fc !important;
+  --surface2: #ffffff !important;
   --surface-strong: #ffffff !important;
-  --surface-hover: #f4f4f5 !important;
-  --pane-bg: #ffffff !important;
-  --border: #e4e4e7 !important;
-  --border-hairline: #e4e4e7 !important;
-  --border-strong: #d4d4d8 !important;
-  --border-glow: #a1a1aa !important;
-  --text: #09090b !important;
-  --text-primary: #09090b !important;
-  --text-secondary: #52525b !important;
-  --text-muted: #52525b !important;
-  --text-dim: #71717a !important;
-  --muted: #52525b !important;
-  --accent: #09090b !important;
-  --accent2: #27272a !important;
-  --accent3: #52525b !important;
-  --accent-soft: rgba(9, 9, 11, 0.06) !important;
+  --surface-hover: #eceaf9 !important;
+  --pane-bg: #f4f3fc !important;
+  --border: #dcdaf0 !important;
+  --border-hairline: #dcdaf0 !important;
+  --border-strong: #b9b5de !important;
+  --border-glow: #1d1a4a !important;
+  --text: #1d1a4a !important;
+  --text-primary: #1d1a4a !important;
+  --text-secondary: #676299 !important;
+  --text-muted: #8580b0 !important;
+  --text-dim: #8580b0 !important;
+  --muted: #8580b0 !important;
+  --accent: #ff5fa8 !important;
+  --accent2: #1d1a4a !important;
+  --accent3: #ff5fa8 !important;
+  --accent-soft: rgba(255, 95, 168, 0.12) !important;
   --accent-glow: transparent !important;
   --green: #16a34a !important;
-  --coral: #dc2626 !important;
+  --coral: #e11d48 !important;
   --shadow: none !important;
   --glass-sheen: none !important;
 }
 
-/* Remove all flashy backgrounds, orbs, particles, spotlights & monkey FX */
+/* Remove heavy orbs, particles, spotlights & monkey FX */
 .aurora, .orb, #bgCanvas, .spotlight, .bg-mesh, .bg-grid, .dot-grid,
 .cs-fx-layer, #monkeyToggle, .monkey-btn {
   display: none !important;
@@ -75,17 +76,41 @@ body {
   background: var(--bg) !important;
   background-image: none !important;
   color: var(--text) !important;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Clean flat cards & panels (no conic beams, no neon shadows) */
+/* Signature Sakuga italic bold headings */
+h1, h2 {
+  font-style: italic !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.015em !important;
+}
+
+.grad-text, h1 span {
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  color: #ff5fa8 !important;
+  animation: none !important;
+}
+
+/* Crisp 1.5px Sakuga cards & panels */
 nav, header, .navbar, .topbar, .card, .panel, .pane, .beam-card,
 .stat-card, .bento-card, .tool-card, .out-box, .editor-card,
 .modal-card, .mock-window, .results-card, .shared-banner {
   background: var(--surface) !important;
-  border: 1px solid var(--border) !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 18px !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+  transition: border-color 0.15s ease, background 0.15s ease !important;
+}
+
+.card:hover, .bento-card:hover, .tool-card:hover {
+  border-color: var(--text) !important;
+  transform: none !important;
 }
 
 .beam-card::before, .beam-card::after,
@@ -94,106 +119,115 @@ nav, header, .navbar, .topbar, .card, .panel, .pane, .beam-card,
   animation: none !important;
 }
 
-/* Crisp typography — remove animated rainbow gradients */
-.grad-text, h1 span {
-  background: none !important;
-  -webkit-background-clip: initial !important;
-  background-clip: initial !important;
-  color: var(--text) !important;
-  animation: none !important;
-}
-
-/* Minimalist logo mark */
+/* Sakuga brand mark */
 .brand-logo, .brand-mark {
-  background: var(--text) !important;
-  color: var(--bg) !important;
+  background: #ff5fa8 !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
   box-shadow: none !important;
   animation: none !important;
 }
 .brand-mark svg {
-  stroke: var(--bg) !important;
+  stroke: #ffffff !important;
 }
 
-/* Primary buttons: high-contrast monochrome */
+/* Signature Sakuga pill buttons */
+.btn, .btn-glass, .btn-filter, .btn-clear, .mini-btn, .pill-btn, .icon-btn,
+.nav-link, .nav-drop-btn, .mode-tab, .chip, .note-tab, .out-btn {
+  border-radius: 999px !important;
+  border: 1.5px solid var(--border) !important;
+  box-shadow: none !important;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease !important;
+}
+.btn:hover, .nav-link:hover, .nav-drop-btn:hover, .mode-tab:hover, .chip:hover, .note-tab:hover {
+  border-color: var(--text) !important;
+  transform: none !important;
+}
+.nav-link.active, .mode-tab.active, .note-tab.active {
+  background: var(--text) !important;
+  border-color: var(--text) !important;
+  color: var(--bg) !important;
+}
+
+/* Primary CTA: Indigo / Sakura high contrast */
 .btn-primary, .btn-download, .js-dl-btn.btn-primary {
+  border-radius: 999px !important;
   background: var(--text) !important;
   color: var(--bg) !important;
-  border: 1px solid var(--text) !important;
+  border: 1.5px solid var(--text) !important;
   box-shadow: none !important;
   animation: none !important;
 }
 .btn-primary:hover, .btn-download:hover {
-  opacity: 0.88 !important;
+  background: #ff5fa8 !important;
+  border-color: #ff5fa8 !important;
+  color: #ffffff !important;
   transform: none !important;
-  box-shadow: none !important;
 }
 
-/* Keep semantic green/red for LIVE/DIE & Check Live */
+/* Semantic LIVE / DIE buttons */
 .btn-check, .out-btn.live {
+  border-radius: 999px !important;
   background: #16a34a !important;
   color: #ffffff !important;
-  border-color: #16a34a !important;
-  box-shadow: none !important;
+  border: 1.5px solid #16a34a !important;
 }
 .btn-stop, .out-btn.die {
-  background: #dc2626 !important;
+  border-radius: 999px !important;
+  background: #e11d48 !important;
   color: #ffffff !important;
-  border-color: #dc2626 !important;
-  box-shadow: none !important;
+  border: 1.5px solid #e11d48 !important;
 }
 
-/* Clean secondary buttons & inputs */
-.btn, .btn-glass, .btn-filter, .btn-clear, .mini-btn, .pill-btn, .icon-btn,
-.nav-link, .nav-drop-btn, .mode-tab, .chip, .note-tab {
-  box-shadow: none !important;
-}
-.nav-link.active, .mode-tab.active, .note-tab.active {
-  background: var(--accent-soft) !important;
-  border-color: var(--border-strong) !important;
-  color: var(--text) !important;
-}
-
+/* Clean inputs & focus ring (#ff5fa8) */
 textarea, input[type="text"], input[type="password"], input[type="number"], select,
 .input-area, .out-area, .email-input {
   background: var(--bg) !important;
-  border: 1px solid var(--border) !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 14px !important;
   color: var(--text) !important;
   box-shadow: none !important;
 }
-textarea:focus, input:focus, select:focus {
-  border-color: var(--text) !important;
+textarea:focus, input:focus, select:focus, :focus-visible {
+  border-color: #ff5fa8 !important;
+  outline: 2px solid rgba(255, 95, 168, 0.25) !important;
+  outline-offset: 1px !important;
   box-shadow: none !important;
 }
 
-/* Clean contact bar & dropdown */
 .contact-bar {
   background: var(--surface) !important;
-  border: 1px solid var(--border) !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 20px !important;
 }
 .nav-drop-menu, .dropdown-menu {
-  background: var(--surface) !important;
-  border: 1px solid var(--border-strong) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+  background: var(--bg) !important;
+  border: 1.5px solid var(--border-strong) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 10px 28px rgba(29, 26, 74, 0.14) !important;
 }
 
-/* Minimalist floating contact bubble */
+/* Sakuga floating contact bubble */
 .cs-fab-btn {
-  background: var(--text) !important;
-  color: var(--bg) !important;
-  border: 1px solid var(--border-strong) !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
+  background: #ff5fa8 !important;
+  color: #ffffff !important;
+  border: 2px solid var(--bg) !important;
+  box-shadow: 0 6px 20px rgba(255, 95, 168, 0.35) !important;
   animation: none !important;
 }
 .cs-fab-menu {
-  background: var(--surface) !important;
-  border: 1px solid var(--border-strong) !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important;
-}
-.cs-fab-hdr {
-  color: var(--text) !important;
-}
-.cs-fab-item, .cs-fab-item.tele {
   background: var(--bg) !important;
-  border: 1px solid var(--border) !important;
+  border: 1.5px solid var(--border-strong) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 12px 32px rgba(29, 26, 74, 0.18) !important;
+}
+.cs-fab-hdr { color: #ff5fa8 !important; }
+.cs-fab-item, .cs-fab-item.tele {
+  background: var(--surface) !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 12px !important;
   color: var(--text) !important;
+}
+.cs-fab-item:hover {
+  border-color: #ff5fa8 !important;
 }

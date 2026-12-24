@@ -63,7 +63,36 @@ def add_cors(resp):
     return resp
 
 
+IG_DIRECT_URL = "https://i.instagram.com/api/v1/users/web_profile_info/?username="
+
+
 def check_one(username: str, proxies_list: list[str]) -> dict:
+    # 1. Fast direct Instagram check via residential proxy (~0.2-0.4s)
+    if proxies_list:
+        for _ in range(2):
+            px = random.choice(proxies_list)
+            proxy_cfg = {"http": px, "https": px}
+            try:
+                r = _SESSION.get(
+                    IG_DIRECT_URL + username,
+                    headers={
+                        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+                        "x-ig-app-id": "936619743392459",
+                        "Accept": "*/*",
+                    },
+                    proxies=proxy_cfg,
+                    timeout=5,
+                )
+                if r.status_code == 404:
+                    return {"username": username, "status": "die"}
+                if r.status_code == 200:
+                    d = r.json() if r.content else {}
+                    usr = (d.get("data") or {}).get("user")
+                    return {"username": username, "status": "live" if usr else "die"}
+            except Exception:
+                continue
+
+    # 2. Automatic fallback to tools.dvpro.vn via proxy
     attempts = 2 if proxies_list else 1
     for _ in range(attempts):
         proxy_cfg = None
