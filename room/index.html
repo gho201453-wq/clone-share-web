@@ -1,68 +1,82 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="dark">
+<html lang="vi" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="referrer" content="no-referrer" />
-<title>Phòng Chat Bí Mật & Gọi Video P2P — ledinhlinh.cv</title>
-<meta name="description" content="Phòng chat bí mật tự hủy, gọi thoại và gọi video trực tiếp P2P, nhãn dán tấu hài, tùy chỉnh hình nền — không cần đăng nhập.">
+<title>CLONE SHARE · Phòng Chat & Gọi Video P2P</title>
+<meta name="description" content="CLONE SHARE · Phòng Chat bí mật tự hủy, gọi thoại và gọi video trực tiếp P2P, nhãn dán tấu hài, tùy chỉnh hình nền — không cần đăng nhập.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/mobile-fix.css">
 <style>
   :root {
-    --bg: #F3F5FA;
-    --shell-bg: rgba(255, 255, 255, 0.72);
-    --sidebar-bg: rgba(255, 255, 255, 0.82);
+    --rail-bg: #0068FF;
+    --rail-hover: rgba(255, 255, 255, 0.16);
+    --rail-active: rgba(255, 255, 255, 0.24);
+    --sidebar-bg: #FFFFFF;
+    --header-bg: #FFFFFF;
+    --composer-bg: #FFFFFF;
+    --canvas-bg: #E2E9F1;
     --surface: #FFFFFF;
-    --surface-subtle: rgba(241, 245, 249, 0.85);
-    --surface-hover: rgba(226, 232, 240, 0.7);
-    --border: rgba(15, 23, 42, 0.08);
-    --border-strong: rgba(15, 23, 42, 0.14);
-    --text: #0F172A;
-    --text-muted: #64748B;
-    --accent: #0084FF;
-    --accent-2: #6366F1;
-    --accent-3: #8B5CF6;
-    --me-gradient: linear-gradient(135deg, #0084FF 0%, #5B5FEF 55%, #8B5CF6 100%);
-    --other-bubble-bg: rgba(255, 255, 255, 0.88);
-    --other-bubble-border: rgba(15, 23, 42, 0.08);
-    --danger: #EF4444;
-    --danger-bg: rgba(239, 68, 68, 0.1);
+    --surface-subtle: #F3F5F8;
+    --surface-hover: #EBEEF2;
+    --border: #E5E7EB;
+    --border-light: #EAEDF0;
+    --text: #081C36;
+    --text-muted: #7589A3;
+    --accent: #0068FF;
+    --accent-hover: #0054D1;
+    --room-active-bg: #E5EFFF;
+    --me-bubble-bg: #E5EFFF;
+    --me-bubble-border: #C8DEFF;
+    --me-bubble-text: #081C36;
+    --me-meta: #5E7694;
+    --other-bubble-bg: #FFFFFF;
+    --other-bubble-border: rgba(8, 28, 54, 0.06);
+    --other-bubble-text: #081C36;
+    --danger: #E53935;
+    --danger-bg: rgba(229, 57, 53, 0.1);
     --success: #10B981;
     --success-bg: rgba(16, 185, 129, 0.12);
-    --shadow-shell: 0 24px 60px -18px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
-    --shadow-lg: 0 24px 56px -16px rgba(15, 23, 42, 0.28);
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --shadow-sm: 0 1px 2px rgba(8, 28, 54, 0.06);
+    --shadow-lg: 0 20px 48px -12px rgba(8, 28, 54, 0.22);
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-    --aurora-1: rgba(56, 189, 248, 0.32);
-    --aurora-2: rgba(139, 92, 246, 0.26);
-    --aurora-3: rgba(244, 114, 182, 0.22);
   }
 
   [data-theme="dark"] {
-    --bg: #070B14;
-    --shell-bg: rgba(13, 19, 34, 0.74);
-    --sidebar-bg: rgba(15, 23, 42, 0.78);
-    --surface: #111827;
-    --surface-subtle: rgba(30, 41, 59, 0.72);
-    --surface-hover: rgba(51, 65, 85, 0.75);
-    --border: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.15);
-    --text: #F8FAFC;
+    --rail-bg: #0054D1;
+    --rail-hover: rgba(255, 255, 255, 0.14);
+    --rail-active: rgba(255, 255, 255, 0.22);
+    --sidebar-bg: #181A20;
+    --header-bg: #181A20;
+    --composer-bg: #181A20;
+    --canvas-bg: #0E1117;
+    --surface: #1E222B;
+    --surface-subtle: #232732;
+    --surface-hover: #2C313E;
+    --border: #2A2F3B;
+    --border-light: #252A35;
+    --text: #F1F5F9;
     --text-muted: #94A3B8;
-    --other-bubble-bg: rgba(30, 41, 59, 0.84);
-    --other-bubble-border: rgba(255, 255, 255, 0.1);
+    --accent: #3B82F6;
+    --accent-hover: #2563EB;
+    --room-active-bg: #1E2D45;
+    --me-bubble-bg: #1E3A5F;
+    --me-bubble-border: rgba(59, 130, 246, 0.35);
+    --me-bubble-text: #F1F5F9;
+    --me-meta: #93C5FD;
+    --other-bubble-bg: #1E222B;
+    --other-bubble-border: rgba(255, 255, 255, 0.07);
+    --other-bubble-text: #F1F5F9;
     --danger: #F87171;
-    --danger-bg: rgba(239, 68, 68, 0.14);
+    --danger-bg: rgba(239, 68, 68, 0.15);
     --success: #34D399;
     --success-bg: rgba(16, 185, 129, 0.15);
-    --shadow-shell: 0 30px 70px -20px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.07) inset;
-    --shadow-lg: 0 28px 64px -16px rgba(0, 0, 0, 0.65);
-    --aurora-1: rgba(14, 165, 233, 0.22);
-    --aurora-2: rgba(99, 102, 241, 0.24);
-    --aurora-3: rgba(236, 72, 153, 0.18);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 24px 56px -12px rgba(0, 0, 0, 0.65);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -74,66 +88,13 @@
 
   body {
     font-family: var(--font-sans);
-    background: var(--bg);
+    background: var(--canvas-bg);
     color: var(--text);
     -webkit-font-smoothing: antialiased;
-    position: relative;
-    transition: background 0.3s ease, color 0.3s ease;
+    transition: background 0.2s ease, color 0.2s ease;
   }
 
-  /* Ambient Soft Aurora */
-  .aurora-bg {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-  }
-  .aurora-orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(85px);
-    opacity: 0.9;
-    will-change: transform;
-  }
-  .aurora-orb.a1 {
-    width: 520px;
-    height: 520px;
-    top: -160px;
-    left: -120px;
-    background: var(--aurora-1);
-    animation: auroraDrift1 16s ease-in-out infinite alternate;
-  }
-  .aurora-orb.a2 {
-    width: 560px;
-    height: 560px;
-    bottom: -180px;
-    right: -120px;
-    background: var(--aurora-2);
-    animation: auroraDrift2 20s ease-in-out infinite alternate;
-  }
-  .aurora-orb.a3 {
-    width: 420px;
-    height: 420px;
-    top: 38%;
-    left: 42%;
-    background: var(--aurora-3);
-    animation: auroraDrift3 18s ease-in-out infinite alternate;
-  }
-  @keyframes auroraDrift1 {
-    0% { transform: translate3d(0, 0, 0) scale(1); }
-    100% { transform: translate3d(70px, 50px, 0) scale(1.12); }
-  }
-  @keyframes auroraDrift2 {
-    0% { transform: translate3d(0, 0, 0) scale(1); }
-    100% { transform: translate3d(-80px, -45px, 0) scale(1.15); }
-  }
-  @keyframes auroraDrift3 {
-    0% { transform: translate3d(-40px, -20px, 0) scale(0.95); }
-    100% { transform: translate3d(45px, 35px, 0) scale(1.08); }
-  }
-
-  /* FX Layers (60fps, pointer-events: none) */
+  /* FX Layers */
   #fxCanvas {
     position: fixed;
     inset: 0;
@@ -151,325 +112,420 @@
   }
   .floating-emoji {
     position: fixed;
-    bottom: 84px;
+    bottom: 92px;
     font-size: 30px;
     line-height: 1;
     user-select: none;
     pointer-events: none;
     will-change: transform, opacity;
-    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.22));
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.18));
     animation: floatUpSway var(--dur, 2.2s) cubic-bezier(0.22, 0.72, 0.36, 1) forwards;
   }
   @keyframes floatUpSway {
-    0% {
-      opacity: 0;
-      transform: translate3d(0, 12px, 0) scale(0.45) rotate(0deg);
-    }
-    14% {
-      opacity: 1;
-      transform: translate3d(calc(var(--sway, 22px) * 0.5), -50px, 0) scale(1.15) rotate(var(--rot1, -8deg));
-    }
-    45% {
-      opacity: 0.95;
-      transform: translate3d(calc(var(--sway, 22px) * -0.7), -180px, 0) scale(1.02) rotate(var(--rot2, 10deg));
-    }
-    78% {
-      opacity: 0.72;
-      transform: translate3d(calc(var(--sway, 22px) * 0.6), -320px, 0) scale(0.92) rotate(var(--rot1, -6deg));
-    }
-    100% {
-      opacity: 0;
-      transform: translate3d(calc(var(--sway, 22px) * -0.3), -440px, 0) scale(0.6) rotate(var(--rot2, 8deg));
-    }
+    0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.45) rotate(0deg); }
+    14% { opacity: 1; transform: translate3d(calc(var(--sway, 22px) * 0.5), -50px, 0) scale(1.15) rotate(var(--rot1, -8deg)); }
+    45% { opacity: 0.95; transform: translate3d(calc(var(--sway, 22px) * -0.7), -180px, 0) scale(1.02) rotate(var(--rot2, 10deg)); }
+    78% { opacity: 0.72; transform: translate3d(calc(var(--sway, 22px) * 0.6), -320px, 0) scale(0.92) rotate(var(--rot1, -6deg)); }
+    100% { opacity: 0; transform: translate3d(calc(var(--sway, 22px) * -0.3), -440px, 0) scale(0.6) rotate(var(--rot2, 8deg)); }
   }
 
-  /* Pro 2-Column App Shell */
-  .app-shell {
-    position: relative;
-    z-index: 1;
+  /* =========================================================
+     3-PANEL WORKSPACE LAYOUT (64px Rail | 300px List | 1fr Chat)
+     ========================================================= */
+  .workspace {
     width: 100%;
     height: 100dvh;
-    max-width: 1440px;
-    margin: 0 auto;
-    padding: 14px;
     display: grid;
-    grid-template-columns: 280px 1fr;
-    gap: 14px;
+    grid-template-columns: 64px 300px 1fr;
+    overflow: hidden;
+    position: relative;
   }
 
-  /* Left Sidebar */
-  .sidebar {
-    background: var(--sidebar-bg);
-    backdrop-filter: blur(22px) saturate(160%);
-    -webkit-backdrop-filter: blur(22px) saturate(160%);
-    border: 1px solid var(--border);
-    border-radius: 22px;
-    box-shadow: var(--shadow-shell);
+  /* PANEL 1: Leftmost Blue Icon Rail (64px, #0068FF) */
+  .icon-rail {
+    background: var(--rail-bg);
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-    min-height: 0;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0 12px;
+    z-index: 30;
+    user-select: none;
   }
-  .sidebar-top {
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--border);
+  .rail-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+  }
+  .rail-avatar-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.72);
+    background: linear-gradient(135deg, #38BDF8, #1D4ED8);
+    color: #FFFFFF;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    transition: transform 0.15s ease, border-color 0.15s ease;
+    position: relative;
+  }
+  .rail-avatar-btn:hover { transform: scale(1.06); border-color: #FFFFFF; }
+  .rail-avatar-online {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #22C55E;
+    border: 2px solid var(--rail-bg);
+  }
+
+  .rail-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: #FFFFFF;
+    font-size: 21px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    position: relative;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .rail-btn:hover { background: var(--rail-hover); }
+  .rail-btn:active { transform: scale(0.93); }
+  .rail-btn.active { background: var(--rail-active); }
+  .rail-btn.active::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 12px;
+    bottom: 12px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: #FFFFFF;
+  }
+  .rail-btn.muted { opacity: 0.6; }
+  .rail-status-dot {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #FBBF24;
+    border: 1.5px solid var(--rail-bg);
+  }
+  .rail-status-dot.ready { background: #22C55E; }
+  .rail-status-dot.denied { background: #EF4444; }
+
+  /* PANEL 2: Middle Room List Sidebar (300px) */
+  .rooms-sidebar {
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    z-index: 20;
+  }
+  .sidebar-brand-bar {
+    padding: 14px 14px 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
   }
-  .brand-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    color: var(--text);
-    font-weight: 800;
+  .brand-title {
     font-size: 13.5px;
+    font-weight: 800;
     letter-spacing: -0.01em;
-    transition: opacity 0.15s;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
-  .brand-link:hover { opacity: 0.78; }
-  .brand-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 4px rgba(0, 132, 255, 0.2);
-  }
-  .sidebar-close-btn {
+  .sidebar-close-mobile {
     display: none;
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
     border: 1px solid var(--border);
     background: var(--surface-subtle);
     color: var(--text);
-    font-size: 15px;
+    font-size: 14px;
     cursor: pointer;
     align-items: center;
     justify-content: center;
   }
 
-  .sidebar-scroll {
-    flex: 1;
-    overflow-y: auto;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .sidebar-scroll::-webkit-scrollbar { width: 5px; }
-  .sidebar-scroll::-webkit-scrollbar-thumb {
-    background: var(--border-strong);
-    border-radius: 99px;
-  }
-
-  .room-card {
-    background: var(--surface-subtle);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 13px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .room-card-head {
+  .search-join-bar {
+    padding: 4px 12px 12px;
+    border-bottom: 1px solid var(--border-light);
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .room-card-label {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-muted);
-  }
-  .room-badge {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    font-weight: 700;
-    color: #38BDF8;
-    background: rgba(0, 132, 255, 0.14);
-    border: 1px solid rgba(56, 189, 248, 0.28);
-    padding: 4px 10px;
-    border-radius: 9px;
-    letter-spacing: 0.02em;
-  }
-  [data-theme="light"] .room-badge {
-    color: #0071E3;
-    background: rgba(0, 113, 227, 0.1);
-    border-color: rgba(0, 113, 227, 0.22);
-  }
-
-  .join-row {
-    display: flex;
     gap: 6px;
   }
-  .side-input, .side-select {
+  .search-input-wrap {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    font-size: 13px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  .search-input {
     width: 100%;
-    border: 1px solid var(--border-strong);
+    height: 34px;
+    border: 1px solid transparent;
+    background: var(--surface-subtle);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 0 10px 0 30px;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .search-input:focus {
     background: var(--surface);
+    border-color: var(--accent);
+  }
+  .mini-btn {
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
     color: var(--text);
     font-family: var(--font-sans);
     font-size: 12.5px;
     font-weight: 600;
-    padding: 8px 10px;
-    border-radius: 10px;
-    outline: none;
-    transition: border-color 0.15s, box-shadow 0.15s;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
   }
-  .side-input.mono { font-family: var(--font-mono); }
-  .side-input:focus, .side-select:focus {
+  .mini-btn:hover { background: var(--surface-hover); }
+  .mini-btn.primary {
+    background: var(--accent);
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(0, 132, 255, 0.18);
+    color: #FFFFFF;
+    width: 34px;
+    padding: 0;
+    font-size: 18px;
+    font-weight: 700;
   }
+  .mini-btn.primary:hover { background: var(--accent-hover); }
 
-  .side-field {
+  .recent-rooms-head {
+    padding: 10px 14px 6px;
     display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-  .side-field label {
+    align-items: center;
+    justify-content: space-between;
     font-size: 11.5px;
     font-weight: 700;
     color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .recent-rooms-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 2px 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .recent-rooms-list::-webkit-scrollbar { width: 5px; }
+  .recent-rooms-list::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 99px;
+  }
+
+  .room-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.14s ease;
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    color: inherit;
+    font-family: var(--font-sans);
+  }
+  .room-item:hover { background: var(--surface-subtle); }
+  .room-item.active { background: var(--room-active-bg); }
+  .room-item-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 800;
+    color: #FFFFFF;
+    flex-shrink: 0;
+  }
+  .room-item-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .room-item-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 2px;
   }
-  .ttl-mini {
-    font-size: 10.5px;
-    font-weight: 600;
-    color: var(--success);
-  }
-
-  .btn {
-    appearance: none;
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
+  .room-item-id {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-weight: 700;
     color: var(--text);
-    font-family: var(--font-sans);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .room-item-time {
+    font-size: 11px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .room-item-preview {
     font-size: 12.5px;
-    font-weight: 600;
-    padding: 8px 12px;
-    border-radius: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .room-item-del {
+    opacity: 0;
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: none;
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 12px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    white-space: nowrap;
-    transition: background 0.15s, border-color 0.15s, transform 0.1s, box-shadow 0.15s;
+    box-shadow: var(--shadow-sm);
+    transition: opacity 0.14s, color 0.14s, background 0.14s;
   }
-  .btn:hover { background: var(--surface-hover); }
-  .btn:active { transform: scale(0.97); }
-  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .room-item:hover .room-item-del { opacity: 1; }
+  .room-item-del:hover { color: var(--danger); background: var(--danger-bg); }
 
-  .btn-primary {
-    background: var(--me-gradient);
-    border-color: transparent;
-    color: #FFFFFF;
-    box-shadow: 0 6px 18px -6px rgba(99, 102, 241, 0.65);
-  }
-  .btn-primary:hover {
-    filter: brightness(1.07);
-    background: var(--me-gradient);
-  }
-
-  .btn-soft {
-    background: var(--surface-subtle);
-    border-color: var(--border);
-  }
-  .btn-danger {
-    color: var(--danger);
-    border-color: rgba(239, 68, 68, 0.28);
-    background: var(--danger-bg);
-  }
-  .btn-danger:hover {
-    background: rgba(239, 68, 68, 0.2);
-  }
-
-  .perm-pill {
-    width: 100%;
-    justify-content: flex-start;
-    border: 1px solid rgba(0, 132, 255, 0.26);
-    background: rgba(0, 132, 255, 0.1);
-    color: #38BDF8;
-  }
-  [data-theme="light"] .perm-pill { color: #0071E3; }
-  .perm-pill.ready {
-    background: var(--success-bg);
-    border-color: rgba(16, 185, 129, 0.32);
-    color: var(--success);
-  }
-  .perm-pill.denied {
-    background: var(--danger-bg);
-    border-color: rgba(239, 68, 68, 0.32);
-    color: var(--danger);
-  }
-
-  .side-actions-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 7px;
-  }
-  .side-stack {
+  /* Sidebar Compact Bottom Settings */
+  .sidebar-bottom {
+    padding: 10px 12px 12px;
+    border-top: 1px solid var(--border);
+    background: var(--sidebar-bg);
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 8px;
   }
-
-  .sidebar-footer {
-    padding: 11px 14px;
-    border-top: 1px solid var(--border);
-    font-size: 11px;
-    color: var(--text-muted);
+  .compact-field {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
+  }
+  .compact-field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .compact-input, .compact-select {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 0 9px;
+    border-radius: 7px;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .compact-input:focus, .compact-select:focus {
+    background: var(--surface);
+    border-color: var(--accent);
   }
 
-  /* Right Chat Stage */
+  /* PANEL 3: Right Main Chat Stage (1fr) */
   .chat-stage {
-    background: var(--shell-bg);
-    backdrop-filter: blur(22px) saturate(160%);
-    -webkit-backdrop-filter: blur(22px) saturate(160%);
-    border: 1px solid var(--border);
-    border-radius: 22px;
-    box-shadow: var(--shadow-shell);
+    background: var(--canvas-bg);
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-    position: relative;
     min-height: 0;
+    position: relative;
+    overflow: hidden;
   }
 
-  /* Sleek Glass Chat Header */
+  /* Chat Header (64px) */
   .chat-header {
-    padding: 12px 16px;
-    background: var(--sidebar-bg);
+    height: 64px;
+    padding: 0 16px;
+    background: var(--header-bg);
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+    flex-shrink: 0;
     z-index: 10;
   }
   .chat-header-left {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 11px;
     min-width: 0;
   }
-  .menu-toggle-btn {
+  .mobile-menu-btn {
     display: none;
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-    border: 1px solid var(--border-strong);
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
     background: var(--surface-subtle);
     color: var(--text);
     font-size: 17px;
@@ -478,42 +534,36 @@
     justify-content: center;
     flex-shrink: 0;
   }
-  .room-avatar-orb {
-    width: 40px;
-    height: 40px;
-    border-radius: 14px;
-    background: var(--me-gradient);
+  .header-room-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0068FF, #38BDF8);
     color: #FFFFFF;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
+    font-size: 16px;
+    font-weight: 800;
     flex-shrink: 0;
-    box-shadow: 0 8px 20px -6px rgba(99, 102, 241, 0.65);
   }
-  .chat-title-meta {
+  .header-title-wrap {
     min-width: 0;
   }
-  .chat-title-row {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-  .chat-title-row h1 {
+  .header-room-title {
     font-size: 15.5px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
+    font-weight: 700;
+    color: var(--text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .online-sub {
+  .header-room-sub {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 11.5px;
+    font-size: 12px;
     color: var(--text-muted);
-    font-weight: 500;
     margin-top: 2px;
   }
   .live-dot {
@@ -521,182 +571,123 @@
     height: 8px;
     border-radius: 50%;
     background: #10B981;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
-    animation: pulseLive 2s infinite;
     flex-shrink: 0;
   }
-  @keyframes pulseLive {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.5; transform: scale(0.82); }
-  }
 
-  .chat-header-actions {
+  .header-actions {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     flex-shrink: 0;
   }
-  .call-glow-btn {
-    border: none;
-    border-radius: 12px;
-    padding: 8px 13px;
-    font-family: var(--font-sans);
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: #FFFFFF;
-    transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
-  }
-  .call-glow-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
-  .call-glow-btn:active { transform: scale(0.96); }
-  .call-glow-btn.voice {
-    background: linear-gradient(135deg, #10B981, #059669);
-    box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.65);
-  }
-  .call-glow-btn.video {
-    background: linear-gradient(135deg, #0084FF, #6366F1);
-    box-shadow: 0 8px 20px -6px rgba(99, 102, 241, 0.68);
-  }
-  .icon-pill-btn {
-    width: 36px;
+  .hdr-icon-btn {
     height: 36px;
-    border-radius: 11px;
-    border: 1px solid var(--border-strong);
-    background: var(--surface-subtle);
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
     color: var(--text);
-    font-size: 15px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    transition: background 0.15s, transform 0.1s;
+    gap: 5px;
+    transition: background 0.14s, color 0.14s;
   }
-  .icon-pill-btn:hover { background: var(--surface-hover); }
-  .icon-pill-btn:active { transform: scale(0.94); }
-  .icon-pill-btn.muted { opacity: 0.55; }
+  .hdr-icon-btn:hover { background: var(--surface-subtle); }
+  .hdr-icon-btn.danger:hover { background: var(--danger-bg); color: var(--danger); }
+  .hdr-icon-btn .ic { font-size: 16px; line-height: 1; }
 
-  /* Message Feed */
+  /* Chat Feed */
   .messages-box {
     flex: 1;
     overflow-y: auto;
-    padding: 18px 20px 14px;
+    padding: 18px 20px 16px;
     display: flex;
     flex-direction: column;
-    gap: 13px;
-    background: transparent;
+    gap: 12px;
+    background-color: var(--canvas-bg);
     background-size: cover;
     background-position: center;
     scroll-behavior: smooth;
-    transition: background 0.28s ease;
+    transition: background-color 0.2s ease;
   }
   .messages-box::-webkit-scrollbar { width: 6px; }
   .messages-box::-webkit-scrollbar-thumb {
-    background: var(--border-strong);
+    background: rgba(117, 137, 163, 0.35);
     border-radius: 99px;
   }
 
-  /* 6 Wallpaper Presets + Custom */
-  .messages-box.wp-silver {
-    background: linear-gradient(180deg, rgba(248, 250, 252, 0.55) 0%, rgba(226, 232, 240, 0.45) 100%);
-  }
-  [data-theme="dark"] .messages-box.wp-silver {
-    background: linear-gradient(180deg, rgba(15, 23, 42, 0.35) 0%, rgba(15, 23, 42, 0.6) 100%);
-  }
-  .messages-box.wp-sky {
-    background: linear-gradient(135deg, #E0F2FE 0%, #EDE9FE 55%, #FCE7F3 100%);
-  }
-  .messages-box.wp-sky .msg-meta { color: #475569; }
-  .messages-box.wp-sky .msg-author { color: #1E293B; }
-  .messages-box.wp-midnight {
-    background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 55%, #312E81 100%);
-  }
-  .messages-box.wp-midnight .msg-meta { color: rgba(255, 255, 255, 0.72); }
-  .messages-box.wp-midnight .msg-author { color: #E2E8F0; }
-  .messages-box.wp-sunset {
-    background: linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 50%, #FEF3C7 100%);
-  }
-  .messages-box.wp-sunset .msg-meta { color: #64748B; }
-  .messages-box.wp-sunset .msg-author { color: #1E293B; }
-  .messages-box.wp-emerald {
-    background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 50%, #E0F2FE 100%);
-  }
-  .messages-box.wp-emerald .msg-meta { color: #475569; }
-  .messages-box.wp-emerald .msg-author { color: #0F172A; }
+  /* Wallpapers */
+  .messages-box.wp-default { background-color: var(--canvas-bg); }
+  .messages-box.wp-sky { background: linear-gradient(135deg, #E0F2FE 0%, #EDE9FE 55%, #FCE7F3 100%); }
+  .messages-box.wp-midnight { background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 55%, #312E81 100%); }
+  .messages-box.wp-sunset { background: linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 50%, #FEF3C7 100%); }
+  .messages-box.wp-emerald { background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 50%, #E0F2FE 100%); }
   .messages-box.wp-grid {
-    background-color: rgba(248, 250, 252, 0.65);
+    background-color: #EDF2F7;
     background-image:
-      linear-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+      linear-gradient(rgba(8, 28, 54, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(8, 28, 54, 0.05) 1px, transparent 1px);
     background-size: 24px 24px;
   }
   [data-theme="dark"] .messages-box.wp-grid {
-    background-color: rgba(15, 23, 42, 0.55);
+    background-color: #0E1117;
     background-image:
-      linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
   }
   .messages-box.wp-custom {
     background-size: cover;
     background-position: center;
   }
-  .messages-box.wp-custom .msg-meta {
-    background: rgba(15, 23, 42, 0.52);
-    color: #FFFFFF;
-    padding: 2px 8px;
-    border-radius: 999px;
-    backdrop-filter: blur(8px);
-  }
-  .messages-box.wp-custom .msg-author { color: #FFFFFF; }
 
   .empty-state {
     margin: auto;
     text-align: center;
-    max-width: 370px;
-    padding: 28px 22px;
+    max-width: 360px;
+    padding: 24px 20px;
     color: var(--text-muted);
-    background: var(--sidebar-bg);
-    backdrop-filter: blur(14px);
-    border-radius: 22px;
+    background: var(--surface);
+    border-radius: 14px;
     border: 1px solid var(--border);
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--shadow-sm);
   }
   .empty-icon {
-    width: 52px;
-    height: 52px;
-    border-radius: 16px;
-    background: var(--me-gradient);
-    color: #FFFFFF;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--room-active-bg);
+    color: var(--accent);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 24px;
-    margin-bottom: 12px;
-    box-shadow: 0 10px 24px -8px rgba(99, 102, 241, 0.7);
+    font-size: 22px;
+    margin-bottom: 10px;
   }
   .empty-state h2 {
-    font-size: 16px;
-    font-weight: 800;
+    font-size: 15px;
+    font-weight: 700;
     color: var(--text);
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
   .empty-state p {
     font-size: 13px;
-    line-height: 1.55;
+    line-height: 1.5;
   }
 
-  /* Message Rows & Avatars */
+  /* Message Bubbles */
   .msg-row {
     display: flex;
-    align-items: flex-end;
-    gap: 9px;
-    max-width: 80%;
-    animation: bubblePop 0.28s cubic-bezier(0.22, 1.25, 0.36, 1);
+    align-items: flex-start;
+    gap: 8px;
+    max-width: 74%;
+    animation: bubblePop 0.24s cubic-bezier(0.22, 1.2, 0.36, 1);
   }
   @keyframes bubblePop {
-    0% { opacity: 0; transform: translateY(10px) scale(0.94); }
+    0% { opacity: 0; transform: translateY(8px) scale(0.96); }
     100% { opacity: 1; transform: translateY(0) scale(1); }
   }
   .msg-row.me {
@@ -712,8 +703,8 @@
   }
 
   .msg-avatar {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -722,86 +713,87 @@
     font-weight: 800;
     color: #FFFFFF;
     flex-shrink: 0;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-    border: 2px solid rgba(255, 255, 255, 0.25);
     user-select: none;
+    box-shadow: var(--shadow-sm);
   }
-  .msg-col {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-  }
-  .msg-row.me .msg-col { align-items: flex-end; }
-  .msg-row.other .msg-col { align-items: flex-start; }
-
   .msg-system-pill {
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--text-muted);
-    background: var(--sidebar-bg);
+    background: var(--surface);
     border: 1px solid var(--border);
-    padding: 5px 14px;
+    padding: 4px 12px;
     border-radius: 999px;
-    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-sm);
   }
-
-  .msg-meta {
-    font-size: 11px;
-    color: var(--text-muted);
-    padding: 0 4px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .msg-author { font-weight: 700; color: var(--text); }
 
   .msg-bubble {
-    padding: 10px 15px;
-    border-radius: 20px;
+    padding: 9px 12px 7px;
+    border-radius: 10px;
     font-size: 14px;
-    line-height: 1.5;
+    line-height: 1.48;
     word-break: break-word;
     white-space: pre-wrap;
+    box-shadow: var(--shadow-sm);
+    min-width: 84px;
   }
   .msg-row.me .msg-bubble {
-    background: var(--me-gradient);
-    color: #FFFFFF;
-    border-bottom-right-radius: 6px;
-    box-shadow: 0 8px 22px -8px rgba(99, 102, 241, 0.65);
+    background: var(--me-bubble-bg);
+    color: var(--me-bubble-text);
+    border: 1px solid var(--me-bubble-border);
   }
   .msg-row.other .msg-bubble {
     background: var(--other-bubble-bg);
-    color: var(--text);
+    color: var(--other-bubble-text);
     border: 1px solid var(--other-bubble-border);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom-left-radius: 6px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
   }
+  .msg-sender-name {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+  .msg-foot {
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    font-size: 10.5px;
+    color: var(--text-muted);
+    user-select: none;
+  }
+  .msg-row.me .msg-foot { color: var(--me-meta); }
 
-  /* Large Animated Meme Sticker Cards */
+  /* Large Meme Sticker Bubbles */
+  .msg-sticker-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .msg-row.me .msg-sticker-wrap { align-items: flex-end; }
+  .msg-row.other .msg-sticker-wrap { align-items: flex-start; }
   .msg-sticker {
     display: inline-flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 5px;
-    min-width: 158px;
-    padding: 16px 20px;
-    border-radius: 22px;
+    min-width: 152px;
+    padding: 15px 18px;
+    border-radius: 16px;
     background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
     border: 2px solid #FB923C;
-    box-shadow: 0 12px 28px -8px rgba(249, 115, 22, 0.42);
+    box-shadow: 0 8px 20px -6px rgba(249, 115, 22, 0.35);
     text-align: center;
     user-select: none;
-    transition: transform 0.18s ease;
+    transition: transform 0.16s ease;
   }
-  .msg-sticker:hover { transform: scale(1.04) rotate(-1deg); }
+  .msg-sticker:hover { transform: scale(1.04); }
   .msg-row.me .msg-sticker {
-    background: linear-gradient(135deg, #EEF2FF 0%, #DDD6FE 100%);
-    border-color: #818CF8;
-    box-shadow: 0 12px 28px -8px rgba(99, 102, 241, 0.45);
+    background: linear-gradient(135deg, #E5EFFF 0%, #DBEAFE 100%);
+    border-color: #60A5FA;
+    box-shadow: 0 8px 20px -6px rgba(0, 104, 255, 0.28);
   }
   .msg-sticker-emoji {
     font-size: 44px;
@@ -814,29 +806,39 @@
     75% { transform: rotate(6deg) scale(1.06); }
   }
   .msg-sticker-label {
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 900;
-    letter-spacing: 0.04em;
-    color: #0F172A;
+    letter-spacing: 0.03em;
+    color: #081C36;
     text-transform: uppercase;
+  }
+  .msg-sticker-time {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.72);
+    padding: 1px 7px;
+    border-radius: 99px;
+  }
+  [data-theme="dark"] .msg-sticker-time {
+    background: rgba(24, 26, 32, 0.75);
   }
 
   /* Emoji & Sticker Picker Popup */
   .picker-popup {
     display: none;
     position: absolute;
-    left: 16px;
-    right: 16px;
-    bottom: 76px;
-    max-width: 440px;
+    left: 14px;
+    bottom: 102px;
+    width: 390px;
+    max-width: calc(100% - 28px);
     background: var(--surface);
-    border: 1px solid var(--border-strong);
-    border-radius: 18px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
     box-shadow: var(--shadow-lg);
     z-index: 30;
     overflow: hidden;
   }
-  .picker-popup.show { display: block; animation: bubblePop 0.18s ease; }
+  .picker-popup.show { display: block; animation: bubblePop 0.16s ease; }
   .picker-tabs {
     display: flex;
     border-bottom: 1px solid var(--border);
@@ -846,13 +848,12 @@
     flex: 1;
     border: none;
     background: transparent;
-    padding: 11px 12px;
+    padding: 10px 12px;
     font-family: var(--font-sans);
     font-size: 12.5px;
     font-weight: 700;
     color: var(--text-muted);
     cursor: pointer;
-    transition: background 0.15s, color 0.15s;
   }
   .picker-tab.active {
     background: var(--surface);
@@ -860,26 +861,25 @@
     box-shadow: inset 0 -2px 0 var(--accent);
   }
   .picker-body {
-    max-height: 256px;
+    max-height: 248px;
     overflow-y: auto;
     padding: 10px;
   }
   .emoji-grid {
     display: grid;
     grid-template-columns: repeat(8, 1fr);
-    gap: 4px;
+    gap: 3px;
   }
   .emoji-item {
     border: none;
     background: transparent;
     font-size: 21px;
     padding: 6px;
-    border-radius: 10px;
+    border-radius: 8px;
     cursor: pointer;
     transition: background 0.12s, transform 0.12s;
   }
-  .emoji-item:hover { background: var(--surface-hover); transform: scale(1.18); }
-
+  .emoji-item:hover { background: var(--surface-hover); transform: scale(1.16); }
   .sticker-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -887,111 +887,138 @@
   }
   .sticker-card {
     border: 1.5px solid rgba(0, 0, 0, 0.08);
-    border-radius: 14px;
-    padding: 11px 8px;
+    border-radius: 12px;
+    padding: 10px 8px;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 4px;
     font-family: var(--font-sans);
-    transition: transform 0.14s ease, box-shadow 0.14s ease;
+    transition: transform 0.14s ease;
   }
-  .sticker-card:hover {
-    transform: translateY(-2px) scale(1.03);
-    box-shadow: 0 10px 20px -6px rgba(0, 0, 0, 0.22);
-  }
+  .sticker-card:hover { transform: translateY(-2px) scale(1.02); }
   .sticker-card-emoji { font-size: 28px; line-height: 1.1; }
-  .sticker-card-text {
-    font-size: 11px;
-    font-weight: 900;
-    color: #0F172A;
-    letter-spacing: 0.02em;
-  }
+  .sticker-card-text { font-size: 11px; font-weight: 900; color: #081C36; }
 
-  /* Bottom Composer + Quick Floating Reactions */
-  .composer-wrap {
-    padding: 10px 14px 12px;
-    background: var(--sidebar-bg);
+  /* Bottom Composer (Toolbar 38px + Input Row) */
+  .composer-box {
+    background: var(--composer-bg);
     border-top: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .picker-toggle-btn {
-    width: 42px;
-    height: 42px;
-    border-radius: 14px;
-    border: 1px solid var(--border-strong);
-    background: var(--surface-subtle);
-    font-size: 19px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     flex-shrink: 0;
-    transition: background 0.15s, transform 0.12s;
   }
-  .picker-toggle-btn:hover { background: var(--surface-hover); transform: scale(1.05); }
-
-  .quick-reacts {
+  .composer-toolbar {
+    height: 38px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--border-light);
     display: flex;
     align-items: center;
     gap: 4px;
-    flex-shrink: 0;
   }
-  .quick-react-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    border: 1px solid var(--border);
-    background: var(--surface-subtle);
-    font-size: 16px;
+  .tb-btn {
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.14s, transform 0.1s;
+  }
+  .tb-btn:hover { background: var(--surface-subtle); }
+  .tb-btn:active { transform: scale(0.93); }
+  .tb-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--border);
+    margin: 0 4px;
+  }
+
+  .composer-form {
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .composer-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    padding: 6px 2px;
+    outline: none;
+  }
+  .composer-input::placeholder { color: var(--text-muted); }
+  .send-action-btn {
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: none;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.14s cubic-bezier(0.22, 1.4, 0.36, 1), background 0.15s;
+    gap: 5px;
+    flex-shrink: 0;
+    transition: background 0.14s, transform 0.1s;
   }
-  .quick-react-btn:hover {
-    transform: scale(1.22) translateY(-2px);
-    background: var(--surface-hover);
+  .send-action-btn:hover { background: var(--accent-hover); }
+  .send-action-btn:active { transform: scale(0.95); }
+  .send-action-btn.thumb-mode {
+    background: transparent;
+    color: var(--accent);
+    font-size: 22px;
+    padding: 0 10px;
   }
-  .quick-react-btn:active { transform: scale(0.9); }
+  .send-action-btn.thumb-mode:hover { background: var(--surface-subtle); }
 
-  .composer-input {
-    flex: 1;
-    min-width: 0;
-    border: 1px solid var(--border-strong);
+  /* Generic Buttons for Modals */
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
     background: var(--surface-subtle);
     color: var(--text);
     font-family: var(--font-sans);
-    font-size: 14px;
-    padding: 11px 16px;
-    border-radius: 999px;
-    outline: none;
-    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.14s;
   }
-  .composer-input:focus {
-    background: var(--surface);
+  .btn:hover { background: var(--surface-hover); }
+  .btn-primary {
+    background: var(--accent);
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(0, 132, 255, 0.18);
+    color: #FFFFFF;
   }
-  .send-btn {
-    padding: 11px 20px;
-    border-radius: 999px;
-    font-size: 13.5px;
-    font-weight: 700;
-    flex-shrink: 0;
-  }
+  .btn-primary:hover { background: var(--accent-hover); }
 
   /* Modals */
   .modal-backdrop {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(2, 6, 23, 0.58);
-    backdrop-filter: blur(8px);
+    background: rgba(8, 28, 54, 0.52);
+    backdrop-filter: blur(5px);
     z-index: 80;
     align-items: center;
     justify-content: center;
@@ -1000,13 +1027,13 @@
   .modal-backdrop.show { display: flex; }
   .modal-card {
     width: 100%;
-    max-width: 460px;
+    max-width: 450px;
     background: var(--surface);
     color: var(--text);
-    border-radius: 22px;
+    border-radius: 16px;
     padding: 20px;
     box-shadow: var(--shadow-lg);
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--border);
   }
   .modal-head {
     display: flex;
@@ -1024,22 +1051,18 @@
   }
   .wp-swatch {
     border: 2px solid transparent;
-    border-radius: 14px;
-    height: 70px;
+    border-radius: 10px;
+    height: 68px;
     cursor: pointer;
-    position: relative;
-    overflow: hidden;
     display: flex;
     align-items: flex-end;
     padding: 6px 8px;
     font-family: var(--font-sans);
     font-size: 11px;
     font-weight: 700;
-    color: #0F172A;
+    color: #081C36;
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
-    transition: transform 0.12s ease, border-color 0.12s ease;
   }
-  .wp-swatch:hover { transform: scale(1.03); }
   .wp-swatch.active { border-color: var(--accent); }
   .wp-upload-row {
     display: flex;
@@ -1050,7 +1073,6 @@
     border-top: 1px solid var(--border);
   }
 
-  /* Permission Modal */
   .perm-status-list {
     display: flex;
     flex-direction: column;
@@ -1062,7 +1084,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 10px 12px;
-    border-radius: 12px;
+    border-radius: 10px;
     background: var(--surface-subtle);
     border: 1px solid var(--border);
     font-size: 13px;
@@ -1081,26 +1103,18 @@
   .perm-guide-box {
     display: none;
     background: var(--danger-bg);
-    border: 1px solid rgba(239, 68, 68, 0.3);
+    border: 1px solid rgba(229, 57, 53, 0.3);
     color: var(--danger);
-    border-radius: 13px;
-    padding: 12px 13px;
+    border-radius: 10px;
+    padding: 11px 12px;
     font-size: 12.5px;
-    line-height: 1.55;
+    line-height: 1.5;
     margin-bottom: 14px;
   }
   .perm-guide-box.show { display: block; }
-  .perm-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .perm-actions .btn {
-    padding: 10px 14px;
-    font-size: 13.5px;
-  }
+  .perm-actions { display: flex; flex-direction: column; gap: 8px; }
 
-  /* Messenger-Style Full-Screen Incoming Call Overlay */
+  /* Messenger-Style Full-Screen Incoming Call Screen */
   .incoming-call-overlay {
     display: none;
     position: fixed;
@@ -1112,25 +1126,19 @@
     align-items: center;
     justify-content: space-between;
     padding: 56px 24px 52px;
-    animation: fadeInCall 0.25s ease;
   }
   .incoming-call-overlay.show { display: flex; }
-  @keyframes fadeInCall {
-    from { opacity: 0; transform: scale(1.03); }
-    to { opacity: 1; transform: scale(1); }
-  }
   .incoming-top-badge {
     display: inline-flex;
     align-items: center;
     gap: 7px;
     font-size: 12.5px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.85);
-    background: rgba(255, 255, 255, 0.09);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.88);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     padding: 6px 14px;
     border-radius: 999px;
-    backdrop-filter: blur(10px);
   }
   .incoming-center {
     display: flex;
@@ -1167,41 +1175,24 @@
     width: 112px;
     height: 112px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #0084FF 0%, #6366F1 55%, #EC4899 100%);
+    background: linear-gradient(135deg, #0068FF 0%, #38BDF8 100%);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 44px;
     font-weight: 800;
     color: #FFFFFF;
-    box-shadow: 0 18px 42px rgba(0, 132, 255, 0.45);
     border: 3px solid rgba(255, 255, 255, 0.28);
   }
-  .incoming-caller-name {
-    font-size: 28px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: #FFFFFF;
-  }
-  .incoming-call-sub {
-    font-size: 15px;
-    font-weight: 500;
-    color: #94A3B8;
-  }
+  .incoming-caller-name { font-size: 28px; font-weight: 800; }
+  .incoming-call-sub { font-size: 15px; color: #94A3B8; }
   .incoming-btn-row {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 54px;
-    width: 100%;
-    max-width: 340px;
   }
-  .incoming-action-col {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-  }
+  .incoming-action-col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
   .incoming-round-btn {
     width: 72px;
     height: 72px;
@@ -1213,27 +1204,16 @@
     align-items: center;
     justify-content: center;
     color: #FFFFFF;
-    transition: transform 0.14s ease, box-shadow 0.14s ease;
   }
-  .incoming-round-btn:active { transform: scale(0.92); }
   .incoming-round-btn.accept {
     background: linear-gradient(135deg, #22C55E, #16A34A);
     box-shadow: 0 12px 30px rgba(22, 163, 74, 0.48);
-    animation: gentleBounce 1.4s ease-in-out infinite;
   }
   .incoming-round-btn.reject {
     background: linear-gradient(135deg, #EF4444, #DC2626);
     box-shadow: 0 12px 30px rgba(220, 38, 38, 0.45);
   }
-  @keyframes gentleBounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-5px); }
-  }
-  .incoming-action-label {
-    font-size: 13px;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.88);
-  }
+  .incoming-action-label { font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.88); }
 
   /* WebRTC Call Overlay */
   .call-overlay {
@@ -1252,7 +1232,6 @@
     align-items: center;
     justify-content: space-between;
     background: linear-gradient(180deg, rgba(11, 17, 32, 0.92), transparent);
-    position: relative;
     z-index: 3;
   }
   .call-peer-title { font-size: 16px; font-weight: 700; }
@@ -1272,12 +1251,7 @@
     justify-content: center;
     overflow: hidden;
   }
-  .remote-video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    background: #0F172A;
-  }
+  .remote-video { width: 100%; height: 100%; object-fit: cover; background: #0F172A; }
   .audio-avatar-wrap {
     position: absolute;
     inset: 0;
@@ -1292,12 +1266,11 @@
     width: 96px;
     height: 96px;
     border-radius: 50%;
-    background: var(--me-gradient);
+    background: linear-gradient(135deg, #0068FF, #38BDF8);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 38px;
-    box-shadow: 0 0 0 14px rgba(0, 132, 255, 0.16);
   }
   .local-pip {
     position: absolute;
@@ -1305,11 +1278,10 @@
     bottom: 18px;
     width: 168px;
     height: 118px;
-    border-radius: 14px;
+    border-radius: 12px;
     object-fit: cover;
     background: #1E293B;
     border: 2px solid rgba(255, 255, 255, 0.22);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     z-index: 4;
     transform: scaleX(-1);
   }
@@ -1336,13 +1308,9 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    backdrop-filter: blur(10px);
-    transition: background 0.15s, transform 0.12s;
   }
-  .call-ctrl-btn:hover { background: rgba(255, 255, 255, 0.22); }
   .call-ctrl-btn.off { background: #F59E0B; border-color: #F59E0B; color: #111827; }
   .call-ctrl-btn.end { background: #DC2626; border-color: #DC2626; color: #FFFFFF; }
-  .call-ctrl-btn.end:hover { background: #B91C1C; }
 
   /* Toast */
   .toast {
@@ -1350,64 +1318,55 @@
     bottom: 24px;
     left: 50%;
     transform: translateX(-50%) translateY(16px);
-    background: #0F172A;
+    background: #081C36;
     color: #FFFFFF;
-    border: 1px solid rgba(255, 255, 255, 0.14);
     font-size: 13px;
     font-weight: 600;
     padding: 10px 18px;
     border-radius: 999px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s ease, transform 0.2s ease;
     z-index: 120;
   }
-  .toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   /* Mobile Drawer Backdrop */
-  .sidebar-backdrop {
+  .drawer-backdrop {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(2, 6, 23, 0.55);
-    backdrop-filter: blur(4px);
+    background: rgba(8, 28, 54, 0.45);
     z-index: 45;
   }
-  .sidebar-backdrop.show { display: block; }
+  .drawer-backdrop.show { display: block; }
 
   @media (max-width: 900px) {
-    .app-shell {
-      grid-template-columns: 1fr;
-      padding: 0;
-      gap: 0;
+    .workspace {
+      grid-template-columns: 56px 1fr;
     }
-    .chat-stage {
-      border-radius: 0;
-      border: none;
-    }
-    .sidebar {
+    .icon-rail { padding: 10px 0; }
+    .rail-btn { width: 42px; height: 42px; font-size: 19px; }
+    .rail-avatar-btn { width: 38px; height: 38px; font-size: 14px; }
+    .rooms-sidebar {
       position: fixed;
       top: 0;
-      left: 0;
+      left: 56px;
       bottom: 0;
-      width: 292px;
-      max-width: 86vw;
-      border-radius: 0 22px 22px 0;
+      width: 288px;
+      max-width: calc(100vw - 56px);
       z-index: 50;
-      transform: translateX(-105%);
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateX(-120%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: var(--shadow-lg);
     }
-    .sidebar.open { transform: translateX(0); }
-    .menu-toggle-btn { display: inline-flex; }
-    .sidebar-close-btn { display: inline-flex; }
-    .call-glow-btn span.lbl { display: none; }
-    .call-glow-btn { padding: 8px 11px; }
-    .quick-reacts { display: none; }
-    .msg-row { max-width: 90%; }
+    .rooms-sidebar.open { transform: translateX(0); }
+    .mobile-menu-btn { display: inline-flex; }
+    .sidebar-close-mobile { display: inline-flex; }
+    .hdr-icon-btn .lbl { display: none; }
+    .hdr-icon-btn { padding: 0 8px; }
+    .msg-row { max-width: 88%; }
     .local-pip { width: 112px; height: 84px; right: 12px; bottom: 12px; }
     .emoji-grid { grid-template-columns: repeat(6, 1fr); }
     .wp-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1416,118 +1375,115 @@
 </head>
 <body>
 
-<div class="aurora-bg" aria-hidden="true">
-  <div class="aurora-orb a1"></div>
-  <div class="aurora-orb a2"></div>
-  <div class="aurora-orb a3"></div>
-</div>
-
 <canvas id="fxCanvas" aria-hidden="true"></canvas>
 <div class="float-reactions-layer" id="floatReactionsLayer" aria-hidden="true"></div>
-<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
 
-<div class="app-shell">
-  <!-- LEFT SIDEBAR -->
-  <aside class="sidebar" id="sidebar" aria-label="Bảng điều khiển phòng">
-    <div class="sidebar-top">
-      <a href="/" class="brand-link">
-        <span class="brand-dot"></span>
-        <span>← Trang chủ</span>
-      </a>
-      <button type="button" class="sidebar-close-btn" id="closeSidebarBtn" aria-label="Đóng menu">✕</button>
+<div class="workspace">
+  <!-- PANEL 1: Leftmost Blue Icon Rail (64px) -->
+  <nav class="icon-rail" aria-label="Thanh công cụ chính">
+    <div class="rail-group">
+      <button type="button" class="rail-avatar-btn" id="railAvatarBtn" title="Chỉnh sửa tên hiển thị">
+        <span id="railAvatarChar">K</span>
+        <span class="rail-avatar-online"></span>
+      </button>
+      <button type="button" class="rail-btn active" id="railRoomsBtn" title="Phòng Chat">💬</button>
+      <button type="button" class="rail-btn" id="railVoiceBtn" title="Gọi thoại">📞</button>
+      <button type="button" class="rail-btn" id="railVideoBtn" title="Gọi Video">🎥</button>
+      <button type="button" class="rail-btn" id="railWallpaperBtn" title="Hình nền">🎨</button>
+      <button type="button" class="rail-btn" id="railPermBtn" title="Cấp quyền Micro & Camera">
+        <span>🎙</span>
+        <span class="rail-status-dot" id="railPermDot"></span>
+      </button>
     </div>
 
-    <div class="sidebar-scroll">
-      <!-- Room Card -->
-      <div class="room-card">
-        <div class="room-card-head">
-          <span class="room-card-label">Mã phòng</span>
-          <span class="room-badge" id="roomBadge">#--------</span>
-        </div>
+    <div class="rail-group">
+      <button type="button" class="rail-btn" id="soundToggleBtn" title="Bật/Tắt âm thanh">🔊</button>
+      <button type="button" class="rail-btn" id="themeToggleBtn" title="Chuyển chế độ Sáng/Tối">🌙</button>
+      <a href="/" class="rail-btn" title="Trang chủ">🏠</a>
+    </div>
+  </nav>
 
-        <button type="button" class="btn btn-primary" id="copyLinkBtn" style="width:100%;">🔗 Copy Link phòng</button>
-
-        <div class="join-row">
-          <input type="text" id="roomIdInput" class="side-input mono" maxlength="24" placeholder="Nhập ID phòng...">
-          <button type="button" class="btn btn-soft" id="joinRoomBtn">Vào</button>
-        </div>
-
-        <button type="button" class="btn btn-soft" id="newRoomBtn" style="width:100%;">✨ Tạo phòng mới</button>
-      </div>
-
-      <!-- Identity & TTL -->
-      <div class="room-card">
-        <div class="side-field">
-          <label for="displayName">Tên hiển thị</label>
-          <input type="text" id="displayName" class="side-input" maxlength="24" placeholder="Nhập tên của bạn...">
-        </div>
-
-        <div class="side-field">
-          <label for="ttlSelect">
-            <span>Thời hạn lưu</span>
-            <span class="ttl-mini" id="ttlPillText">24 giờ</span>
-          </label>
-          <select id="ttlSelect" class="side-select">
-            <option value="3600">1 giờ</option>
-            <option value="86400" selected>24 giờ</option>
-            <option value="604800">7 ngày</option>
-            <option value="2592000">30 ngày</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Quick Controls -->
-      <div class="side-stack">
-        <button type="button" class="btn perm-pill" id="permPillBtn" title="Cấp quyền Micro, Camera & Thông báo">🎙 Cấp quyền</button>
-        <button type="button" class="btn btn-soft" id="wallpaperBtn" style="width:100%;justify-content:flex-start;">🎨 Hình nền phòng</button>
-        <button type="button" class="btn btn-danger" id="destroyRoomBtn" style="width:100%;justify-content:flex-start;">🔥 Hủy phòng ngay</button>
-      </div>
+  <!-- PANEL 2: Middle Room List Sidebar (300px) -->
+  <aside class="rooms-sidebar" id="roomsSidebar" aria-label="Danh sách phòng chat">
+    <div class="sidebar-brand-bar">
+      <div class="brand-title">CLONE SHARE · Phòng Chat</div>
+      <button type="button" class="sidebar-close-mobile" id="closeDrawerBtn" aria-label="Đóng danh sách">✕</button>
     </div>
 
-    <div class="sidebar-footer">
-      <span>P2P WebRTC</span>
-      <span>Không lưu máy chủ</span>
+    <div class="search-join-bar">
+      <div class="search-input-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="roomIdInput" class="search-input" maxlength="24" placeholder="Nhập ID phòng...">
+      </div>
+      <button type="button" class="mini-btn" id="joinRoomBtn">Vào</button>
+      <button type="button" class="mini-btn primary" id="newRoomBtn" title="Tạo phòng mới">+</button>
+    </div>
+
+    <div class="recent-rooms-head">
+      <span>Phòng gần đây</span>
+      <span id="recentCountLabel">0/15</span>
+    </div>
+
+    <div class="recent-rooms-list" id="recentRoomsList"></div>
+
+    <div class="sidebar-bottom">
+      <div class="compact-field">
+        <label for="ttlSelect">Thời hạn lưu</label>
+        <select id="ttlSelect" class="compact-select">
+          <option value="3600">1 giờ</option>
+          <option value="86400" selected>24 giờ</option>
+          <option value="604800">7 ngày</option>
+          <option value="2592000">30 ngày</option>
+        </select>
+      </div>
+      <div class="compact-field">
+        <label for="displayName">Tên của bạn</label>
+        <input type="text" id="displayName" class="compact-input" maxlength="24" placeholder="Nhập tên...">
+      </div>
     </div>
   </aside>
 
-  <!-- RIGHT CHAT STAGE -->
-  <main class="chat-stage" aria-label="Khung tin nhắn">
+  <!-- PANEL 3: Right Main Chat Stage (1fr) -->
+  <main class="chat-stage" aria-label="Khung trò chuyện">
     <header class="chat-header">
       <div class="chat-header-left">
-        <button type="button" class="menu-toggle-btn" id="openSidebarBtn" aria-label="Mở bảng phòng">☰</button>
-        <div class="room-avatar-orb">🔒</div>
-        <div class="chat-title-meta">
-          <div class="chat-title-row">
-            <h1>Phòng Chat Bí Mật</h1>
-          </div>
-          <div class="online-sub">
+        <button type="button" class="mobile-menu-btn" id="openDrawerBtn" aria-label="Mở danh sách phòng">☰</button>
+        <div class="header-room-avatar" id="headerRoomAvatar">#</div>
+        <div class="header-title-wrap">
+          <div class="header-room-title" id="headerRoomTitle">Phòng #--------</div>
+          <div class="header-room-sub">
             <span class="live-dot"></span>
-            <span id="statusText">Trực tuyến · Đồng bộ 1s</span>
+            <span id="statusText">Trực tuyến</span>
           </div>
         </div>
       </div>
 
-      <div class="chat-header-actions">
-        <button type="button" class="call-glow-btn voice" id="voiceCallBtn" title="Gọi thoại P2P">
-          <span>📞</span><span class="lbl">Gọi thoại</span>
+      <div class="header-actions">
+        <button type="button" class="hdr-icon-btn" id="copyLinkBtn" title="Copy Link phòng">
+          <span class="ic">📋</span><span class="lbl">Copy Link</span>
         </button>
-        <button type="button" class="call-glow-btn video" id="videoCallBtn" title="Gọi Video P2P">
-          <span>🎥</span><span class="lbl">Gọi Video</span>
+        <button type="button" class="hdr-icon-btn" id="voiceCallBtn" title="Gọi thoại P2P">
+          <span class="ic">📞</span><span class="lbl">Gọi thoại</span>
         </button>
-        <button type="button" class="icon-pill-btn" id="soundToggleBtn" title="Bật/Tắt âm thanh tin nhắn">🔊</button>
-        <button type="button" class="icon-pill-btn" id="themeToggleBtn" title="Chuyển chế độ Sáng/Tối">☀️</button>
+        <button type="button" class="hdr-icon-btn" id="videoCallBtn" title="Gọi Video P2P">
+          <span class="ic">🎥</span><span class="lbl">Gọi Video</span>
+        </button>
+        <button type="button" class="hdr-icon-btn danger" id="destroyRoomBtn" title="Hủy phòng ngay">
+          <span class="ic">🔥</span><span class="lbl">Hủy phòng</span>
+        </button>
       </div>
     </header>
 
-    <div class="messages-box wp-silver" id="messagesBox">
-      <div class="empty-state" id="emptyState">
-        <div class="empty-icon">🔒</div>
-        <h2>Phòng chat bí mật đã sẵn sàng</h2>
-        <p>Chia sẻ link hoặc ID phòng để nhắn tin, thả meme tấu hài, thả tim bay và gọi thoại / gọi video P2P trực tiếp.</p>
+    <div class="messages-box wp-default" id="messagesBox">
+      <div class="empty-state">
+        <div class="empty-icon">💬</div>
+        <h2>Phòng chat đã sẵn sàng</h2>
+        <p>Copy link hoặc gửi mã phòng để trò chuyện, thả nhãn dán tấu hài và gọi thoại / gọi video P2P trực tiếp.</p>
       </div>
     </div>
 
-    <!-- Emoji & Meme Picker -->
+    <!-- Emoji & Sticker Picker Popup -->
     <div class="picker-popup" id="pickerPopup" aria-label="Chọn Emoji hoặc Nhãn dán">
       <div class="picker-tabs">
         <button type="button" class="picker-tab active" data-tab="emoji">😀 Emoji</button>
@@ -1539,23 +1495,30 @@
       </div>
     </div>
 
-    <form class="composer-wrap" id="composerForm" autocomplete="off">
-      <button type="button" class="picker-toggle-btn" id="pickerToggleBtn" title="Emoji & Meme tấu hài">😀</button>
-      <div class="quick-reacts" aria-label="Thả cảm xúc nhanh">
-        <button type="button" class="quick-react-btn" data-react="❤️" title="Thả tim">❤️</button>
-        <button type="button" class="quick-react-btn" data-react="🔥" title="Cháy quá">🔥</button>
-        <button type="button" class="quick-react-btn" data-react="😂" title="Cười xỉu">😂</button>
-        <button type="button" class="quick-react-btn" data-react="🎉" title="Chúc mừng">🎉</button>
+    <!-- Bottom Composer -->
+    <div class="composer-box">
+      <div class="composer-toolbar">
+        <button type="button" class="tb-btn" id="pickerToggleBtn" title="Emoji & Sticker">😀 Emoji &amp; Sticker</button>
+        <div class="tb-sep"></div>
+        <button type="button" class="tb-btn quick-react-btn" data-react="❤️" title="Thả tim">❤️</button>
+        <button type="button" class="tb-btn quick-react-btn" data-react="🔥" title="Cháy quá">🔥</button>
+        <button type="button" class="tb-btn quick-react-btn" data-react="😂" title="Cười xỉu">😂</button>
+        <button type="button" class="tb-btn quick-react-btn" data-react="🎉" title="Chúc mừng">🎉</button>
+        <div class="tb-sep"></div>
+        <button type="button" class="tb-btn" id="toolbarWallpaperBtn" title="Đổi hình nền">🎨 Hình nền</button>
       </div>
-      <input
-        type="text"
-        id="msgInput"
-        class="composer-input"
-        maxlength="2000"
-        placeholder="Nhập tin nhắn bí mật..."
-      >
-      <button type="submit" class="btn btn-primary send-btn" id="sendBtn">Gửi</button>
-    </form>
+
+      <form class="composer-form" id="composerForm" autocomplete="off">
+        <input
+          type="text"
+          id="msgInput"
+          class="composer-input"
+          maxlength="2000"
+          placeholder="Nhập tin nhắn tới phòng..."
+        >
+        <button type="submit" class="send-action-btn thumb-mode" id="sendBtn" title="Gửi nhanh 👍">👍</button>
+      </form>
+    </div>
   </main>
 </div>
 
@@ -1567,12 +1530,12 @@
       <button type="button" class="btn" id="closeWpBtn">Đóng</button>
     </div>
     <div class="wp-grid" id="wpGrid">
-      <button type="button" class="wp-swatch" data-wp="silver" style="background:linear-gradient(180deg,#F8F9FB,#ECEEF2);">Silver Apple</button>
+      <button type="button" class="wp-swatch" data-wp="default" style="background:#E2E9F1;">Mặc định</button>
       <button type="button" class="wp-swatch" data-wp="sky" style="background:linear-gradient(135deg,#E0F2FE,#EDE9FE,#FCE7F3);">Pastel Sky</button>
-      <button type="button" class="wp-swatch" data-wp="midnight" style="background:linear-gradient(135deg,#0F172A,#1E1B4B,#312E81);color:#FFF;">Midnight Indigo</button>
+      <button type="button" class="wp-swatch" data-wp="midnight" style="background:linear-gradient(135deg,#0F172A,#1E1B4B,#312E81);color:#FFF;">Midnight</button>
       <button type="button" class="wp-swatch" data-wp="sunset" style="background:linear-gradient(135deg,#FFF1F2,#FFE4E6,#FEF3C7);">Sunset Rose</button>
-      <button type="button" class="wp-swatch" data-wp="emerald" style="background:linear-gradient(135deg,#ECFDF5,#D1FAE5,#E0F2FE);">Emerald Mist</button>
-      <button type="button" class="wp-swatch" data-wp="grid" style="background-color:#FAFAFC;background-image:linear-gradient(rgba(0,0,0,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.06) 1px,transparent 1px);background-size:14px 14px;">Minimal Grid</button>
+      <button type="button" class="wp-swatch" data-wp="emerald" style="background:linear-gradient(135deg,#ECFDF5,#D1FAE5,#E0F2FE);">Emerald</button>
+      <button type="button" class="wp-swatch" data-wp="grid" style="background-color:#EDF2F7;background-image:linear-gradient(rgba(0,0,0,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.06) 1px,transparent 1px);background-size:14px 14px;">Minimal Grid</button>
     </div>
     <div class="wp-upload-row">
       <input type="file" id="wpFileInput" accept="image/*" style="display:none;">
@@ -1586,16 +1549,16 @@
 <div class="modal-backdrop" id="permModal" role="dialog" aria-modal="true" aria-label="Cấp quyền Micro, Camera và Thông báo">
   <div class="modal-card">
     <div class="modal-head">
-      <h2>🎙 Quyền Micro, Camera & Thông báo</h2>
+      <h2>🎙 Quyền Micro, Camera &amp; Thông báo</h2>
       <button type="button" class="btn" id="closePermBtn">Đóng</button>
     </div>
     <div class="perm-status-list">
       <div class="perm-row">
-        <span>🎤 Micro & 📷 Camera</span>
+        <span>🎤 Micro &amp; 📷 Camera</span>
         <span class="perm-badge" id="mediaPermBadge">Chưa cấp</span>
       </div>
       <div class="perm-row">
-        <span>🔔 Thông báo cuộc gọi & tin nhắn</span>
+        <span>🔔 Thông báo cuộc gọi &amp; tin nhắn</span>
         <span class="perm-badge" id="notifPermBadge">Chưa bật</span>
       </div>
     </div>
@@ -1609,11 +1572,11 @@
   </div>
 </div>
 
-<!-- Messenger-Style Full-Screen Incoming Call Screen -->
+<!-- Full-Screen Incoming Call Screen -->
 <div class="incoming-call-overlay" id="incomingCallOverlay" role="alertdialog" aria-modal="true" aria-label="Cuộc gọi đến">
   <div class="incoming-top-badge">
     <span class="live-dot"></span>
-    <span id="incomingRoomTag">Phòng Chat Bí Mật</span>
+    <span id="incomingRoomTag">CLONE SHARE · Phòng Chat</span>
   </div>
 
   <div class="incoming-center">
@@ -1641,9 +1604,7 @@
 <!-- WebRTC Call Overlay -->
 <div class="call-overlay" id="callOverlay" aria-label="Cuộc gọi P2P">
   <div class="call-top">
-    <div>
-      <div class="call-peer-title" id="callPeerTitle">Đang gọi...</div>
-    </div>
+    <div class="call-peer-title" id="callPeerTitle">Đang gọi...</div>
     <div class="call-status-pill" id="callStatusPill">Đang kết nối...</div>
   </div>
 
@@ -1670,10 +1631,11 @@
 (function () {
   const NAME_STORAGE_KEY = 'cs_secret_room_name_v1';
   const TTL_STORAGE_KEY = 'cs_secret_room_ttl_v1';
-  const WP_STORAGE_KEY = 'cs_secret_room_wp_v1';
+  const WP_STORAGE_KEY = 'cs_secret_room_wp_v2';
   const WP_CUSTOM_KEY = 'cs_secret_room_wp_custom_v1';
-  const THEME_STORAGE_KEY = 'cs_secret_room_theme_v1';
+  const THEME_STORAGE_KEY = 'cs_secret_room_theme_v2';
   const SOUND_STORAGE_KEY = 'cs_secret_room_sound_v1';
+  const RECENT_ROOMS_KEY = 'cs_recent_rooms_v1';
   const ROOM_RE = /^[a-zA-Z0-9_-]{4,24}$/;
 
   const _endpoints = [
@@ -1717,7 +1679,7 @@
   ];
 
   const AVATAR_GRADIENTS = [
-    'linear-gradient(135deg,#3B82F6,#6366F1)',
+    'linear-gradient(135deg,#0068FF,#38BDF8)',
     'linear-gradient(135deg,#EC4899,#F43F5E)',
     'linear-gradient(135deg,#10B981,#06B6D4)',
     'linear-gradient(135deg,#F59E0B,#EF4444)',
@@ -1726,59 +1688,59 @@
     'linear-gradient(135deg,#14B8A6,#22C55E)'
   ];
 
-  const TTL_LABELS = {
-    '3600': '1 giờ',
-    '86400': '24 giờ',
-    '604800': '7 ngày',
-    '2592000': '30 ngày'
-  };
-
   const CELEBRATE_RE = /(chốt đơn|chúc mừng|vip|❤️|🔥|🎉)/i;
-
   const clientId = 'c_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
 
   // DOM refs
-  const sidebar = document.getElementById('sidebar');
-  const sidebarBackdrop = document.getElementById('sidebarBackdrop');
-  const openSidebarBtn = document.getElementById('openSidebarBtn');
-  const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+  const roomsSidebar = document.getElementById('roomsSidebar');
+  const drawerBackdrop = document.getElementById('drawerBackdrop');
+  const openDrawerBtn = document.getElementById('openDrawerBtn');
+  const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+
+  const railAvatarBtn = document.getElementById('railAvatarBtn');
+  const railAvatarChar = document.getElementById('railAvatarChar');
+  const railRoomsBtn = document.getElementById('railRoomsBtn');
+  const railVoiceBtn = document.getElementById('railVoiceBtn');
+  const railVideoBtn = document.getElementById('railVideoBtn');
+  const railWallpaperBtn = document.getElementById('railWallpaperBtn');
+  const railPermBtn = document.getElementById('railPermBtn');
+  const railPermDot = document.getElementById('railPermDot');
   const soundToggleBtn = document.getElementById('soundToggleBtn');
   const themeToggleBtn = document.getElementById('themeToggleBtn');
-  const floatReactionsLayer = document.getElementById('floatReactionsLayer');
-  const fxCanvas = document.getElementById('fxCanvas');
 
-  const roomBadge = document.getElementById('roomBadge');
   const roomIdInput = document.getElementById('roomIdInput');
   const joinRoomBtn = document.getElementById('joinRoomBtn');
   const newRoomBtn = document.getElementById('newRoomBtn');
-  const copyLinkBtn = document.getElementById('copyLinkBtn');
-  const destroyRoomBtn = document.getElementById('destroyRoomBtn');
+  const recentRoomsList = document.getElementById('recentRoomsList');
+  const recentCountLabel = document.getElementById('recentCountLabel');
   const displayNameInput = document.getElementById('displayName');
   const ttlSelect = document.getElementById('ttlSelect');
-  const ttlPillText = document.getElementById('ttlPillText');
+
+  const headerRoomAvatar = document.getElementById('headerRoomAvatar');
+  const headerRoomTitle = document.getElementById('headerRoomTitle');
+  const statusText = document.getElementById('statusText');
+  const copyLinkBtn = document.getElementById('copyLinkBtn');
+  const voiceCallBtn = document.getElementById('voiceCallBtn');
+  const videoCallBtn = document.getElementById('videoCallBtn');
+  const destroyRoomBtn = document.getElementById('destroyRoomBtn');
+
   const messagesBox = document.getElementById('messagesBox');
   const composerForm = document.getElementById('composerForm');
   const msgInput = document.getElementById('msgInput');
   const sendBtn = document.getElementById('sendBtn');
-  const statusText = document.getElementById('statusText');
-  const toastEl = document.getElementById('toast');
+  const toolbarWallpaperBtn = document.getElementById('toolbarWallpaperBtn');
 
-  // Picker DOM
   const pickerToggleBtn = document.getElementById('pickerToggleBtn');
   const pickerPopup = document.getElementById('pickerPopup');
   const emojiGrid = document.getElementById('emojiGrid');
   const stickerGrid = document.getElementById('stickerGrid');
 
-  // Wallpaper DOM
-  const wallpaperBtn = document.getElementById('wallpaperBtn');
   const wpModal = document.getElementById('wpModal');
   const closeWpBtn = document.getElementById('closeWpBtn');
   const wpUploadBtn = document.getElementById('wpUploadBtn');
   const wpFileInput = document.getElementById('wpFileInput');
   const wpResetBtn = document.getElementById('wpResetBtn');
 
-  // Permission DOM
-  const permPillBtn = document.getElementById('permPillBtn');
   const permModal = document.getElementById('permModal');
   const closePermBtn = document.getElementById('closePermBtn');
   const mediaPermBadge = document.getElementById('mediaPermBadge');
@@ -1787,9 +1749,6 @@
   const retryMediaPermBtn = document.getElementById('retryMediaPermBtn');
   const enableNotifBtn = document.getElementById('enableNotifBtn');
 
-  // Call DOM
-  const voiceCallBtn = document.getElementById('voiceCallBtn');
-  const videoCallBtn = document.getElementById('videoCallBtn');
   const incomingCallOverlay = document.getElementById('incomingCallOverlay');
   const incomingRoomTag = document.getElementById('incomingRoomTag');
   const incomingAvatar = document.getElementById('incomingAvatar');
@@ -1797,6 +1756,7 @@
   const incomingCallSub = document.getElementById('incomingCallSub');
   const acceptCallBtn = document.getElementById('acceptCallBtn');
   const rejectCallBtn = document.getElementById('rejectCallBtn');
+
   const callOverlay = document.getElementById('callOverlay');
   const callPeerTitle = document.getElementById('callPeerTitle');
   const callStatusPill = document.getElementById('callStatusPill');
@@ -1810,6 +1770,10 @@
   const flipCamBtn = document.getElementById('flipCamBtn');
   const endCallBtn = document.getElementById('endCallBtn');
 
+  const floatReactionsLayer = document.getElementById('floatReactionsLayer');
+  const fxCanvas = document.getElementById('fxCanvas');
+  const toastEl = document.getElementById('toast');
+
   let currentRoom = '';
   let lastRenderHash = '';
   let prevMsgCount = -1;
@@ -1817,7 +1781,7 @@
   let toastTimer = null;
   let soundEnabled = true;
 
-  // WebRTC & Media Permission state
+  // WebRTC state
   let pc = null;
   let localStream = null;
   let isInCall = false;
@@ -1838,24 +1802,23 @@
 
   // ===== THEME & SOUND =====
   function applyTheme(theme) {
-    const safe = theme === 'light' ? 'light' : 'dark';
+    const safe = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', safe);
     themeToggleBtn.textContent = safe === 'dark' ? '☀️' : '🌙';
     try { localStorage.setItem(THEME_STORAGE_KEY, safe); } catch (_) {}
   }
   try {
-    applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'dark');
+    applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'light');
   } catch (_) {
-    applyTheme('dark');
+    applyTheme('light');
   }
   themeToggleBtn.addEventListener('click', () => {
-    const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+    const cur = document.documentElement.getAttribute('data-theme') || 'light';
     applyTheme(cur === 'dark' ? 'light' : 'dark');
   });
 
   try {
-    const savedSound = localStorage.getItem(SOUND_STORAGE_KEY);
-    if (savedSound === '0') soundEnabled = false;
+    if (localStorage.getItem(SOUND_STORAGE_KEY) === '0') soundEnabled = false;
   } catch (_) {}
   function updateSoundBtn() {
     soundToggleBtn.textContent = soundEnabled ? '🔊' : '🔇';
@@ -1883,7 +1846,7 @@
       osc.frequency.setValueAtTime(isSend ? 520 : 660, now);
       osc.frequency.exponentialRampToValueAtTime(isSend ? 780 : 880, now + 0.075);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.065, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.06, now + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
       osc.connect(gain);
       gain.connect(popAudioCtx.destination);
@@ -1892,21 +1855,108 @@
     } catch (_) {}
   }
 
-  // ===== MOBILE SIDEBAR DRAWER =====
-  function toggleSidebar(open) {
-    sidebar.classList.toggle('open', open);
-    sidebarBackdrop.classList.toggle('show', open);
+  // ===== MOBILE DRAWER =====
+  function toggleDrawer(open) {
+    roomsSidebar.classList.toggle('open', open);
+    drawerBackdrop.classList.toggle('show', open);
   }
-  openSidebarBtn.addEventListener('click', () => toggleSidebar(true));
-  closeSidebarBtn.addEventListener('click', () => toggleSidebar(false));
-  sidebarBackdrop.addEventListener('click', () => toggleSidebar(false));
+  openDrawerBtn.addEventListener('click', () => toggleDrawer(true));
+  closeDrawerBtn.addEventListener('click', () => toggleDrawer(false));
+  drawerBackdrop.addEventListener('click', () => toggleDrawer(false));
+  railRoomsBtn.addEventListener('click', () => {
+    if (window.innerWidth <= 900) toggleDrawer(!roomsSidebar.classList.contains('open'));
+  });
+  railAvatarBtn.addEventListener('click', () => {
+    if (window.innerWidth <= 900) toggleDrawer(true);
+    setTimeout(() => {
+      displayNameInput.focus();
+      displayNameInput.select();
+    }, 120);
+  });
 
-  // ===== FLOATING LIVE REACTIONS (60fps) =====
+  // ===== RECENT ROOMS (localStorage, max 15) =====
+  function loadRecentRooms() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(RECENT_ROOMS_KEY) || '[]');
+      return Array.isArray(raw) ? raw.slice(0, 15) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveRecentRooms(list) {
+    try { localStorage.setItem(RECENT_ROOMS_KEY, JSON.stringify(list.slice(0, 15))); } catch (_) {}
+  }
+
+  function upsertRecentRoom(roomId, preview, ts) {
+    if (!roomId) return;
+    let list = loadRecentRooms();
+    const existing = list.find(r => r.id === roomId);
+    const nextItem = {
+      id: roomId,
+      preview: preview !== undefined ? preview : (existing ? existing.preview : 'Phòng chat mới'),
+      ts: ts || (existing ? existing.ts : Date.now())
+    };
+    list = [nextItem, ...list.filter(r => r.id !== roomId)].slice(0, 15);
+    saveRecentRooms(list);
+    renderRecentRooms();
+  }
+
+  function removeRecentRoom(roomId) {
+    const list = loadRecentRooms().filter(r => r.id !== roomId);
+    saveRecentRooms(list);
+    renderRecentRooms();
+  }
+
+  function renderRecentRooms() {
+    const list = loadRecentRooms();
+    recentCountLabel.textContent = list.length + '/15';
+    if (list.length === 0) {
+      recentRoomsList.innerHTML = '<div style="padding:18px 12px;text-align:center;font-size:12.5px;color:var(--text-muted);">Chưa có phòng gần đây.</div>';
+      return;
+    }
+    recentRoomsList.innerHTML = list.map(r => {
+      const active = r.id === currentRoom ? ' active' : '';
+      const bg = getAvatarStyle(r.id);
+      const ch = escapeHtml((r.id.charAt(0) || '#').toUpperCase());
+      return (
+        '<div class="room-item' + active + '" data-room-id="' + escapeHtml(r.id) + '" role="button" tabindex="0">' +
+          '<div class="room-item-avatar" style="background:' + bg + ';">' + ch + '</div>' +
+          '<div class="room-item-body">' +
+            '<div class="room-item-top">' +
+              '<span class="room-item-id">#' + escapeHtml(r.id) + '</span>' +
+              '<span class="room-item-time">' + escapeHtml(formatTime(r.ts)) + '</span>' +
+            '</div>' +
+            '<div class="room-item-preview">' + escapeHtml(r.preview || 'Chưa có tin nhắn') + '</div>' +
+          '</div>' +
+          '<button type="button" class="room-item-del" data-del-room="' + escapeHtml(r.id) + '" title="Xóa khỏi danh sách">✕</button>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  recentRoomsList.addEventListener('click', (e) => {
+    const delBtn = e.target.closest('[data-del-room]');
+    if (delBtn) {
+      e.stopPropagation();
+      removeRecentRoom(delBtn.getAttribute('data-del-room'));
+      return;
+    }
+    const item = e.target.closest('[data-room-id]');
+    if (!item) return;
+    const rid = item.getAttribute('data-room-id');
+    if (rid && rid !== currentRoom) {
+      setRoom(rid);
+      showToast('Đã chuyển sang phòng #' + rid);
+    } else {
+      toggleDrawer(false);
+    }
+  });
+
+  // ===== FLOATING REACTIONS & CONFETTI =====
   function launchFloatingReactions(emoji, originX) {
     const count = 5 + Math.floor(Math.random() * 3);
-    const baseLeft = typeof originX === 'number'
-      ? originX
-      : window.innerWidth * 0.55;
+    const baseLeft = typeof originX === 'number' ? originX : window.innerWidth * 0.6;
     for (let i = 0; i < count; i++) {
       setTimeout(() => {
         const el = document.createElement('div');
@@ -1936,11 +1986,9 @@
     });
   });
 
-  // ===== 60FPS CELEBRATORY CONFETTI CANVAS =====
   const fxCtx = fxCanvas.getContext('2d');
   let confettiParticles = [];
   let confettiRaf = null;
-
   function resizeFxCanvas() {
     fxCanvas.width = window.innerWidth;
     fxCanvas.height = window.innerHeight;
@@ -1949,15 +1997,14 @@
   window.addEventListener('resize', resizeFxCanvas);
 
   function triggerConfettiBurst() {
-    const colors = ['#0084FF', '#6366F1', '#EC4899', '#10B981', '#F59E0B', '#38BDF8'];
-    const cx = window.innerWidth * 0.58;
+    const colors = ['#0068FF', '#38BDF8', '#EC4899', '#10B981', '#F59E0B', '#8B5CF6'];
+    const cx = window.innerWidth * 0.62;
     const cy = window.innerHeight * 0.65;
-    for (let i = 0; i < 48; i++) {
-      const angle = (Math.PI * 2 * i) / 48 + (Math.random() - 0.5) * 0.35;
+    for (let i = 0; i < 46; i++) {
+      const angle = (Math.PI * 2 * i) / 46 + (Math.random() - 0.5) * 0.35;
       const speed = 4 + Math.random() * 8;
       confettiParticles.push({
-        x: cx,
-        y: cy,
+        x: cx, y: cy,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 4.5,
         size: 5 + Math.random() * 5,
@@ -1974,16 +2021,9 @@
     fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
     for (let i = confettiParticles.length - 1; i >= 0; i--) {
       const p = confettiParticles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy += 0.22;
-      p.vx *= 0.985;
-      p.rot += p.vrot;
-      p.alpha -= 0.015;
-      if (p.alpha <= 0) {
-        confettiParticles.splice(i, 1);
-        continue;
-      }
+      p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.vx *= 0.985;
+      p.rot += p.vrot; p.alpha -= 0.015;
+      if (p.alpha <= 0) { confettiParticles.splice(i, 1); continue; }
       fxCtx.save();
       fxCtx.globalAlpha = p.alpha;
       fxCtx.translate(p.x, p.y);
@@ -2037,6 +2077,11 @@
     return (displayNameInput.value || '').trim().slice(0, 24) || 'Ẩn danh';
   }
 
+  function updateRailAvatar() {
+    const nm = getMyName();
+    railAvatarChar.textContent = (nm.charAt(0) || 'K').toUpperCase();
+  }
+
   function getSavedName() {
     let saved = '';
     try { saved = localStorage.getItem(NAME_STORAGE_KEY) || ''; } catch (_) {}
@@ -2054,6 +2099,19 @@
   function formatTime(ts) {
     const d = new Date(ts || Date.now());
     return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  function updateSendButtonMode() {
+    const hasText = msgInput.value.trim().length > 0;
+    if (hasText) {
+      sendBtn.classList.remove('thumb-mode');
+      sendBtn.textContent = 'Gửi';
+      sendBtn.title = 'Gửi tin nhắn';
+    } else {
+      sendBtn.classList.add('thumb-mode');
+      sendBtn.textContent = '👍';
+      sendBtn.title = 'Gửi nhanh 👍';
+    }
   }
 
   async function callApi(path, opts) {
@@ -2085,15 +2143,20 @@
       prevMsgCount = 0;
       messagesBox.innerHTML =
         '<div class="empty-state">' +
-          '<div class="empty-icon">🔒</div>' +
-          '<h2>Phòng chat bí mật đã sẵn sàng</h2>' +
-          '<p>Chia sẻ link hoặc ID phòng để nhắn tin, thả meme tấu hài, thả tim bay và gọi thoại / gọi video P2P trực tiếp.</p>' +
+          '<div class="empty-icon">💬</div>' +
+          '<h2>Phòng #' + escapeHtml(currentRoom) + ' đã sẵn sàng</h2>' +
+          '<p>Copy link hoặc gửi mã phòng để trò chuyện, thả nhãn dán tấu hài và gọi thoại / gọi video P2P trực tiếp.</p>' +
         '</div>';
       return;
     }
 
+    const newest = messages[messages.length - 1];
+    if (newest) {
+      const previewTxt = (newest.name ? newest.name + ': ' : '') + (newest.text || '');
+      upsertRecentRoom(currentRoom, previewTxt.slice(0, 48), newest.ts || Date.now());
+    }
+
     if (prevMsgCount >= 0 && messages.length > prevMsgCount) {
-      const newest = messages[messages.length - 1];
       if (newest && String(newest.name || '').trim() !== myName && newest.type !== 'system') {
         playPopSound(false);
       }
@@ -2112,7 +2175,8 @@
       const isMe = String(authorName).trim() === myName;
       const initial = escapeHtml((authorName.trim().charAt(0) || '?').toUpperCase());
       const avatarBg = getAvatarStyle(authorName);
-      const avatarHtml = '<div class="msg-avatar" style="background:' + avatarBg + ';">' + initial + '</div>';
+      const avatarHtml = isMe ? '' : '<div class="msg-avatar" style="background:' + avatarBg + ';">' + initial + '</div>';
+      const timeStr = escapeHtml(formatTime(m.ts));
 
       if (m.type === 'sticker') {
         const parts = String(m.text || '').split(' ');
@@ -2121,28 +2185,28 @@
         return (
           '<div class="msg-row ' + (isMe ? 'me' : 'other') + '">' +
             avatarHtml +
-            '<div class="msg-col">' +
-              '<div class="msg-meta">' +
-                '<span class="msg-author">' + escapeHtml(authorName) + '</span>' +
-                '<span>' + escapeHtml(formatTime(m.ts)) + '</span>' +
-              '</div>' +
+            '<div class="msg-sticker-wrap">' +
+              (isMe ? '' : '<div class="msg-sender-name">' + escapeHtml(authorName) + '</div>') +
               '<div class="msg-sticker">' +
                 '<div class="msg-sticker-emoji">' + escapeHtml(emoji) + '</div>' +
                 '<div class="msg-sticker-label">' + escapeHtml(label) + '</div>' +
               '</div>' +
+              '<div class="msg-sticker-time">' + timeStr + (isMe ? ' · ✓ Đã gửi' : '') + '</div>' +
             '</div>' +
           '</div>'
         );
       }
+
       return (
         '<div class="msg-row ' + (isMe ? 'me' : 'other') + '">' +
           avatarHtml +
-          '<div class="msg-col">' +
-            '<div class="msg-meta">' +
-              '<span class="msg-author">' + escapeHtml(authorName) + '</span>' +
-              '<span>' + escapeHtml(formatTime(m.ts)) + '</span>' +
+          '<div class="msg-bubble">' +
+            (isMe ? '' : '<div class="msg-sender-name">' + escapeHtml(authorName) + '</div>') +
+            '<div>' + escapeHtml(m.text || '') + '</div>' +
+            '<div class="msg-foot">' +
+              '<span>' + timeStr + '</span>' +
+              (isMe ? '<span>✓ Đã gửi</span>' : '') +
             '</div>' +
-            '<div class="msg-bubble">' + escapeHtml(m.text || '') + '</div>' +
           '</div>' +
         '</div>'
       );
@@ -2163,8 +2227,7 @@
     if (type === 'sticker' || CELEBRATE_RE.test(text)) {
       triggerConfettiBurst();
       if (type === 'sticker') {
-        const firstEmoji = String(text).split(' ')[0] || '🎉';
-        launchFloatingReactions(firstEmoji);
+        launchFloatingReactions(String(text).split(' ')[0] || '🎉');
       }
     }
     try {
@@ -2214,12 +2277,16 @@
     lastRenderHash = '';
     prevMsgCount = -1;
     lastSignalTs = Date.now() - 2000;
-    roomBadge.textContent = '#' + code;
+    headerRoomTitle.textContent = 'Phòng #' + code;
+    headerRoomAvatar.textContent = (code.charAt(0) || '#').toUpperCase();
+    headerRoomAvatar.style.background = getAvatarStyle(code);
+    msgInput.placeholder = 'Nhập tin nhắn tới phòng #' + code + '...';
     roomIdInput.value = '';
     if (location.hash !== '#' + code) {
       history.replaceState(null, '', '#' + code);
     }
-    toggleSidebar(false);
+    upsertRecentRoom(code);
+    toggleDrawer(false);
     pollRoom(true);
   }
 
@@ -2263,6 +2330,7 @@
     const btn = e.target.closest('.emoji-item');
     if (!btn) return;
     msgInput.value += btn.getAttribute('data-emoji') || '';
+    updateSendButtonMode();
     msgInput.focus();
   });
 
@@ -2282,13 +2350,13 @@
 
   // ===== WALLPAPER =====
   function applyWallpaper(preset, customDataUrl) {
-    messagesBox.classList.remove('wp-silver', 'wp-sky', 'wp-midnight', 'wp-sunset', 'wp-emerald', 'wp-grid', 'wp-custom');
+    messagesBox.classList.remove('wp-default', 'wp-sky', 'wp-midnight', 'wp-sunset', 'wp-emerald', 'wp-grid', 'wp-custom');
     messagesBox.style.backgroundImage = '';
     if (preset === 'custom' && customDataUrl) {
       messagesBox.classList.add('wp-custom');
       messagesBox.style.backgroundImage = 'url("' + customDataUrl + '")';
     } else {
-      const safePreset = ['silver', 'sky', 'midnight', 'sunset', 'emerald', 'grid'].includes(preset) ? preset : 'silver';
+      const safePreset = ['default', 'sky', 'midnight', 'sunset', 'emerald', 'grid'].includes(preset) ? preset : 'default';
       messagesBox.classList.add('wp-' + safePreset);
     }
     document.querySelectorAll('.wp-swatch').forEach(el => {
@@ -2297,23 +2365,23 @@
   }
 
   function loadSavedWallpaper() {
-    let wp = 'silver';
+    let wp = 'default';
     let custom = '';
     try {
-      wp = localStorage.getItem(WP_STORAGE_KEY) || 'silver';
+      wp = localStorage.getItem(WP_STORAGE_KEY) || 'default';
       custom = localStorage.getItem(WP_CUSTOM_KEY) || '';
     } catch (_) {}
     applyWallpaper(wp, custom);
   }
 
-  wallpaperBtn.addEventListener('click', () => {
-    toggleSidebar(false);
+  function openWpModal() {
+    toggleDrawer(false);
     wpModal.classList.add('show');
-  });
+  }
+  railWallpaperBtn.addEventListener('click', openWpModal);
+  toolbarWallpaperBtn.addEventListener('click', openWpModal);
   closeWpBtn.addEventListener('click', () => wpModal.classList.remove('show'));
-  wpModal.addEventListener('click', (e) => {
-    if (e.target === wpModal) wpModal.classList.remove('show');
-  });
+  wpModal.addEventListener('click', (e) => { if (e.target === wpModal) wpModal.classList.remove('show'); });
 
   document.querySelectorAll('.wp-swatch').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -2348,32 +2416,29 @@
 
   wpResetBtn.addEventListener('click', () => {
     try {
-      localStorage.setItem(WP_STORAGE_KEY, 'silver');
+      localStorage.setItem(WP_STORAGE_KEY, 'default');
       localStorage.removeItem(WP_CUSTOM_KEY);
     } catch (_) {}
-    applyWallpaper('silver', '');
+    applyWallpaper('default', '');
     wpModal.classList.remove('show');
     showToast('Đã khôi phục hình nền mặc định');
   });
 
-  // ===== PERMISSIONS & MESSENGER RINGTONE =====
+  // ===== PERMISSIONS & RINGTONE =====
   function updatePermissionUI() {
-    permPillBtn.classList.remove('ready', 'denied');
+    railPermDot.classList.remove('ready', 'denied');
     mediaPermBadge.classList.remove('ok', 'err');
     if (mediaPermState === 'granted') {
-      permPillBtn.classList.add('ready');
-      permPillBtn.textContent = '✓ Mic/Cam sẵn sàng';
+      railPermDot.classList.add('ready');
       mediaPermBadge.classList.add('ok');
       mediaPermBadge.textContent = 'Đã cấp quyền';
       permGuideBox.classList.remove('show');
     } else if (mediaPermState === 'denied') {
-      permPillBtn.classList.add('denied');
-      permPillBtn.textContent = '🎙 Cấp quyền';
+      railPermDot.classList.add('denied');
       mediaPermBadge.classList.add('err');
       mediaPermBadge.textContent = 'Đang bị chặn';
       permGuideBox.classList.add('show');
     } else {
-      permPillBtn.textContent = '🎙 Cấp quyền';
       mediaPermBadge.textContent = 'Chưa cấp';
       permGuideBox.classList.remove('show');
     }
@@ -2397,10 +2462,8 @@
   }
 
   function openPermModal(showDeniedGuide) {
-    toggleSidebar(false);
-    if (showDeniedGuide) {
-      mediaPermState = 'denied';
-    }
+    toggleDrawer(false);
+    if (showDeniedGuide) mediaPermState = 'denied';
     updatePermissionUI();
     if (showDeniedGuide) permGuideBox.classList.add('show');
     permModal.classList.add('show');
@@ -2477,10 +2540,7 @@
   }
 
   function stopRingtone() {
-    if (ringtoneTimer) {
-      clearInterval(ringtoneTimer);
-      ringtoneTimer = null;
-    }
+    if (ringtoneTimer) { clearInterval(ringtoneTimer); ringtoneTimer = null; }
   }
 
   function notifyIncomingCall(caller, isVideo) {
@@ -2494,11 +2554,9 @@
     } catch (_) {}
   }
 
-  permPillBtn.addEventListener('click', () => openPermModal(false));
+  railPermBtn.addEventListener('click', () => openPermModal(false));
   closePermBtn.addEventListener('click', () => permModal.classList.remove('show'));
-  permModal.addEventListener('click', (e) => {
-    if (e.target === permModal) permModal.classList.remove('show');
-  });
+  permModal.addEventListener('click', (e) => { if (e.target === permModal) permModal.classList.remove('show'); });
 
   retryMediaPermBtn.addEventListener('click', async () => {
     const stream = await requestMediaStream(true);
@@ -2517,11 +2575,7 @@
     try {
       const res = await Notification.requestPermission();
       updatePermissionUI();
-      if (res === 'granted') {
-        showToast('Đã bật thông báo cuộc gọi & tin nhắn!');
-      } else {
-        showToast('Trình duyệt đang chặn thông báo.');
-      }
+      showToast(res === 'granted' ? 'Đã bật thông báo cuộc gọi & tin nhắn!' : 'Trình duyệt đang chặn thông báo.');
     } catch (_) {
       showToast('Không thể bật thông báo lúc này.');
     }
@@ -2553,9 +2607,7 @@
   function createPeerConnection() {
     const peer = new RTCPeerConnection(ICE_CONFIG);
     peer.onicecandidate = (e) => {
-      if (e.candidate) {
-        sendSignal('ice', e.candidate.toJSON());
-      }
+      if (e.candidate) sendSignal('ice', e.candidate.toJSON());
     };
     peer.ontrack = (e) => {
       const stream = e.streams && e.streams[0];
@@ -2568,9 +2620,8 @@
     };
     peer.onconnectionstatechange = () => {
       if (!peer) return;
-      if (peer.connectionState === 'connected') {
-        startCallTimer();
-      } else if (peer.connectionState === 'failed' || peer.connectionState === 'disconnected') {
+      if (peer.connectionState === 'connected') startCallTimer();
+      else if (peer.connectionState === 'failed' || peer.connectionState === 'disconnected') {
         callStatusPill.textContent = 'Mất kết nối P2P...';
       }
     };
@@ -2599,21 +2650,13 @@
 
   function cleanupCall(notifyPeer) {
     stopRingtone();
-    if (notifyPeer && currentRoom) {
-      sendSignal('hangup', { by: getMyName() });
-    }
+    if (notifyPeer && currentRoom) sendSignal('hangup', { by: getMyName() });
     clearInterval(callTimerInterval);
     callTimerInterval = null;
     isInCall = false;
     pendingIceQueue = [];
-    if (pc) {
-      try { pc.close(); } catch (_) {}
-      pc = null;
-    }
-    if (localStream) {
-      localStream.getTracks().forEach(t => t.stop());
-      localStream = null;
-    }
+    if (pc) { try { pc.close(); } catch (_) {} pc = null; }
+    if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
     remoteVideo.srcObject = null;
     localVideo.srcObject = null;
     callOverlay.classList.remove('show');
@@ -2634,11 +2677,7 @@
 
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
-    await sendSignal('offer', {
-      sdp: offer,
-      isVideo: videoMode,
-      callerName: getMyName()
-    });
+    await sendSignal('offer', { sdp: offer, isVideo: videoMode, callerName: getMyName() });
     callStatusPill.textContent = 'Đang đổ chuông...';
   }
 
@@ -2670,10 +2709,7 @@
 
     const answer = await pc.createAnswer();
     await pc.setLocalDescription(answer);
-    await sendSignal('answer', {
-      sdp: answer,
-      calleeName: getMyName()
-    });
+    await sendSignal('answer', { sdp: answer, calleeName: getMyName() });
     callStatusPill.textContent = 'Đang thiết lập P2P...';
   }
 
@@ -2739,6 +2775,8 @@
 
   voiceCallBtn.addEventListener('click', () => startOutgoingCall(false));
   videoCallBtn.addEventListener('click', () => startOutgoingCall(true));
+  railVoiceBtn.addEventListener('click', () => startOutgoingCall(false));
+  railVideoBtn.addEventListener('click', () => startOutgoingCall(true));
   acceptCallBtn.addEventListener('click', acceptIncomingCall);
   rejectCallBtn.addEventListener('click', () => {
     stopRingtone();
@@ -2804,22 +2842,23 @@
 
   // ===== ROOM & FORM EVENTS =====
   displayNameInput.value = getSavedName();
+  updateRailAvatar();
   displayNameInput.addEventListener('input', () => {
     const val = displayNameInput.value.trim().slice(0, 24);
     try { localStorage.setItem(NAME_STORAGE_KEY, val || 'Ẩn danh'); } catch (_) {}
+    updateRailAvatar();
     lastRenderHash = '';
   });
 
   try {
     const savedTtl = localStorage.getItem(TTL_STORAGE_KEY);
-    if (savedTtl && TTL_LABELS[savedTtl]) ttlSelect.value = savedTtl;
+    if (savedTtl && ['3600', '86400', '604800', '2592000'].includes(savedTtl)) {
+      ttlSelect.value = savedTtl;
+    }
   } catch (_) {}
-  ttlPillText.textContent = TTL_LABELS[ttlSelect.value] || '24 giờ';
 
   ttlSelect.addEventListener('change', () => {
-    const v = ttlSelect.value;
-    try { localStorage.setItem(TTL_STORAGE_KEY, v); } catch (_) {}
-    ttlPillText.textContent = TTL_LABELS[v] || '24 giờ';
+    try { localStorage.setItem(TTL_STORAGE_KEY, ttlSelect.value); } catch (_) {}
     showToast('Đã đặt thời hạn lưu phòng: ' + ttlSelect.options[ttlSelect.selectedIndex].text);
   });
 
@@ -2842,11 +2881,17 @@
     }
   });
 
+  msgInput.addEventListener('input', updateSendButtonMode);
+
   composerForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const text = msgInput.value.trim();
-    if (!text) return;
+    if (!text) {
+      await sendMessage('👍', 'text');
+      return;
+    }
     msgInput.value = '';
+    updateSendButtonMode();
     await sendMessage(text, 'text');
     msgInput.focus();
   });
@@ -2863,7 +2908,7 @@
 
   newRoomBtn.addEventListener('click', () => {
     setRoom(generateRoomCode());
-    showToast('Đã tạo phòng chat bí mật mới');
+    showToast('Đã tạo phòng chat mới');
   });
 
   destroyRoomBtn.addEventListener('click', async () => {
@@ -2891,6 +2936,7 @@
 
   detectInitialPermissions();
   loadSavedWallpaper();
+  updateSendButtonMode();
   initRoomFromHash();
   setInterval(() => pollRoom(false), 1000);
   setInterval(pollSignals, 800);
