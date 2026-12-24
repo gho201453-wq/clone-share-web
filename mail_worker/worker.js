@@ -630,14 +630,14 @@ export default {
 
             // Extract bmName
             let bmName = "";
-            const nameMatch = html.match(/"business_name"\s*:\s*"([^"]+)"/);
+            const nameMatch = html.match(/"businessName"\s*:\s*"([^"]+)"/) || html.match(/"business_name"\s*:\s*"([^"]+)"/);
             if (nameMatch && nameMatch[1]) {
               bmName = nameMatch[1].replace(/\\u([0-9a-fA-F]{4})/g, (_, g) => String.fromCharCode(parseInt(g, 16)));
             } else {
               const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
               if (titleMatch && titleMatch[1]) {
                 const t = decodeTitle(titleMatch[1]);
-                if (t && !/^(facebook|log in|meta business suite|error)/i.test(t)) {
+                if (t && !/^(facebook|log in|meta business suite|meta for business|error)/i.test(t)) {
                   bmName = t;
                 }
               }
