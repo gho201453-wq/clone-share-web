@@ -432,6 +432,33 @@ export default {
       return jsonResponse({ ok: true, results }, 200, corsHeaders);
     }
 
+    // Facebook Business Manager Checker Proxy (POST /api/bm-check)
+    if (url.pathname === "/api/bm-check") {
+      if (request.method !== "POST") {
+        return jsonResponse({ ok: false, error: "Method not allowed" }, 405, corsHeaders);
+      }
+      let body;
+      try {
+        body = await request.json();
+      } catch (_) {
+        return jsonResponse({ ok: false, error: "Dữ liệu không hợp lệ." }, 400, corsHeaders);
+      }
+      const bid = String((body && body.bid) || "").trim();
+      const token = String((body && body.token) || "").trim();
+      if (!/^\d{10,22}$/.test(bid) || !token) {
+        return jsonResponse({ ok: false, error: "Thiếu BM ID hoặc Token EAAG." }, 400, corsHeaders);
+      }
+      const fields = "id,name,created_time,timezone_id,verification_status,allow_page_management_in_www,sharing_eligibility_status,can_create_ad_account,owned_ad_accounts{account_id,account_status}";
+      const graphUrl = `https://graph.facebook.com/v20.0/${bid}?fields=${encodeURIComponent(fields)}&access_token=${encodeURIComponent(token)}`;
+      try {
+        const res = await fetch(graphUrl, { headers: { "User-Agent": "Mozilla/5.0" } });
+        const data = await res.json().catch(() => ({}));
+        return jsonResponse({ ok: res.ok && !data.error, status: res.status, data }, 200, corsHeaders);
+      } catch (_) {
+        return jsonResponse({ ok: false, error: "Không thể kết nối máy chủ Facebook." }, 502, corsHeaders);
+      }
+    }
+
     // Facebook Get UID API (GET /api/get-uid?q=... & POST /api/get-uid)
     if (url.pathname === "/api/get-uid") {
       const extractSlugOrUid = (raw) => {

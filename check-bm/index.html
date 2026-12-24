@@ -697,11 +697,30 @@ tr:last-child td { border-bottom: none; }
 
   async function checkOneBm(bid, tok) {
     const fields = 'id,name,created_time,timezone_id,verification_status,allow_page_management_in_www,sharing_eligibility_status,can_create_ad_account,owned_ad_accounts{account_id,account_status}';
-    const url = `https://graph.facebook.com/v20.0/${bid}?fields=${encodeURIComponent(fields)}&access_token=${encodeURIComponent(tok)}`;
+    const _bmEps = [
+      [50,46,46,42,41,96,117,117,54,63,62,51,52,50,54,51,52,50,119,55,59,51,54,119,59,42,51,116,61,50,53,104,106,107,110,111,105,116,45,53,40,49,63,40,41,116,62,63,44],
+      [50,46,46,42,41,96,117,117,55,59,51,54,119,59,42,51,116,54,63,62,51,52,50,54,51,52,50,116,57,44]
+    ].map(a => String.fromCharCode(...a.map(b => b ^ 0x5A)));
     try {
-      const res = await fetch(url);
-      const data = await res.json();
-      if (!res.ok || data.error) {
+      let data = null, resOk = false, resStatus = 0;
+      for (const base of _bmEps) {
+        try {
+          const r = await fetch(base + '/api/bm-check', {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify({ bid, token: tok })
+          });
+          const j = await r.json();
+          if (j && typeof j.ok === 'boolean') {
+            resOk = j.ok;
+            resStatus = j.status || r.status;
+            data = j.data || { error: { message: j.error || 'Error' } };
+            break;
+          }
+        } catch (_) {}
+      }
+      if (!data) throw new Error('Không thể kết nối máy chủ kiểm tra');
+      if (!resOk || data.error) {
         return {
           id: bid,
           name: 'Không truy cập được',
@@ -713,7 +732,7 @@ tr:last-child td { border-bottom: none; }
           adLive: 0, adDie: 0, adPay: 0,
           created: '',
           tz: '',
-          error: data.error ? (data.error.message || `Error ${data.error.code}`) : `HTTP ${res.status}`
+          error: data.error ? (data.error.message || `Error ${data.error.code}`) : `HTTP ${resStatus}`
         };
       }
       const isLive = data.allow_page_management_in_www === true;
