@@ -705,6 +705,85 @@ export default {
       return jsonResponse({ ok: false, error: "Method not allowed" }, 405, corsHeaders);
     }
 
+    // TikTok No-Watermark Video & Info API (POST /api/tiktok)
+    if (url.pathname === "/api/tiktok") {
+      if (request.method !== "POST") {
+        return jsonResponse({ ok: false, error: "Method not allowed" }, 405, corsHeaders);
+      }
+
+      let body;
+      try {
+        body = await request.json();
+      } catch (_) {
+        return jsonResponse({ ok: false, error: "Dữ liệu không hợp lệ." }, 400, corsHeaders);
+      }
+
+      const targetUrl = String((body && body.url) || "").trim();
+      if (
+        !targetUrl ||
+        !/(?:^|\/\/|\.)(tiktok\.com|vt\.tiktok\.com|vm\.tiktok\.com)(?:\/|$)/i.test(targetUrl)
+      ) {
+        return jsonResponse(
+          { ok: false, error: "Link không hợp lệ. Vui lòng nhập link tiktok.com, vt.tiktok.com hoặc vm.tiktok.com." },
+          400,
+          corsHeaders
+        );
+      }
+
+      try {
+        const res = await fetch(
+          "https://www.tikwm.com/api/?url=" + encodeURIComponent(targetUrl) + "&hd=1",
+          {
+            headers: {
+              "User-Agent": "Mozilla/5.0",
+            },
+          }
+        );
+        const json = await res.json().catch(() => null);
+        if (json && json.code === 0 && json.data) {
+          const d = json.data;
+          return jsonResponse(
+            {
+              ok: true,
+              data: {
+                id: d.id,
+                title: d.title,
+                cover: d.cover,
+                play: d.play,
+                hdplay: d.hdplay || d.play,
+                music: d.music,
+                music_title: (d.music_info && d.music_info.title) || "",
+                duration: d.duration,
+                play_count: d.play_count,
+                digg_count: d.digg_count,
+                comment_count: d.comment_count,
+                share_count: d.share_count,
+                author: {
+                  unique_id: (d.author && d.author.unique_id) || "",
+                  nickname: (d.author && d.author.nickname) || "",
+                  avatar: (d.author && d.author.avatar) || "",
+                },
+                images: Array.isArray(d.images) ? d.images : [],
+              },
+            },
+            200,
+            corsHeaders
+          );
+        }
+        return jsonResponse(
+          { ok: false, error: "Không tìm thấy video TikTok hoặc link không hợp lệ." },
+          400,
+          corsHeaders
+        );
+      } catch (_) {
+        return jsonResponse(
+          { ok: false, error: "Không tìm thấy video TikTok hoặc link không hợp lệ." },
+          400,
+          corsHeaders
+        );
+      }
+    }
+
     return new Response("ledinhlinh.cv Mail API OK", { headers: corsHeaders });
   },
 };
