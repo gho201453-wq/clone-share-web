@@ -810,14 +810,16 @@ export default {
           return jsonResponse({ ok: false, error: "Mã phòng không hợp lệ." }, 400, corsHeaders);
         }
 
+        const rawType = String((body && body.type) || "text").trim().toLowerCase();
+        const allowedTypes = new Set(["text", "sticker", "system", "reply", "img", "vid", "pin", "unpin"]);
+        const type = allowedTypes.has(rawType) ? rawType : "text";
+
+        const maxLen = (type === "img" || type === "vid") ? 1800000 : 4000;
         const name = String((body && body.name) || "Ẩn danh").trim().slice(0, 24) || "Ẩn danh";
-        const text = String((body && body.text) || "").trim().slice(0, 2000);
-        if (!text) {
+        const text = String((body && body.text) || "").trim().slice(0, maxLen);
+        if (!text && type !== "unpin") {
           return jsonResponse({ ok: false, error: "Tin nhắn không được để trống." }, 400, corsHeaders);
         }
-
-        const rawType = String((body && body.type) || "text").trim().toLowerCase();
-        const type = rawType === "sticker" || rawType === "system" ? rawType : "text";
 
         const rawTtl = Number(body && body.ttl);
         const ttl =
