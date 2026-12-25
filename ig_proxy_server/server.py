@@ -121,10 +121,11 @@ async def check_one_async(session: aiohttp.ClientSession, sem: asyncio.Semaphore
 
     u_low = username.lower()
     url = IG_PROFILE_URL.format(username=username)
+    die_votes = 0
     async with sem:
-        for attempt in range(3):
+        for attempt in range(4):
             ua = IG_BOT_UAS[(hash(username) + attempt) % len(IG_BOT_UAS)]
-            px = random.choice(proxies_list) if proxies_list else None
+            px = proxies_list[(hash(username) + attempt) % len(proxies_list)] if proxies_list else None
             try:
                 async with session.get(
                     url,
@@ -160,7 +161,9 @@ async def check_one_async(session: aiohttp.ClientSession, sem: asyncio.Semaphore
                         ):
                             return {"username": username, "status": "live"}
                     if found_head_end and "login" not in final_url:
-                        return {"username": username, "status": "die"}
+                        die_votes += 1
+                        if die_votes >= 2:
+                            return {"username": username, "status": "die"}
             except Exception:
                 continue
     return {"username": username, "status": "error"}

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -981,7 +981,7 @@ footer {
         try {
           const data = await apiFetch('/api/get-uid', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'text/plain' },
             body: JSON.stringify({ items: batch.map(b => b.query) })
           });
           const results = Array.isArray(data && data.results) ? data.results : [];
