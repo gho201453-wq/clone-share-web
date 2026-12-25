@@ -941,6 +941,10 @@ footer {
     toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
   }
 
+  function cleanLine(line) {
+    return String(line || '').trim().replace(/^(?:\[[^\]]*\]\s*)+/, '').trim();
+  }
+
   function extractFbUid(line) {
     const s = String(line || '').trim();
     if (!s) return '';
@@ -997,7 +1001,7 @@ footer {
         if (seen.has(uid)) continue;
         seen.add(uid);
       }
-      cleaned.push(raw);
+      cleaned.push(cleanLine(raw));
     }
     const removed = rawLines.length - cleaned.length;
     inputList.value = cleaned.join('\n');
@@ -1107,7 +1111,7 @@ footer {
         if (seen.has(id)) continue;
         seen.add(id);
       }
-      parsed.push({ id, raw });
+      parsed.push({ id, raw: cleanLine(raw) });
     }
 
     if (parsed.length === 0) {
