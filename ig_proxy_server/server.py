@@ -70,28 +70,21 @@ IG_BOT_UAS = [
 ]
 
 
-def check_one(username: str, proxies_list: list[str], cookies_list: list[str] = None) -> dict:
+def check_one(username: str, proxies_list: list[str] = None, cookies_list: list[str] = None) -> dict:
     # Invalid IG username format (>30 chars or bad chars) is immediately DIE
     import re as _re
     if not username or len(username) > 30 or not _re.match(r"^[A-Za-z0-9._]+$", username):
         return {"username": username, "status": "die"}
 
-    # 1. Primary: Ultra-fast OG-Meta Profile Preview (keep-alive direct first ~80ms, proxy fallback on block)
+    # Direct keep-alive OG-Meta Profile Preview (NO proxy, ~80ms, zero 429)
     u_low = username.lower()
-    for attempt in range(4):
-        proxy_cfg = None
-        # Attempt 0: Direct keep-alive connection (zero proxy latency, ~80ms!)
-        # Attempts 1-3: Rotating residential proxy fallback if direct hits login/429
-        if attempt > 0 and proxies_list:
-            px = random.choice(proxies_list)
-            proxy_cfg = {"http": px, "https": px}
+    for attempt in range(2):
         ua = IG_BOT_UAS[attempt % len(IG_BOT_UAS)]
         try:
             with _SESSION.get(
                 IG_PROFILE_URL.format(username=username),
                 headers={"User-Agent": ua, "Accept-Language": "en-US,en;q=0.9"},
-                proxies=proxy_cfg,
-                timeout=3.5 if attempt == 0 else 4.5,
+                timeout=3.5,
                 stream=True,
                 allow_redirects=True,
             ) as r:
@@ -123,35 +116,6 @@ def check_one(username: str, proxies_list: list[str], cookies_list: list[str] = 
                         return {"username": username, "status": "live"}
                 if found_head_end and "login" not in (r.url or "").lower():
                     return {"username": username, "status": "die"}
-        except Exception:
-            continue
-
-    # 2. Automatic fallback to upstream via rotating residential proxy
-    attempts = 2 if proxies_list else 1
-    for _ in range(attempts):
-        proxy_cfg = None
-        if proxies_list:
-            px = random.choice(proxies_list)
-            proxy_cfg = {"http": px, "https": px}
-        try:
-            r = _SESSION.post(
-                UPSTREAM_URL,
-                json={"username": username},
-                headers={
-                    "Content-Type": "application/json",
-                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-                },
-                proxies=proxy_cfg,
-                timeout=4,
-            )
-            if r.status_code == 429:
-                continue
-            data = r.json() if r.content else {}
-            st = str(data.get("status", "")).upper()
-            if st == "LIVE":
-                return {"username": username, "status": "live"}
-            if st == "DIE":
-                return {"username": username, "status": "die"}
         except Exception:
             continue
     return {"username": username, "status": "error"}
