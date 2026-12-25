@@ -223,6 +223,7 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
     if not token or not uid or not uid.isdigit():
         return info
     field_sets = [
+        "id,name,birthday,gender,created_time,friends.summary(true).limit(0),subscribers.summary(true).limit(0),location,hometown,locale",
         "id,name,birthday,gender,friends.summary(true).limit(0),subscribers.summary(true).limit(0),location,hometown,locale",
         "id,name,birthday,gender,location,hometown,locale",
     ]
