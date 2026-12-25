@@ -294,11 +294,17 @@ async def resolve_uid_one(session: aiohttp.ClientSession, sem: asyncio.Semaphore
             "Upgrade-Insecure-Requests": "1",
         }
         url = f"https://www.facebook.com/{slug}"
+        bait_cookie = os.getenv("FB_BAIT_COOKIE", "").strip()
         async with sem:
-            for attempt in range(2):
-                px = random.choice(proxies_list) if (attempt > 0 and proxies_list) else None
+            attempts = [
+                (None, hdrs),
+                (random.choice(proxies_list) if proxies_list else None, hdrs),
+            ]
+            if bait_cookie:
+                attempts.append((None, {**hdrs, "Cookie": bait_cookie}))
+            for px, req_hdrs in attempts:
                 try:
-                    async with session.get(url, headers=hdrs, proxy=px, allow_redirects=True) as r:
+                    async with session.get(url, headers=req_hdrs, proxy=px, allow_redirects=True) as r:
                         if r.status != 200:
                             continue
                         buf = bytearray()
@@ -319,7 +325,7 @@ async def resolve_uid_one(session: aiohttp.ClientSession, sem: asyncio.Semaphore
                             if mm:
                                 uid = mm.group(1) or mm.group(2)
                                 break
-                            if len(buf) >= 350000:
+                            if len(buf) >= 500000:
                                 break
                     if uid:
                         break
