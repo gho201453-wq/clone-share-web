@@ -718,6 +718,14 @@ footer {
 
       <textarea id="inputList" class="input-area" spellcheck="false" placeholder="Mỗi dòng 1 link hoặc username Facebook:&#10;https://facebook.com/ledinhbie&#10;fb.com/zuck&#10;ledinhbie"></textarea>
 
+      <div style="margin-top:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+          <label for="baitAccInput" style="font-size:12.5px;font-weight:700;color:var(--text-muted);">🔑 Acc mồi (tùy chọn — chỉ lấy UID thì để trống; dán định dạng <code>UID|Pass|Cookie|Token|...</code> sẽ tự tách Cookie &amp; Token)</label>
+          <span id="baitStatus" style="font-size:12px;font-family:var(--font-mono);color:var(--text-dim);">Chưa nhập acc mồi</span>
+        </div>
+        <input id="baitAccInput" type="text" spellcheck="false" placeholder="Dán nguyên dòng acc (UID|Pass|c_user=...;xs=...|EAAAAU...|mail) hoặc Token / Cookie..." style="width:100%;padding:10px 13px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--bg-elev);color:var(--text);font-family:var(--font-mono);font-size:12.5px;outline:none;" />
+      </div>
+
       <div class="action-bar">
         <div class="hint-text">Hỗ trợ link facebook.com/..., fb.com/..., profile.php?id=... hoặc username trực tiếp.</div>
         <div class="btn-group">
@@ -831,7 +839,43 @@ footer {
 
   const $ = (id) => document.getElementById(id);
   const inputList = $('inputList');
+  const baitAccInput = $('baitAccInput');
+  const baitStatus = $('baitStatus');
   const lineCount = $('lineCount');
+
+  function parseBaitAccount(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return { token: '', cookie: '' };
+    const mToken = s.match(/(EAA[A-Za-z0-9]{40,})/);
+    const token = mToken ? mToken[1] : '';
+    let cookie = '';
+    const parts = s.split('|');
+    for (const p of parts) {
+      if (/c_user=\d+/i.test(p) || /xs=[^;\s]+/i.test(p)) {
+        cookie = p.trim();
+        break;
+      }
+    }
+    if (!cookie && /c_user=\d+/i.test(s)) {
+      cookie = s;
+    }
+    return { token, cookie };
+  }
+
+  function updateBaitStatus() {
+    const { token, cookie } = parseBaitAccount(baitAccInput.value);
+    if (!token && !cookie) {
+      baitStatus.textContent = 'Chưa nhập acc mồi (chỉ lấy UID)';
+      baitStatus.style.color = 'var(--text-dim)';
+    } else {
+      const tags = [];
+      if (cookie) tags.push('✓ Cookie');
+      if (token) tags.push('✓ Token');
+      baitStatus.textContent = 'Đã tự tách: ' + tags.join(' · ');
+      baitStatus.style.color = 'var(--emerald)';
+    }
+  }
+  baitAccInput.addEventListener('input', updateBaitStatus);
   const btnStart = $('btnStart');
   const btnStop = $('btnStop');
   const resultsBody = $('resultsBody');
@@ -990,13 +1034,17 @@ footer {
     let cursor = 0;
 
     async function worker() {
+      const bait = parseBaitAccount(baitAccInput.value);
       while (cursor < batches.length && !abortFlag) {
         const batch = batches[cursor++];
         try {
+          const payload = { items: batch.map(b => b.query) };
+          if (bait.token) payload.token = bait.token;
+          if (bait.cookie) payload.cookie = bait.cookie;
           const data = await apiFetch('/api/get-uid', {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain' },
-            body: JSON.stringify({ items: batch.map(b => b.query) })
+            body: JSON.stringify(payload)
           });
           const results = Array.isArray(data && data.results) ? data.results : [];
           batch.forEach((it, idx) => {

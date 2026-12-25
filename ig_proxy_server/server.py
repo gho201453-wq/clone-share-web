@@ -209,7 +209,7 @@ def _estimate_fb_year(uid: str) -> str:
     return ""
 
 
-async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallback_name: str = "") -> dict:
+async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallback_name: str = "", req_token: str = "", req_cookie: str = "") -> dict:
     info = {
         "name": fallback_name,
         "birthday": "",
@@ -219,8 +219,10 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
         "followers": None,
         "location": "",
     }
-    token = os.getenv("FB_BAIT_TOKEN", "").strip()
-    cookie = os.getenv("FB_BAIT_COOKIE", "").strip()
+    token = (req_token or os.getenv("FB_BAIT_TOKEN", "")).strip()
+    cookie = (req_cookie or os.getenv("FB_BAIT_COOKIE", "")).strip()
+    if cookie:
+        cookie = re.sub(r"(xs=)([^;]+)", lambda m: m.group(1) + m.group(2).replace(":", "%3A"), cookie, flags=re.I)
     if not uid or not uid.isdigit():
         return info
     hdrs = {
@@ -295,7 +297,7 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
     return info
 
 
-async def resolve_uid_one(session: aiohttp.ClientSession, sem: asyncio.Semaphore, raw_item: str, proxies_list: list[str]) -> dict:
+async def resolve_uid_one(session: aiohttp.ClientSession, sem: asyncio.Semaphore, raw_item: str, proxies_list: list[str], req_token: str = "", req_cookie: str = "") -> dict:
     q = str(raw_item or "").strip()
     uid = ""
     slug = ""
@@ -324,7 +326,9 @@ async def resolve_uid_one(session: aiohttp.ClientSession, sem: asyncio.Semaphore
             "Upgrade-Insecure-Requests": "1",
         }
         url = f"https://www.facebook.com/{slug}"
-        bait_cookie = os.getenv("FB_BAIT_COOKIE", "").strip()
+        bait_cookie = (req_cookie or os.getenv("FB_BAIT_COOKIE", "")).strip()
+        if bait_cookie:
+            bait_cookie = re.sub(r"(xs=)([^;]+)", lambda m: m.group(1) + m.group(2).replace(":", "%3A"), bait_cookie, flags=re.I)
         m_bait = re.search(r"c_user=(\d+)", bait_cookie)
         bait_uid = m_bait.group(1) if m_bait else ""
         async with sem:
@@ -369,14 +373,14 @@ async def resolve_uid_one(session: aiohttp.ClientSession, sem: asyncio.Semaphore
         return {"query": q, "slug": slug, "uid": ""}
 
     async with sem:
-        info = await _fetch_fb_profile_info(session, uid, fallback_name=fallback_name)
+        info = await _fetch_fb_profile_info(session, uid, fallback_name=fallback_name, req_token=req_token, req_cookie=req_cookie)
     return {"query": q, "slug": slug, "uid": uid, **info}
 
 
-async def _resolve_uid_batch(items: list[str], proxies_list: list[str]) -> list[dict]:
+async def _resolve_uid_batch(items: list[str], proxies_list: list[str], req_token: str = "", req_cookie: str = "") -> list[dict]:
     session = await _get_aio_session()
     sem = asyncio.Semaphore(30)
-    return await asyncio.gather(*(resolve_uid_one(session, sem, it, proxies_list) for it in items))
+    return await asyncio.gather(*(resolve_uid_one(session, sem, it, proxies_list, req_token=req_token, req_cookie=req_cookie) for it in items))
 
 
 async def check_fb_one_async(session: aiohttp.ClientSession, sem: asyncio.Semaphore, uid: str, proxies_list: list[str]) -> dict:
@@ -525,8 +529,10 @@ def get_uid():
     if not isinstance(raw_items, list) or not raw_items:
         return add_cors(make_response(jsonify({"ok": False, "error": "Danh sách liên kết trống."}), 400))
     items = [str(x or "").strip() for x in raw_items if str(x or "").strip()][:50]
+    req_token = str(body.get("token") or "").strip()
+    req_cookie = str(body.get("cookie") or "").strip()
     proxies_list = load_proxies()
-    fut = asyncio.run_coroutine_threadsafe(_resolve_uid_batch(items, proxies_list), _get_loop())
+    fut = asyncio.run_coroutine_threadsafe(_resolve_uid_batch(items, proxies_list, req_token=req_token, req_cookie=req_cookie), _get_loop())
     results = fut.result(timeout=45)
     return add_cors(jsonify({"ok": True, "results": results}))
 
