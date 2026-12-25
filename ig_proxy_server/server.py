@@ -237,32 +237,37 @@ async def check_fb_one_async(session: aiohttp.ClientSession, sem: asyncio.Semaph
     if not uid or not uid.isdigit():
         return {"uid": uid, "status": "die"}
     url = f"https://www.facebook.com/profile.php?id={uid}"
-    die_votes = 0
+    hdrs = {
+        "User-Agent": "WhatsApp/2.23.20.0",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+    }
     async with sem:
-        for attempt in range(4):
-            px = proxies_list[(hash(uid) + attempt) % len(proxies_list)] if proxies_list else None
+        for attempt in range(3):
+            px = proxies_list[(hash(uid) + attempt) % len(proxies_list)] if (attempt > 0 and proxies_list) else None
             try:
-                async with session.head(
-                    url,
-                    headers={"User-Agent": "WhatsApp/2.23.20.0", "Accept-Language": "en-US,en;q=0.9"},
-                    proxy=px,
-                    allow_redirects=False,
-                ) as r:
+                async with session.get(url, headers=hdrs, proxy=px, allow_redirects=False) as r:
                     loc = (r.headers.get("Location") or "").lower()
                     if r.status in (301, 302):
-                        if loc and "/login" not in loc and "/checkpoint" not in loc:
+                        if loc and "/login" not in loc and "/checkpoint" not in loc and "cookie" not in loc:
                             return {"uid": uid, "status": "live"}
-                        if "/login" in loc:
+                        if "/login" in loc or "cookie" in loc:
                             continue
                         return {"uid": uid, "status": "die"}
                     if r.status == 404:
                         return {"uid": uid, "status": "die"}
                     if r.status == 200:
-                        die_votes += 1
-                        if die_votes >= 2:
-                            return {"uid": uid, "status": "die"}
+                        return {"uid": uid, "status": "die"}
             except Exception:
                 continue
+        # Fallback to Graph API picture if all profile.php attempts were blocked
+        try:
+            async with session.get(f"https://graph.facebook.com/{uid}/picture?type=normal", allow_redirects=False) as r:
+                loc = (r.headers.get("Location") or "").lower()
+                is_die = (not loc) or ("static.xx.fbcdn.net" in loc) or ("c5yt7cqf3zu" in loc)
+                return {"uid": uid, "status": "die" if is_die else "live"}
+        except Exception:
+            pass
     return {"uid": uid, "status": "die"}
 
 
