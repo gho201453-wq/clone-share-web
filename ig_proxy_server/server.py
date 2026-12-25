@@ -66,24 +66,34 @@ def add_cors(resp):
 IG_DIRECT_URL = "https://i.instagram.com/api/v1/users/web_profile_info/?username="
 
 
-def check_one(username: str, proxies_list: list[str]) -> dict:
-    # 1. Fast direct Instagram check via residential proxy (~0.2-0.4s)
-    if proxies_list:
+def check_one(username: str, proxies_list: list[str], cookies_list: list[str] = None) -> dict:
+    # Invalid IG username format (>30 chars or bad chars) is immediately DIE
+    import re as _re
+    if not username or len(username) > 30 or not _re.match(r"^[A-Za-z0-9._]+$", username):
+        return {"username": username, "status": "die"}
+
+    # 1. Fast direct Instagram check via residential proxy or bait cookie (~0.2-0.4s)
+    if proxies_list or cookies_list:
         for _ in range(2):
-            px = random.choice(proxies_list)
-            proxy_cfg = {"http": px, "https": px}
+            proxy_cfg = None
+            if proxies_list:
+                px = random.choice(proxies_list)
+                proxy_cfg = {"http": px, "https": px}
+            hdrs = {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
+                "x-ig-app-id": "936619743392459",
+                "Accept": "*/*",
+            }
+            if cookies_list:
+                hdrs["Cookie"] = random.choice(cookies_list)
             try:
                 r = _SESSION.get(
                     IG_DIRECT_URL + username,
-                    headers={
-                        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-                        "x-ig-app-id": "936619743392459",
-                        "Accept": "*/*",
-                    },
+                    headers=hdrs,
                     proxies=proxy_cfg,
                     timeout=5,
                 )
-                if r.status_code == 404:
+                if r.status_code in (400, 404):
                     return {"username": username, "status": "die"}
                 if r.status_code == 200:
                     d = r.json() if r.content else {}
@@ -134,17 +144,18 @@ def ig_check():
     if request.method == "OPTIONS":
         return add_cors(make_response("", 204))
 
-    body = request.get_json(silent=True) or {}
+    body = request.get_json(force=True, silent=True) or {}
     raw_list = body.get("usernames")
     if not isinstance(raw_list, list) or not raw_list:
         return add_cors(make_response(jsonify({"ok": False, "error": "Danh sách username trống."}), 400))
 
     usernames = [str(u or "").strip().lstrip("@") for u in raw_list if str(u or "").strip()][:100]
+    cookies_list = [str(c).strip() for c in (body.get("cookies") or []) if "sessionid=" in str(c)]
     proxies_list = load_proxies()
 
     workers = min(MAX_WORKERS, max(1, len(usernames)))
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        results = list(pool.map(lambda u: check_one(u, proxies_list), usernames))
+        results = list(pool.map(lambda u: check_one(u, proxies_list, cookies_list), usernames))
 
     return add_cors(jsonify({"ok": True, "taskStatus": "done", "results": results}))
 

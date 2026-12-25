@@ -1119,10 +1119,18 @@ footer {
             const st = map.get(it.id.toLowerCase()) || 'error';
             if (st === 'live') liveLines.push(it.raw);
             else if (st === 'die') dieLines.push(it.raw);
-            else retryItems.push(it);
+            else {
+              it._retries = (it._retries || 0) + 1;
+              if (it._retries <= 2) retryItems.push(it);
+              else dieLines.push(it.raw);
+            }
           }
         } catch (_) {
-          retryItems = batchItems;
+          for (const it of batchItems) {
+            it._retries = (it._retries || 0) + 1;
+            if (it._retries <= 2) retryItems.push(it);
+            else dieLines.push(it.raw);
+          }
         }
         syncOutputs();
         if (retryItems.length > 0 && !abortFlag) {
