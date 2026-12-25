@@ -115,19 +115,21 @@ async def _get_aio_session() -> aiohttp.ClientSession:
     return _aio_session
 
 
-async def check_one_async(session: aiohttp.ClientSession, sem: asyncio.Semaphore, username: str) -> dict:
+async def check_one_async(session: aiohttp.ClientSession, sem: asyncio.Semaphore, username: str, proxies_list: list[str]) -> dict:
     if not username or not USERNAME_RE.match(username):
         return {"username": username, "status": "die"}
 
     u_low = username.lower()
     url = IG_PROFILE_URL.format(username=username)
     async with sem:
-        for attempt in range(2):
+        for attempt in range(3):
             ua = IG_BOT_UAS[(hash(username) + attempt) % len(IG_BOT_UAS)]
+            px = random.choice(proxies_list) if proxies_list else None
             try:
                 async with session.get(
                     url,
                     headers={"User-Agent": ua, "Accept-Language": "en-US,en;q=0.9"},
+                    proxy=px,
                     allow_redirects=True,
                 ) as r:
                     final_url = str(r.url).lower()
@@ -139,16 +141,14 @@ async def check_one_async(session: aiohttp.ClientSession, sem: asyncio.Semaphore
                         continue
                     buf = bytearray()
                     found_head_end = False
-                    async for chunk in r.content.iter_chunked(8192):
+                    async for chunk in r.content.iter_chunked(16384):
                         if not chunk:
                             break
                         buf.extend(chunk)
-                        if b'property="og:title"' in buf:
-                            break
                         if b"</head>" in buf:
                             found_head_end = True
                             break
-                        if len(buf) >= 131072:
+                        if len(buf) >= 163840:
                             break
                     hl = buf.decode("utf-8", errors="ignore").lower()
                     if 'property="og:title"' in hl:
@@ -166,10 +166,66 @@ async def check_one_async(session: aiohttp.ClientSession, sem: asyncio.Semaphore
     return {"username": username, "status": "error"}
 
 
-async def _check_batch_async(usernames: list[str]) -> list[dict]:
+async def _check_batch_async(usernames: list[str], proxies_list: list[str]) -> list[dict]:
     session = await _get_aio_session()
     sem = asyncio.Semaphore(MAX_CONCURRENCY)
-    return await asyncio.gather(*(check_one_async(session, sem, u) for u in usernames))
+    return await asyncio.gather(*(check_one_async(session, sem, u, proxies_list) for u in usernames))
+
+
+FB_UID_RE = re.compile(r'fb://profile/(\d{1,20})|"(?:userID|entity_id|profile_id|owning_profile_id)"\s*:\s*"(\d{1,20})"')
+
+
+async def resolve_uid_one(session: aiohttp.ClientSession, sem: asyncio.Semaphore, raw_item: str, proxies_list: list[str]) -> dict:
+    q = str(raw_item or "").strip()
+    m_id = re.search(r"(?:[?&]id=|facebook\.com/profile\.php\?id=)(\d{4,20})", q, re.I)
+    if m_id:
+        return {"query": q, "slug": m_id.group(1), "uid": m_id.group(1)}
+    if re.match(r"^\d{4,20}$", q):
+        return {"query": q, "slug": q, "uid": q}
+    slug = re.sub(r"^https?://(?:www\.|m\.|mbasic\.|web\.)?(?:facebook|fb)\.com/", "", q, flags=re.I)
+    slug = slug.split("?")[0].split("#")[0].strip("/").split("/")[0]
+    if not slug:
+        return {"query": q, "slug": "", "uid": ""}
+
+    hdrs = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Sec-Fetch-Dest": "document",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": "none",
+        "Sec-Fetch-User": "?1",
+        "Upgrade-Insecure-Requests": "1",
+    }
+    url = f"https://www.facebook.com/{slug}"
+    async with sem:
+        for attempt in range(2):
+            px = random.choice(proxies_list) if (attempt > 0 and proxies_list) else None
+            try:
+                async with session.get(url, headers=hdrs, proxy=px, allow_redirects=True) as r:
+                    if r.status != 200:
+                        continue
+                    buf = bytearray()
+                    async for chunk in r.content.iter_chunked(32768):
+                        if not chunk:
+                            break
+                        buf.extend(chunk)
+                        txt = buf.decode("utf-8", errors="ignore")
+                        mm = FB_UID_RE.search(txt)
+                        if mm:
+                            uid = mm.group(1) or mm.group(2)
+                            return {"query": q, "slug": slug, "uid": uid}
+                        if len(buf) >= 350000:
+                            break
+            except Exception:
+                continue
+    return {"query": q, "slug": slug, "uid": ""}
+
+
+async def _resolve_uid_batch(items: list[str], proxies_list: list[str]) -> list[dict]:
+    session = await _get_aio_session()
+    sem = asyncio.Semaphore(30)
+    return await asyncio.gather(*(resolve_uid_one(session, sem, it, proxies_list) for it in items))
 
 
 @app.route("/", methods=["GET"])
@@ -189,11 +245,27 @@ def ig_check():
         return add_cors(make_response(jsonify({"ok": False, "error": "Danh sách username trống."}), 400))
 
     usernames = [str(u or "").strip().lstrip("@") for u in raw_list if str(u or "").strip()][:MAX_BATCH]
+    proxies_list = load_proxies()
 
-    fut = asyncio.run_coroutine_threadsafe(_check_batch_async(usernames), _get_loop())
+    fut = asyncio.run_coroutine_threadsafe(_check_batch_async(usernames, proxies_list), _get_loop())
     results = fut.result(timeout=55)
 
     return add_cors(jsonify({"ok": True, "taskStatus": "done", "results": results}))
+
+
+@app.route("/api/get-uid", methods=["POST", "OPTIONS"])
+def get_uid():
+    if request.method == "OPTIONS":
+        return add_cors(make_response("", 204))
+    body = request.get_json(force=True, silent=True) or {}
+    raw_items = body.get("items") or body.get("links") or []
+    if not isinstance(raw_items, list) or not raw_items:
+        return add_cors(make_response(jsonify({"ok": False, "error": "Danh sách liên kết trống."}), 400))
+    items = [str(x or "").strip() for x in raw_items if str(x or "").strip()][:50]
+    proxies_list = load_proxies()
+    fut = asyncio.run_coroutine_threadsafe(_resolve_uid_batch(items, proxies_list), _get_loop())
+    results = fut.result(timeout=45)
+    return add_cors(jsonify({"ok": True, "results": results}))
 
 
 @app.route("/api/bm-link-check", methods=["POST", "OPTIONS"])
