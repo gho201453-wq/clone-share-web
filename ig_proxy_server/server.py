@@ -182,7 +182,7 @@ async def resolve_uid_one(session: aiohttp.ClientSession, sem: asyncio.Semaphore
         return {"query": q, "slug": m_id.group(1), "uid": m_id.group(1)}
     if re.match(r"^\d{4,20}$", q):
         return {"query": q, "slug": q, "uid": q}
-    slug = re.sub(r"^https?://(?:www\.|m\.|mbasic\.|web\.)?(?:facebook|fb)\.com/", "", q, flags=re.I)
+    slug = re.sub(r"^.*?(?:www\.|m\.|mbasic\.|web\.)?(?:facebook|fb)\.com/", "", q, flags=re.I)
     slug = slug.split("?")[0].split("#")[0].strip("/").split("/")[0]
     if not slug:
         return {"query": q, "slug": "", "uid": ""}
