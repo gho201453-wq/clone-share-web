@@ -21,10 +21,10 @@ ALLOWED_ORIGINS = {
     "http://127.0.0.1:8000",
 }
 UPSTREAM_URL = "https://tools.dvpro.vn/check_usname_instagram/api.php"
-MAX_WORKERS = int(os.getenv("MAX_WORKERS", "100"))
+MAX_WORKERS = int(os.getenv("MAX_WORKERS", "150"))
 
 _SESSION = requests.Session()
-_ADAPTER = HTTPAdapter(pool_connections=150, pool_maxsize=150, max_retries=0)
+_ADAPTER = HTTPAdapter(pool_connections=200, pool_maxsize=200, max_retries=0)
 _SESSION.mount("http://", _ADAPTER)
 _SESSION.mount("https://", _ADAPTER)
 
@@ -76,14 +76,13 @@ def check_one(username: str, proxies_list: list[str], cookies_list: list[str] = 
     if not username or len(username) > 30 or not _re.match(r"^[A-Za-z0-9._]+$", username):
         return {"username": username, "status": "die"}
 
-    # 1. Primary: Fast OG-Meta Profile Preview (no cookie needed, zero false DIE)
-    # Reads full <head> (up to 160KB). Any proxy login-redirect is retried.
-    # Requires 2 consecutive clean non-og:title confirmations before declaring DIE.
+    # 1. Primary: Ultra-fast OG-Meta Profile Preview (keep-alive direct first ~80ms, proxy fallback on block)
     u_low = username.lower()
-    die_votes = 0
     for attempt in range(4):
         proxy_cfg = None
-        if proxies_list:
+        # Attempt 0: Direct keep-alive connection (zero proxy latency, ~80ms!)
+        # Attempts 1-3: Rotating residential proxy fallback if direct hits login/429
+        if attempt > 0 and proxies_list:
             px = random.choice(proxies_list)
             proxy_cfg = {"http": px, "https": px}
         ua = IG_BOT_UAS[attempt % len(IG_BOT_UAS)]
@@ -92,7 +91,7 @@ def check_one(username: str, proxies_list: list[str], cookies_list: list[str] = 
                 IG_PROFILE_URL.format(username=username),
                 headers={"User-Agent": ua, "Accept-Language": "en-US,en;q=0.9"},
                 proxies=proxy_cfg,
-                timeout=4.5,
+                timeout=3.5 if attempt == 0 else 4.5,
                 stream=True,
                 allow_redirects=True,
             ) as r:
