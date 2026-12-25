@@ -331,30 +331,36 @@ body.shared-only .shared-code-wrap {
 }
 .line-gutter {
   flex: none;
-  min-width: 46px;
-  padding: 14px 10px 14px 6px;
+  min-width: 52px;
+  padding: 14px 10px 14px 8px;
   text-align: right;
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 13px;
-  line-height: 1.6;
+  line-height: 21px;
   color: var(--text-dim, #71717a);
   background: rgba(128, 128, 128, 0.06);
   border-right: 1px solid var(--border);
   user-select: none;
   overflow: hidden;
   white-space: pre;
+  box-sizing: border-box;
 }
 .code-wrap textarea {
   flex: 1;
+  min-width: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
   border: none !important;
   border-radius: 0 !important;
   padding: 14px !important;
   font-family: "JetBrains Mono", ui-monospace, monospace !important;
   font-size: 13px !important;
-  line-height: 1.6 !important;
+  line-height: 21px !important;
   white-space: pre !important;
   overflow: auto !important;
   resize: none !important;
+  box-sizing: border-box !important;
 }
 body.shared-only .shared-code-wrap {
   height: calc(100dvh - 205px);
@@ -955,15 +961,70 @@ body.shared-only .shared-code-wrap {
     activeId = tabs.some(t => t.id === savedActive) ? savedActive : tabs[0].id;
   }
 
+  // Unlimited IndexedDB storage helper (handles 100MB+ notes seamlessly)
+  const IDB_NAME = 'cs_notes_unlimited_db';
+  const IDB_STORE = 'kv';
+  function openNotesDb() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error('no idb'));
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => { req.result.createObjectStore(IDB_STORE); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function idbSet(key, val) {
+    const db = await openNotesDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(val, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+  async function idbGet(key) {
+    const db = await openNotesDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const r = tx.objectStore(IDB_STORE).get(key);
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    });
+  }
+
   function saveState() {
+    const saveEl = document.getElementById('saveText');
+    let lsOk = false;
     try {
       localStorage.setItem(STORAGE_TABS, JSON.stringify(tabs));
       localStorage.setItem(STORAGE_ACTIVE, activeId);
-      document.getElementById('saveText').textContent = 'Đã tự lưu';
-    } catch (_) {
-      document.getElementById('saveText').textContent = 'Bộ nhớ đầy';
-    }
+      lsOk = true;
+    } catch (_) {}
+    idbSet(STORAGE_TABS, tabs).then(() => idbSet(STORAGE_ACTIVE, activeId)).then(() => {
+      if (saveEl) saveEl.textContent = 'Đã tự lưu';
+    }).catch(() => {
+      if (saveEl) saveEl.textContent = lsOk ? 'Đã tự lưu' : 'Lỗi lưu cục bộ';
+    });
+    if (lsOk && saveEl) saveEl.textContent = 'Đã tự lưu';
   }
+
+  // Hydrate large notes from IndexedDB if localStorage was full
+  idbGet(STORAGE_TABS).then(idbTabs => {
+    if (Array.isArray(idbTabs) && idbTabs.length) {
+      const idbSize = idbTabs.reduce((s, t) => s + (t.content ? t.content.length : 0), 0);
+      const curSize = tabs.reduce((s, t) => s + (t.content ? t.content.length : 0), 0);
+      if (idbSize > curSize) {
+        tabs = idbTabs;
+        idbGet(STORAGE_ACTIVE).then(act => {
+          activeId = tabs.some(t => t.id === act) ? act : tabs[0].id;
+          renderTabs();
+          const cur = getActiveTab();
+          const area = document.getElementById('noteArea');
+          if (area && cur) { area.value = cur.content || ''; updateStats(); }
+        }).catch(() => {});
+      }
+    }
+  }).catch(() => {});
 
   function getActiveTab() {
     return tabs.find(t => t.id === activeId) || tabs[0];
