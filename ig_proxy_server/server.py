@@ -5,7 +5,9 @@ Backend xoay Proxy cho Check Live Instagram (ledinhlinh.cv/check-ig/)
 """
 
 import asyncio
+import json
 import os
+import queue as std_queue
 import random
 import re
 import threading
@@ -14,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 import aiohttp
 import requests
 from requests.adapters import HTTPAdapter
-from flask import Flask, jsonify, make_response, request
+from flask import Flask, Response, jsonify, make_response, request, stream_with_context
 
 app = Flask(__name__)
 
@@ -254,6 +256,54 @@ def ig_check():
     results = fut.result(timeout=55)
 
     return add_cors(jsonify({"ok": True, "taskStatus": "done", "results": results}))
+
+
+@app.route("/api/ig-check-stream", methods=["POST", "OPTIONS"])
+def ig_check_stream():
+    if request.method == "OPTIONS":
+        return add_cors(make_response("", 204))
+
+    body = request.get_json(force=True, silent=True) or {}
+    raw_list = body.get("usernames")
+    if not isinstance(raw_list, list) or not raw_list:
+        return add_cors(make_response(jsonify({"ok": False, "error": "Danh sách username trống."}), 400))
+
+    usernames = [str(u or "").strip().lstrip("@") for u in raw_list if str(u or "").strip()][:MAX_BATCH]
+    proxies_list = load_proxies()
+    q = std_queue.Queue()
+
+    async def _stream_runner():
+        try:
+            session = await _get_aio_session()
+            sem = asyncio.Semaphore(MAX_CONCURRENCY)
+            tasks = [asyncio.create_task(check_one_async(session, sem, u, proxies_list)) for u in usernames]
+            for fut in asyncio.as_completed(tasks):
+                try:
+                    res = await fut
+                except Exception:
+                    res = {"username": "", "status": "error"}
+                q.put(res)
+        finally:
+            q.put(None)
+
+    asyncio.run_coroutine_threadsafe(_stream_runner(), _get_loop())
+
+    def generate():
+        yield f"data: {json.dumps({'type': 'start', 'total': len(usernames)})}\n\n"
+        while True:
+            try:
+                item = q.get(timeout=45)
+            except std_queue.Empty:
+                break
+            if item is None:
+                break
+            yield f"data: {json.dumps(item)}\n\n"
+        yield 'data: {"type":"done"}\n\n'
+
+    resp = Response(stream_with_context(generate()), mimetype="text/event-stream")
+    resp.headers["Cache-Control"] = "no-cache"
+    resp.headers["X-Accel-Buffering"] = "no"
+    return add_cors(resp)
 
 
 @app.route("/api/get-uid", methods=["POST", "OPTIONS"])

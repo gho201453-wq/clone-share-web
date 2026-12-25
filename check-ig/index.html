@@ -1057,43 +1057,118 @@ footer {
   }
 
   async function runInstagramCheck(items) {
-    const queue = items.slice();
-    const BATCH = 100;
-    const PARALLEL = 5;
-    const epOrder = _apiBases;
-
-    async function callIg(payload) {
-      let lastErr = null;
-      for (const base of epOrder) {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 25000);
-        try {
-          const r = await fetch(base + '/api/ig-check', {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain' },
-            body: JSON.stringify(payload),
-            signal: ctrl.signal
-          });
-          clearTimeout(timer);
-          if (r.ok) return await r.json();
-          lastErr = new Error('HTTP ' + r.status);
-        } catch (e) {
-          clearTimeout(timer);
-          lastErr = e;
-        }
-      }
-      throw lastErr || new Error('Network error');
+    // Map lowercase username -> array of items (supports duplicate mode if dedup is off)
+    const itemQueues = new Map();
+    for (const it of items) {
+      const k = it.id.toLowerCase();
+      if (!itemQueues.has(k)) itemQueues.set(k, []);
+      itemQueues.get(k).push(it);
     }
 
-    async function worker() {
-      while (queue.length > 0 && !abortFlag) {
-        const batchItems = queue.splice(0, BATCH);
-        if (!batchItems.length) break;
-        const usernames = batchItems.map(it => it.id);
-        let retryItems = [];
-        try {
-          const res = await callIg({ usernames });
-          if (abortFlag) break;
+    let rafPending = false;
+    function scheduleSync() {
+      if (rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(() => {
+        rafPending = false;
+        syncOutputs();
+      });
+    }
+
+    // Stream in chunks of 500 via SSE (real-time 1-by-1 LIVE/DIE updates!)
+    const STREAM_CHUNK = 500;
+    const renderBase = _apiBases[0];
+    const fallbackQueue = [];
+
+    for (let offset = 0; offset < items.length && !abortFlag; offset += STREAM_CHUNK) {
+      const chunkItems = items.slice(offset, offset + STREAM_CHUNK);
+      const usernames = chunkItems.map(it => it.id);
+      const receivedSet = new Set();
+      let streamOk = false;
+
+      const ctrl = new AbortController();
+      const onStopCheck = setInterval(() => { if (abortFlag) ctrl.abort(); }, 200);
+      try {
+        const resp = await fetch(renderBase + '/api/ig-check-stream', {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ usernames }),
+          signal: ctrl.signal
+        });
+        if (resp.ok && resp.body) {
+          streamOk = true;
+          const reader = resp.body.getReader();
+          const dec = new TextDecoder();
+          let buf = '';
+          while (!abortFlag) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buf += dec.decode(value, { stream: true });
+            const lines = buf.split('\n');
+            buf = lines.pop() || '';
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith('data:')) continue;
+              const rawJson = trimmed.slice(5).trim();
+              if (!rawJson) continue;
+              let msg;
+              try { msg = JSON.parse(rawJson); } catch (_) { continue; }
+              if (!msg || msg.type === 'start' || msg.type === 'done' || !msg.username) continue;
+              const uKey = String(msg.username).toLowerCase().replace(/^@/, '');
+              const arr = itemQueues.get(uKey);
+              if (!arr || arr.length === 0) continue;
+              const it = arr.shift();
+              receivedSet.add(it);
+              const st = String(msg.status || '').toLowerCase();
+              if (st === 'live') liveLines.push(it.raw);
+              else if (st === 'die') dieLines.push(it.raw);
+              else fallbackQueue.push(it);
+              scheduleSync();
+            }
+          }
+          try { await reader.cancel(); } catch (_) {}
+        }
+      } catch (_) {
+        // Fall through to fallback for any unreceived items
+      } finally {
+        clearInterval(onStopCheck);
+      }
+
+      if (!streamOk) {
+        for (const it of chunkItems) {
+          if (!receivedSet.has(it)) fallbackQueue.push(it);
+        }
+      }
+    }
+
+    // Fallback for any error/unreceived items via standard batch API
+    if (fallbackQueue.length > 0 && !abortFlag) {
+      const BATCH = 100;
+      const PARALLEL = 4;
+      async function callIg(payload) {
+        for (const base of _apiBases) {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 25000);
+          try {
+            const r = await fetch(base + '/api/ig-check', {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain' },
+              body: JSON.stringify(payload),
+              signal: ctrl.signal
+            });
+            clearTimeout(timer);
+            if (r.ok) return await r.json();
+          } catch (_) {
+            clearTimeout(timer);
+          }
+        }
+        return null;
+      }
+      async function worker() {
+        while (fallbackQueue.length > 0 && !abortFlag) {
+          const batchItems = fallbackQueue.splice(0, BATCH);
+          if (!batchItems.length) break;
+          const res = await callIg({ usernames: batchItems.map(it => it.id) });
           const map = new Map();
           const list = (res && Array.isArray(res.results)) ? res.results : [];
           for (const r of list) {
@@ -1101,30 +1176,15 @@ footer {
             if (u) map.set(u, String(r.status || '').toLowerCase());
           }
           for (const it of batchItems) {
-            const st = map.get(it.id.toLowerCase()) || 'error';
+            const st = map.get(it.id.toLowerCase()) || 'die';
             if (st === 'live') liveLines.push(it.raw);
-            else if (st === 'die') dieLines.push(it.raw);
-            else {
-              it._retries = (it._retries || 0) + 1;
-              if (it._retries <= 2) retryItems.push(it);
-              else dieLines.push(it.raw);
-            }
-          }
-        } catch (_) {
-          for (const it of batchItems) {
-            it._retries = (it._retries || 0) + 1;
-            if (it._retries <= 2) retryItems.push(it);
             else dieLines.push(it.raw);
           }
-        }
-        syncOutputs();
-        if (retryItems.length > 0 && !abortFlag) {
-          queue.push(...retryItems);
-          await new Promise(r => setTimeout(r, 2000));
+          scheduleSync();
         }
       }
+      await Promise.all(Array.from({ length: Math.min(PARALLEL, Math.ceil(fallbackQueue.length / BATCH) || 1) }, () => worker()));
     }
-    await Promise.all(Array.from({ length: Math.min(PARALLEL, Math.ceil(items.length / BATCH) || 1) }, () => worker()));
     syncOutputs();
   }
 
