@@ -882,8 +882,8 @@ footer {
 
 <script>
 (() => {
-  const CHUNK_SIZE = 40;
-  const PARALLEL_WORKERS = 25;
+  const CHUNK_SIZE = 20;
+  const PARALLEL_WORKERS = 6;
   const FLUSH_THROTTLE_MS = 180;
 
   // XOR-obfuscated API endpoints (fast failover)
@@ -1046,34 +1046,42 @@ footer {
       while (idx < batches.length && !abortFlag) {
         const batchItems = batches[idx++];
         const uids = batchItems.map(it => it.id);
-        try {
-          const res = await apiFetch('/api/fb-check', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ uids })
-          });
-          if (abortFlag) break;
-
-          const map = new Map();
-          if (res && Array.isArray(res.results)) {
-            for (const r of res.results) {
-              if (r && r.uid) {
-                map.set(String(r.uid), r.status === 'live' ? 'live' : 'die');
-              }
-            }
+        let res = null;
+        for (let attempt = 0; attempt < 3 && !abortFlag; attempt++) {
+          try {
+            res = await apiFetch('/api/fb-check', {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain' },
+              body: JSON.stringify({ uids })
+            });
+            if (res && Array.isArray(res.results) && res.results.length > 0) break;
+          } catch (_) {
+            res = null;
           }
-
-          for (const it of batchItems) {
-            const st = map.get(it.id) || 'die';
-            if (st === 'live') liveLines.push(it.raw);
-            else dieLines.push(it.raw);
-          }
-        } catch (_) {
-          for (const it of batchItems) {
-            dieLines.push(it.raw);
+          if (attempt < 2 && !abortFlag) {
+            await new Promise(r => setTimeout(r, 450 * (attempt + 1)));
           }
         }
+        if (abortFlag) break;
+
+        const map = new Map();
+        if (res && Array.isArray(res.results)) {
+          for (const r of res.results) {
+            if (r && r.uid) {
+              map.set(String(r.uid), r.status === 'live' ? 'live' : 'die');
+            }
+          }
+        }
+
+        for (const it of batchItems) {
+          const st = map.get(it.id) || 'die';
+          if (st === 'live') liveLines.push(it.raw);
+          else dieLines.push(it.raw);
+        }
         maybeFlush(false);
+        if (idx < batches.length && !abortFlag) {
+          await new Promise(r => setTimeout(r, 120));
+        }
       }
     }
 
