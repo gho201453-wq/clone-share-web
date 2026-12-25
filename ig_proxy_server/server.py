@@ -4,10 +4,14 @@ Backend xoay Proxy cho Check Live Instagram (ledinhlinh.cv/check-ig/)
 - Dat bien moi truong IG_PROXIES (moi dong 1 proxy dang host:port:user:pass)
 """
 
+import asyncio
 import os
 import random
+import re
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
+import aiohttp
 import requests
 from requests.adapters import HTTPAdapter
 from flask import Flask, jsonify, make_response, request
@@ -66,59 +70,106 @@ def add_cors(resp):
 IG_PROFILE_URL = "https://www.instagram.com/{username}/"
 IG_BOT_UAS = [
     "WhatsApp/2.23.20.0",
+    "Discordbot/2.0",
+    "TelegramBot (like TwitterBot)",
     "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
 ]
+USERNAME_RE = re.compile(r"^[A-Za-z0-9._]{1,30}$")
+MAX_CONCURRENCY = int(os.getenv("MAX_CONCURRENCY", "100"))
+MAX_BATCH = int(os.getenv("MAX_BATCH", "600"))
+
+_loop_lock = threading.Lock()
+_bg_loop = None
+_aio_session = None
 
 
-def check_one(username: str, proxies_list: list[str] = None, cookies_list: list[str] = None) -> dict:
-    # Invalid IG username format (>30 chars or bad chars) is immediately DIE
-    import re as _re
-    if not username or len(username) > 30 or not _re.match(r"^[A-Za-z0-9._]+$", username):
+def _get_loop() -> asyncio.AbstractEventLoop:
+    global _bg_loop
+    if _bg_loop is not None:
+        return _bg_loop
+    with _loop_lock:
+        if _bg_loop is None:
+            loop = asyncio.new_event_loop()
+            t = threading.Thread(target=loop.run_forever, daemon=True)
+            t.start()
+            _bg_loop = loop
+    return _bg_loop
+
+
+async def _get_aio_session() -> aiohttp.ClientSession:
+    global _aio_session
+    if _aio_session is None or _aio_session.closed:
+        conn = aiohttp.TCPConnector(
+            limit=160,
+            limit_per_host=140,
+            ttl_dns_cache=300,
+            keepalive_timeout=30,
+            enable_cleanup_closed=True,
+        )
+        timeout = aiohttp.ClientTimeout(total=4.0, connect=2.0, sock_read=2.5)
+        _aio_session = aiohttp.ClientSession(
+            connector=conn,
+            timeout=timeout,
+            cookie_jar=aiohttp.DummyCookieJar(),
+        )
+    return _aio_session
+
+
+async def check_one_async(session: aiohttp.ClientSession, sem: asyncio.Semaphore, username: str) -> dict:
+    if not username or not USERNAME_RE.match(username):
         return {"username": username, "status": "die"}
 
-    # Direct keep-alive OG-Meta Profile Preview (NO proxy, ~80ms, zero 429)
     u_low = username.lower()
-    for attempt in range(2):
-        ua = IG_BOT_UAS[attempt % len(IG_BOT_UAS)]
-        try:
-            with _SESSION.get(
-                IG_PROFILE_URL.format(username=username),
-                headers={"User-Agent": ua, "Accept-Language": "en-US,en;q=0.9"},
-                timeout=3.5,
-                stream=True,
-                allow_redirects=True,
-            ) as r:
-                if "/accounts/login" in (r.url or "").lower():
-                    continue
-                if r.status_code == 404:
-                    return {"username": username, "status": "die"}
-                if r.status_code != 200:
-                    continue
-                chunks = []
-                total = 0
-                found_head_end = False
-                for ch in r.iter_content(chunk_size=16384, decode_unicode=False):
-                    if not ch:
-                        break
-                    chunks.append(ch)
-                    total += len(ch)
-                    if b'property="og:title"' in ch:
-                        break
-                    if b"</head>" in ch:
-                        found_head_end = True
-                        break
-                    if total >= 163840:
-                        break
-                head_html = b"".join(chunks).decode("utf-8", errors="ignore")
-                hl = head_html.lower()
-                if 'property="og:title"' in hl:
-                    if f"&#064;{u_low}" in hl or f"@{u_low}" in hl or "instagram profile" in hl or "instagram photos and videos" in hl:
-                        return {"username": username, "status": "live"}
-                if found_head_end and "login" not in (r.url or "").lower():
-                    return {"username": username, "status": "die"}
-        except Exception:
-            continue
+    url = IG_PROFILE_URL.format(username=username)
+    async with sem:
+        for attempt in range(2):
+            ua = IG_BOT_UAS[(hash(username) + attempt) % len(IG_BOT_UAS)]
+            try:
+                async with session.get(
+                    url,
+                    headers={"User-Agent": ua, "Accept-Language": "en-US,en;q=0.9"},
+                    allow_redirects=True,
+                ) as r:
+                    final_url = str(r.url).lower()
+                    if "/accounts/login" in final_url:
+                        continue
+                    if r.status == 404:
+                        return {"username": username, "status": "die"}
+                    if r.status != 200:
+                        continue
+                    buf = bytearray()
+                    found_head_end = False
+                    async for chunk in r.content.iter_chunked(8192):
+                        if not chunk:
+                            break
+                        buf.extend(chunk)
+                        if b'property="og:title"' in buf:
+                            break
+                        if b"</head>" in buf:
+                            found_head_end = True
+                            break
+                        if len(buf) >= 131072:
+                            break
+                    hl = buf.decode("utf-8", errors="ignore").lower()
+                    if 'property="og:title"' in hl:
+                        if (
+                            f"&#064;{u_low}" in hl
+                            or f"@{u_low}" in hl
+                            or "instagram profile" in hl
+                            or "instagram photos and videos" in hl
+                        ):
+                            return {"username": username, "status": "live"}
+                    if found_head_end and "login" not in final_url:
+                        return {"username": username, "status": "die"}
+            except Exception:
+                continue
     return {"username": username, "status": "error"}
+
+
+async def _check_batch_async(usernames: list[str]) -> list[dict]:
+    session = await _get_aio_session()
+    sem = asyncio.Semaphore(MAX_CONCURRENCY)
+    return await asyncio.gather(*(check_one_async(session, sem, u) for u in usernames))
 
 
 @app.route("/", methods=["GET"])
@@ -137,13 +188,10 @@ def ig_check():
     if not isinstance(raw_list, list) or not raw_list:
         return add_cors(make_response(jsonify({"ok": False, "error": "Danh sách username trống."}), 400))
 
-    usernames = [str(u or "").strip().lstrip("@") for u in raw_list if str(u or "").strip()][:100]
-    cookies_list = [str(c).strip() for c in (body.get("cookies") or []) if "sessionid=" in str(c)]
-    proxies_list = load_proxies()
+    usernames = [str(u or "").strip().lstrip("@") for u in raw_list if str(u or "").strip()][:MAX_BATCH]
 
-    workers = min(MAX_WORKERS, max(1, len(usernames)))
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        results = list(pool.map(lambda u: check_one(u, proxies_list, cookies_list), usernames))
+    fut = asyncio.run_coroutine_threadsafe(_check_batch_async(usernames), _get_loop())
+    results = fut.result(timeout=55)
 
     return add_cors(jsonify({"ok": True, "taskStatus": "done", "results": results}))
 

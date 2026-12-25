@@ -1058,15 +1058,15 @@ footer {
 
   async function runInstagramCheck(items) {
     const queue = items.slice();
-    const BATCH = 50;
-    const PARALLEL = 10;
+    const BATCH = 100;
+    const PARALLEL = 5;
     const epOrder = _apiBases;
 
     async function callIg(payload) {
       let lastErr = null;
       for (const base of epOrder) {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 45000);
+        const timer = setTimeout(() => ctrl.abort(), 25000);
         try {
           const r = await fetch(base + '/api/ig-check', {
             method: 'POST',
