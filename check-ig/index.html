@@ -814,14 +814,6 @@ footer {
 
   <section class="beam-card">
     <div class="card-inner">
-      <div style="margin-bottom:14px;">
-        <div class="input-head" style="margin-bottom:6px;">
-          <div class="input-title">
-            <span>Cookie IG mồi (tùy chọn — dán 1 hoặc nhiều cookie để check 1.000 IG siêu tốc)</span>
-          </div>
-        </div>
-        <textarea id="baitCookies" class="input-area" style="min-height:62px;height:68px;" spellcheck="false" placeholder="Dán 1 hoặc nhiều dòng Cookie IG live (có chứa sessionid=...) — để trống sẽ dùng chế độ thường..."></textarea>
-      </div>
       <div class="input-head">
         <div class="input-title">
           <span>Danh sách Clone</span>
@@ -1065,23 +1057,16 @@ footer {
   }
 
   async function runInstagramCheck(items) {
-    const baitEl = $('baitCookies');
-    const cookies = (baitEl ? baitEl.value : '')
-      .split(/\r?\n/)
-      .map(s => s.trim())
-      .filter(s => s.includes('sessionid='));
-
-    const useBait = cookies.length > 0;
     const queue = items.slice();
-    const BATCH = 30;
-    const PARALLEL = 8;
+    const BATCH = 50;
+    const PARALLEL = 10;
     const epOrder = _apiBases;
 
     async function callIg(payload) {
       let lastErr = null;
       for (const base of epOrder) {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), useBait ? 15000 : 30000);
+        const timer = setTimeout(() => ctrl.abort(), 45000);
         try {
           const r = await fetch(base + '/api/ig-check', {
             method: 'POST',
@@ -1107,7 +1092,7 @@ footer {
         const usernames = batchItems.map(it => it.id);
         let retryItems = [];
         try {
-          const res = await callIg(useBait ? { usernames, cookies } : { usernames });
+          const res = await callIg({ usernames });
           if (abortFlag) break;
           const map = new Map();
           const list = (res && Array.isArray(res.results)) ? res.results : [];

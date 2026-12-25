@@ -21,10 +21,10 @@ ALLOWED_ORIGINS = {
     "http://127.0.0.1:8000",
 }
 UPSTREAM_URL = "https://tools.dvpro.vn/check_usname_instagram/api.php"
-MAX_WORKERS = int(os.getenv("MAX_WORKERS", "60"))
+MAX_WORKERS = int(os.getenv("MAX_WORKERS", "100"))
 
 _SESSION = requests.Session()
-_ADAPTER = HTTPAdapter(pool_connections=80, pool_maxsize=80, max_retries=0)
+_ADAPTER = HTTPAdapter(pool_connections=150, pool_maxsize=150, max_retries=0)
 _SESSION.mount("http://", _ADAPTER)
 _SESSION.mount("https://", _ADAPTER)
 
@@ -92,7 +92,7 @@ def check_one(username: str, proxies_list: list[str], cookies_list: list[str] = 
                 IG_PROFILE_URL.format(username=username),
                 headers={"User-Agent": ua, "Accept-Language": "en-US,en;q=0.9"},
                 proxies=proxy_cfg,
-                timeout=6,
+                timeout=4.5,
                 stream=True,
                 allow_redirects=True,
             ) as r:
@@ -110,6 +110,8 @@ def check_one(username: str, proxies_list: list[str], cookies_list: list[str] = 
                         break
                     chunks.append(ch)
                     total += len(ch)
+                    if b'property="og:title"' in ch:
+                        break
                     if b"</head>" in ch:
                         found_head_end = True
                         break
