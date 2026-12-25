@@ -180,33 +180,67 @@ async def _check_batch_async(usernames: list[str], proxies_list: list[str]) -> l
 FB_UID_RE = re.compile(r'fb://profile/(\d{1,20})|"(?:userID|entity_id|profile_id|owning_profile_id)"\s*:\s*"(\d{1,20})"')
 
 
+_FB_ANCHORS_1000 = [
+    (100000000000000, 1246406400),  # 2009-07-01
+    (100001000000000, 1272672000),  # 2010-05-01
+    (100002000000000, 1296518400),  # 2011-02-01
+    (100003000000000, 1317427200),  # 2011-10-01
+    (100004000000000, 1338508800),  # 2012-06-01
+    (100005000000000, 1356998400),  # 2013-01-01
+    (100006000000000, 1370044800),  # 2013-06-01
+    (100007000000000, 1383264000),  # 2013-11-01
+    (100008000000000, 1398902400),  # 2014-05-01
+    (100009000000000, 1422748800),  # 2015-02-01
+    (100010000000000, 1438387200),  # 2015-08-01
+    (100012000000000, 1462060800),  # 2016-05-01
+    (100015000000000, 1483228800),  # 2017-01-01
+    (100022000000000, 1504224000),  # 2017-09-01
+    (100028000000000, 1530403200),  # 2018-07-01
+    (100035000000000, 1551398400),  # 2019-03-01
+    (100046000000000, 1577836800),  # 2020-01-01
+    (100058000000000, 1604188800),  # 2020-11-01
+    (100070000000000, 1625097600),  # 2021-07-01
+    (100082000000000, 1651363200),  # 2022-05-01
+    (100095000000000, 1685577600),  # 2023-06-01
+]
+_FB_ANCHORS_615 = [
+    (61550000000000, 1690848000),  # 2023-08-01
+    (61555000000000, 1701388800),  # 2023-12-01
+    (61560000000000, 1717200000),  # 2024-06-01
+    (61566000000000, 1727740800),  # 2024-10-01
+    (61572000000000, 1738368000),  # 2025-02-01
+    (61579000000000, 1754006400),  # 2025-08-01
+    (61586000000000, 1769904000),  # 2026-02-01
+    (61594000000000, 1788220800),  # 2026-09-01
+    (61598000000000, 1798156800),  # 2026-12-25
+]
+
+
 def _estimate_fb_year(uid: str) -> str:
     if not uid or not uid.isdigit():
         return ""
-    if uid.startswith("6155"):
-        return "~2023–2024"
-    if uid.startswith("6156"):
-        return "~2024"
-    if uid.startswith("6157"):
-        return "~2024–2025"
-    if uid.startswith("6158") or uid.startswith("6159"):
-        return "~2025–2026"
+    import datetime as _dt
     n = int(uid)
     if n < 100000000:
         return "~2004–2008"
-    if n < 100001000000000:
-        return "~2009–2010"
-    if n < 100005000000000:
-        return "~2011–2012"
-    if n < 100010000000000:
-        return "~2013–2015"
-    if n < 100030000000000:
-        return "~2016–2018"
-    if n < 100070000000000:
-        return "~2019–2021"
-    if n < 100100000000000:
-        return "~2022–2023"
-    return ""
+    anchors = _FB_ANCHORS_615 if uid.startswith("615") else (_FB_ANCHORS_1000 if uid.startswith("1000") else None)
+    if not anchors:
+        return ""
+    if n <= anchors[0][0]:
+        ts = anchors[0][1]
+    elif n >= anchors[-1][0]:
+        ts = anchors[-1][1]
+    else:
+        ts = anchors[-1][1]
+        for i in range(len(anchors) - 1):
+            u0, t0 = anchors[i]
+            u1, t1 = anchors[i + 1]
+            if u0 <= n <= u1:
+                ratio = (n - u0) / max(1, (u1 - u0))
+                ts = int(t0 + ratio * (t1 - t0))
+                break
+    d = _dt.datetime.fromtimestamp(ts, tz=_dt.timezone.utc)
+    return f"~{d.month:02d}/{d.year}"
 
 
 async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallback_name: str = "", req_token: str = "", req_cookie: str = "") -> dict:
@@ -293,6 +327,8 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                             info["location"] = mloc.group(1).strip()
         except Exception:
             pass
+    if not info["created"]:
+        info["created"] = _estimate_fb_year(uid)
     return info
 
 
