@@ -209,9 +209,9 @@ def _estimate_fb_year(uid: str) -> str:
     return ""
 
 
-async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str) -> dict:
+async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallback_name: str = "") -> dict:
     info = {
-        "name": "",
+        "name": fallback_name,
         "birthday": "",
         "gender": "",
         "created": _estimate_fb_year(uid),
@@ -222,34 +222,40 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str) -> di
     token = os.getenv("FB_BAIT_TOKEN", "").strip()
     if not token or not uid or not uid.isdigit():
         return info
-    fields = "id,name,birthday,gender,created_time,friends.summary(true).limit(0),subscribers.summary(true).limit(0),location,hometown"
-    url = f"https://graph.facebook.com/v20.0/{uid}?fields={fields}&access_token={token}"
-    try:
-        async with session.get(url, timeout=aiohttp.ClientTimeout(total=8)) as r:
-            if r.status != 200:
-                return info
-            data = await r.json(content_type=None)
-            if not isinstance(data, dict) or data.get("error"):
-                return info
-            info["name"] = str(data.get("name") or "")
-            info["birthday"] = str(data.get("birthday") or "")
-            g = str(data.get("gender") or "").lower()
-            info["gender"] = "Nam" if g == "male" else ("Nữ" if g == "female" else g)
-            ct = str(data.get("created_time") or "")
-            if len(ct) >= 10:
-                parts = ct[:10].split("-")
-                if len(parts) == 3:
-                    info["created"] = f"{parts[2]}/{parts[1]}/{parts[0]}"
-            fr = (data.get("friends") or {}).get("summary") or {}
-            if "total_count" in fr:
-                info["friends"] = fr.get("total_count")
-            sub = (data.get("subscribers") or {}).get("summary") or {}
-            if "total_count" in sub:
-                info["followers"] = sub.get("total_count")
-            loc = (data.get("location") or {}).get("name") or (data.get("hometown") or {}).get("name") or ""
-            info["location"] = str(loc)
-    except Exception:
-        pass
+    field_sets = [
+        "id,name,birthday,gender,friends.summary(true).limit(0),subscribers.summary(true).limit(0),location,hometown,locale",
+        "id,name,birthday,gender,location,hometown,locale",
+    ]
+    for fields in field_sets:
+        url = f"https://graph.facebook.com/{uid}?fields={fields}&access_token={token}"
+        try:
+            async with session.get(url, timeout=aiohttp.ClientTimeout(total=8)) as r:
+                if r.status != 200:
+                    continue
+                data = await r.json(content_type=None)
+                if not isinstance(data, dict) or data.get("error"):
+                    continue
+                if data.get("name"):
+                    info["name"] = str(data.get("name"))
+                info["birthday"] = str(data.get("birthday") or "")
+                g = str(data.get("gender") or "").lower()
+                info["gender"] = "Nam" if g == "male" else ("Nữ" if g == "female" else g)
+                ct = str(data.get("created_time") or "")
+                if len(ct) >= 10:
+                    parts = ct[:10].split("-")
+                    if len(parts) == 3:
+                        info["created"] = f"{parts[2]}/{parts[1]}/{parts[0]}"
+                fr = (data.get("friends") or {}).get("summary") or {}
+                if "total_count" in fr:
+                    info["friends"] = fr.get("total_count")
+                sub = (data.get("subscribers") or {}).get("summary") or {}
+                if "total_count" in sub:
+                    info["followers"] = sub.get("total_count")
+                loc = (data.get("location") or {}).get("name") or (data.get("hometown") or {}).get("name") or ""
+                info["location"] = str(loc)
+                break
+        except Exception:
+            continue
     return info
 
 
@@ -257,6 +263,7 @@ async def resolve_uid_one(session: aiohttp.ClientSession, sem: asyncio.Semaphore
     q = str(raw_item or "").strip()
     uid = ""
     slug = ""
+    fallback_name = ""
     m_id = re.search(r"(?:[?&]id=|facebook\.com/profile\.php\?id=)(\d{4,20})", q, re.I)
     if m_id:
         uid = m_id.group(1)
@@ -294,6 +301,12 @@ async def resolve_uid_one(session: aiohttp.ClientSession, sem: asyncio.Semaphore
                                 break
                             buf.extend(chunk)
                             txt = buf.decode("utf-8", errors="ignore")
+                            if not fallback_name:
+                                mt = re.search(r'<meta\s+property="og:title"\s+content="([^"]+)"', txt, re.I) or re.search(r"<title>([^<]+)</title>", txt, re.I)
+                                if mt:
+                                    cand = mt.group(1).replace(" | Facebook", "").strip()
+                                    if cand and cand.lower() not in ("facebook", "log in or sign up"):
+                                        fallback_name = cand
                             mm = FB_UID_RE.search(txt)
                             if mm:
                                 uid = mm.group(1) or mm.group(2)
@@ -309,7 +322,7 @@ async def resolve_uid_one(session: aiohttp.ClientSession, sem: asyncio.Semaphore
         return {"query": q, "slug": slug, "uid": ""}
 
     async with sem:
-        info = await _fetch_fb_profile_info(session, uid)
+        info = await _fetch_fb_profile_info(session, uid, fallback_name=fallback_name)
     return {"query": q, "slug": slug, "uid": uid, **info}
 
 
