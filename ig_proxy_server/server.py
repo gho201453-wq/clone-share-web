@@ -220,17 +220,22 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
         "location": "",
     }
     token = os.getenv("FB_BAIT_TOKEN", "").strip()
+    cookie = os.getenv("FB_BAIT_COOKIE", "").strip()
     if not token or not uid or not uid.isdigit():
         return info
+    hdrs = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
+    }
+    if cookie:
+        hdrs["Cookie"] = cookie
     field_sets = [
-        "id,name,birthday,gender,created_time,friends.summary(true).limit(0),subscribers.summary(true).limit(0),location,hometown,locale",
-        "id,name,birthday,gender,friends.summary(true).limit(0),subscribers.summary(true).limit(0),location,hometown,locale",
+        "id,name,birthday,gender,friends.summary(true).limit(0),location,hometown,locale",
         "id,name,birthday,gender,location,hometown,locale",
     ]
     for fields in field_sets:
-        url = f"https://graph.facebook.com/{uid}?fields={fields}&access_token={token}"
+        url = f"https://graph.facebook.com/v20.0/{uid}?fields={fields}&access_token={token}"
         try:
-            async with session.get(url, timeout=aiohttp.ClientTimeout(total=8)) as r:
+            async with session.get(url, headers=hdrs, timeout=aiohttp.ClientTimeout(total=8)) as r:
                 if r.status != 200:
                     continue
                 data = await r.json(content_type=None)
