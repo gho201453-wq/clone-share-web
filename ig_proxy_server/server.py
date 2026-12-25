@@ -261,7 +261,16 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
     if cookie and (not info["created"] or info["friends"] is None):
         try:
             about_url = f"https://www.facebook.com/profile.php?id={uid}&sk=about"
-            async with session.get(about_url, headers={**hdrs, "Accept": "text/html,application/xhtml+xml"}, timeout=aiohttp.ClientTimeout(total=8)) as r:
+            about_hdrs = {
+                **hdrs,
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                "Sec-Fetch-Dest": "document",
+                "Sec-Fetch-Mode": "navigate",
+                "Sec-Fetch-Site": "none",
+                "Sec-Fetch-User": "?1",
+                "Upgrade-Insecure-Requests": "1",
+            }
+            async with session.get(about_url, headers=about_hdrs, timeout=aiohttp.ClientTimeout(total=8)) as r:
                 if r.status == 200:
                     buf = bytearray()
                     async for chunk in r.content.iter_chunked(32768):
@@ -417,7 +426,12 @@ async def _check_fb_batch_async(uids: list[str], proxies_list: list[str]) -> lis
 @app.route("/", methods=["GET"])
 def health():
     proxies = load_proxies()
-    return add_cors(jsonify({"ok": True, "proxies_loaded": len(proxies)}))
+    return add_cors(jsonify({
+        "ok": True,
+        "proxies_loaded": len(proxies),
+        "has_bait_token": bool(os.getenv("FB_BAIT_TOKEN", "").strip()),
+        "has_bait_cookie": bool(os.getenv("FB_BAIT_COOKIE", "").strip()),
+    }))
 
 
 @app.route("/api/ig-check", methods=["POST", "OPTIONS"])
