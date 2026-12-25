@@ -63,7 +63,11 @@ def add_cors(resp):
     return resp
 
 
-IG_DIRECT_URL = "https://i.instagram.com/api/v1/users/web_profile_info/?username="
+IG_PROFILE_URL = "https://www.instagram.com/{username}/"
+IG_BOT_UAS = [
+    "WhatsApp/2.23.20.0",
+    "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+]
 
 
 def check_one(username: str, proxies_list: list[str], cookies_list: list[str] = None) -> dict:
@@ -72,34 +76,44 @@ def check_one(username: str, proxies_list: list[str], cookies_list: list[str] = 
     if not username or len(username) > 30 or not _re.match(r"^[A-Za-z0-9._]+$", username):
         return {"username": username, "status": "die"}
 
-    # 1. Fast direct Instagram check via residential proxy or bait cookie (~0.2-0.4s)
-    if proxies_list or cookies_list:
+    # 1. Primary: Fast OG-Meta Profile Preview (no cookie needed, zero 429, ~0.3s)
+    # Only reads first ~32KB (<head>) to check for og:title containing (@username)
+    u_low = username.lower()
+    for attempt in range(2):
         proxy_cfg = None
         if proxies_list:
             px = random.choice(proxies_list)
             proxy_cfg = {"http": px, "https": px}
-        hdrs = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
-            "x-ig-app-id": "936619743392459",
-            "Accept": "*/*",
-        }
-        if cookies_list:
-            hdrs["Cookie"] = random.choice(cookies_list)
+        ua = IG_BOT_UAS[attempt % len(IG_BOT_UAS)]
         try:
-            r = _SESSION.get(
-                IG_DIRECT_URL + username,
-                headers=hdrs,
+            with _SESSION.get(
+                IG_PROFILE_URL.format(username=username),
+                headers={"User-Agent": ua, "Accept-Language": "en-US,en;q=0.9"},
                 proxies=proxy_cfg,
-                timeout=3,
-            )
-            if r.status_code in (400, 404):
-                return {"username": username, "status": "die"}
-            if r.status_code == 200:
-                d = r.json() if r.content else {}
-                usr = (d.get("data") or {}).get("user")
-                return {"username": username, "status": "live" if usr else "die"}
+                timeout=5,
+                stream=True,
+            ) as r:
+                if r.status_code == 404:
+                    return {"username": username, "status": "die"}
+                if r.status_code == 200:
+                    chunks = []
+                    total = 0
+                    for ch in r.iter_content(chunk_size=8192, decode_unicode=False):
+                        if not ch:
+                            break
+                        chunks.append(ch)
+                        total += len(ch)
+                        if total >= 32768 or b"</head>" in ch:
+                            break
+                    head_html = b"".join(chunks).decode("utf-8", errors="ignore")
+                    if 'property="og:title"' in head_html:
+                        hl = head_html.lower()
+                        if f"&#064;{u_low}" in hl or f"@{u_low}" in hl or "instagram profile" in hl or "instagram photos and videos" in hl:
+                            return {"username": username, "status": "live"}
+                    if "</head>" in head_html.lower() or total >= 16384:
+                        return {"username": username, "status": "die"}
         except Exception:
-            pass
+            continue
 
     # 2. Automatic fallback to upstream via rotating residential proxy
     attempts = 2 if proxies_list else 1
