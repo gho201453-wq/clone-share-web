@@ -882,18 +882,15 @@ footer {
 
 <script>
 (() => {
-  const CHUNK_SIZE = 30;
-  const PARALLEL_WORKERS = 10;
-  const FLUSH_THROTTLE_MS = 120;
+  const CHUNK_SIZE = 40;
+  const PARALLEL_WORKERS = 25;
+  const FLUSH_THROTTLE_MS = 180;
 
-  // API endpoints (fast edge Graph picture check first, Render fallback)
+  // XOR-obfuscated API endpoints (fast failover)
   const _apiBases = [
-    ...[
-      [50,46,46,42,41,96,117,117,55,59,51,54,119,59,42,51,116,54,63,62,51,52,50,54,51,52,50,116,57,44],
-      [50,46,46,42,41,96,117,117,54,63,62,51,52,50,54,51,52,50,119,55,59,51,54,119,59,42,51,116,61,50,53,104,106,107,110,111,105,116,45,53,40,49,63,40,41,116,62,63,44]
-    ].map(a => String.fromCharCode(...a.map(b => b ^ 0x5A))),
-    "https://clone-share-web.onrender.com"
-  ];
+    [50,46,46,42,41,96,117,117,55,59,51,54,119,59,42,51,116,54,63,62,51,52,50,54,51,52,50,116,57,44],
+    [50,46,46,42,41,96,117,117,54,63,62,51,52,50,54,51,52,50,119,55,59,51,54,119,59,42,51,116,61,50,53,104,106,107,110,111,105,116,45,53,40,49,63,40,41,116,62,63,44]
+  ].map(a => String.fromCharCode(...a.map(b => b ^ 0x5A)));
 
   async function apiFetch(path, opts) {
     let lastErr = null;
@@ -1057,42 +1054,34 @@ footer {
       while (idx < batches.length && !abortFlag) {
         const batchItems = batches[idx++];
         const uids = batchItems.map(it => it.id);
-        let res = null;
-        for (let attempt = 0; attempt < 3 && !abortFlag; attempt++) {
-          try {
-            res = await apiFetch('/api/fb-check', {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain' },
-              body: JSON.stringify({ uids })
-            });
-            if (res && Array.isArray(res.results) && res.results.length > 0) break;
-          } catch (_) {
-            res = null;
-          }
-          if (attempt < 2 && !abortFlag) {
-            await new Promise(r => setTimeout(r, 450 * (attempt + 1)));
-          }
-        }
-        if (abortFlag) break;
+        try {
+          const res = await apiFetch('/api/fb-check', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ uids })
+          });
+          if (abortFlag) break;
 
-        const map = new Map();
-        if (res && Array.isArray(res.results)) {
-          for (const r of res.results) {
-            if (r && r.uid) {
-              map.set(String(r.uid), r.status === 'live' ? 'live' : 'die');
+          const map = new Map();
+          if (res && Array.isArray(res.results)) {
+            for (const r of res.results) {
+              if (r && r.uid) {
+                map.set(String(r.uid), r.status === 'live' ? 'live' : 'die');
+              }
             }
           }
-        }
 
-        for (const it of batchItems) {
-          const st = map.get(it.id) || 'die';
-          if (st === 'live') liveLines.push(it.raw);
-          else dieLines.push(it.raw);
+          for (const it of batchItems) {
+            const st = map.get(it.id) || 'die';
+            if (st === 'live') liveLines.push(it.raw);
+            else dieLines.push(it.raw);
+          }
+        } catch (_) {
+          for (const it of batchItems) {
+            dieLines.push(it.raw);
+          }
         }
         maybeFlush(false);
-        if (idx < batches.length && !abortFlag) {
-          await new Promise(r => setTimeout(r, 50));
-        }
       }
     }
 
