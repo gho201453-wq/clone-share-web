@@ -233,6 +233,40 @@ async def _resolve_uid_batch(items: list[str], proxies_list: list[str]) -> list[
     return await asyncio.gather(*(resolve_uid_one(session, sem, it, proxies_list) for it in items))
 
 
+async def check_fb_one_async(session: aiohttp.ClientSession, sem: asyncio.Semaphore, uid: str, proxies_list: list[str]) -> dict:
+    if not uid or not uid.isdigit():
+        return {"uid": uid, "status": "die"}
+    url = f"https://www.facebook.com/profile.php?id={uid}"
+    async with sem:
+        for attempt in range(3):
+            px = proxies_list[(hash(uid) + attempt) % len(proxies_list)] if (attempt > 0 and proxies_list) else None
+            try:
+                async with session.head(
+                    url,
+                    headers={"User-Agent": "WhatsApp/2.23.20.0", "Accept-Language": "en-US,en;q=0.9"},
+                    proxy=px,
+                    allow_redirects=False,
+                ) as r:
+                    loc = (r.headers.get("Location") or "").lower()
+                    if r.status in (301, 302):
+                        if loc and "/login" not in loc and "/checkpoint" not in loc:
+                            return {"uid": uid, "status": "live"}
+                        if "/login" in loc:
+                            continue
+                        return {"uid": uid, "status": "die"}
+                    if r.status in (200, 404):
+                        return {"uid": uid, "status": "die"}
+            except Exception:
+                continue
+    return {"uid": uid, "status": "die"}
+
+
+async def _check_fb_batch_async(uids: list[str], proxies_list: list[str]) -> list[dict]:
+    session = await _get_aio_session()
+    sem = asyncio.Semaphore(MAX_CONCURRENCY)
+    return await asyncio.gather(*(check_fb_one_async(session, sem, u, proxies_list) for u in uids))
+
+
 @app.route("/", methods=["GET"])
 def health():
     proxies = load_proxies()
@@ -304,6 +338,21 @@ def ig_check_stream():
     resp.headers["Cache-Control"] = "no-cache"
     resp.headers["X-Accel-Buffering"] = "no"
     return add_cors(resp)
+
+
+@app.route("/api/fb-check", methods=["POST", "OPTIONS"])
+def fb_check():
+    if request.method == "OPTIONS":
+        return add_cors(make_response("", 204))
+    body = request.get_json(force=True, silent=True) or {}
+    raw_uids = body.get("uids") or []
+    if not isinstance(raw_uids, list) or not raw_uids:
+        return add_cors(make_response(jsonify({"ok": False, "error": "Danh sách UID trống."}), 400))
+    uids = [str(x or "").strip() for x in raw_uids if str(x or "").strip()][:MAX_BATCH]
+    proxies_list = load_proxies()
+    fut = asyncio.run_coroutine_threadsafe(_check_fb_batch_async(uids, proxies_list), _get_loop())
+    results = fut.result(timeout=45)
+    return add_cors(jsonify({"ok": True, "results": results}))
 
 
 @app.route("/api/get-uid", methods=["POST", "OPTIONS"])
