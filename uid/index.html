@@ -776,16 +776,17 @@ footer {
       <table>
         <thead>
           <tr>
-            <th style="width:64px;">STT</th>
+            <th style="width:54px;">STT</th>
             <th>Link / Username</th>
             <th>UID (1-Click Copy)</th>
-            <th style="width:90px;">Avatar</th>
-            <th style="width:160px;">Trạng thái</th>
+            <th>Thông tin (Tên · Bạn bè · Ngày sinh · Ngày tạo)</th>
+            <th style="width:76px;">Avatar</th>
+            <th style="width:140px;">Trạng thái</th>
           </tr>
         </thead>
         <tbody id="resultsBody">
           <tr>
-            <td colspan="5" class="empty-state">Chưa có dữ liệu. Hãy dán link Facebook vào ô trên và bấm "Lấy UID ngay".</td>
+            <td colspan="6" class="empty-state">Chưa có dữ liệu. Hãy dán link Facebook vào ô trên và bấm "Lấy UID ngay".</td>
           </tr>
         </tbody>
       </table>
@@ -908,7 +909,7 @@ footer {
   function renderTable() {
     const visible = items.filter(it => filter === 'all' || it.status === filter);
     if (visible.length === 0) {
-      resultsBody.innerHTML = '<tr><td colspan="5" class="empty-state">Không có kết quả nào trong mục này.</td></tr>';
+      resultsBody.innerHTML = '<tr><td colspan="6" class="empty-state">Không có kết quả nào trong mục này.</td></tr>';
       return;
     }
 
@@ -925,10 +926,23 @@ footer {
         ? `<img class="avatar" src="https://graph.facebook.com/${encodeURIComponent(it.uid)}/picture?type=square" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
         : `<span class="avatar-placeholder">👤</span>`;
 
+      const infoParts = [];
+      if (it.name) infoParts.push(`<strong>${escapeHtml(it.name)}</strong>`);
+      if (it.friends !== null && it.friends !== undefined) infoParts.push(`👥 ${Number(it.friends).toLocaleString('vi-VN')} bạn bè`);
+      if (it.followers !== null && it.followers !== undefined) infoParts.push(`⭐ ${Number(it.followers).toLocaleString('vi-VN')} theo dõi`);
+      if (it.birthday) infoParts.push(`🎂 ${escapeHtml(it.birthday)}`);
+      if (it.gender) infoParts.push(`👤 ${escapeHtml(it.gender)}`);
+      if (it.created) infoParts.push(`📅 ${escapeHtml(it.created)}`);
+      if (it.location) infoParts.push(`📍 ${escapeHtml(it.location)}`);
+      const infoCell = infoParts.length
+        ? `<div style="display:flex;flex-wrap:wrap;gap:6px;font-size:12px;line-height:1.4;">${infoParts.map(p => `<span style="padding:2px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--border);">${p}</span>`).join('')}</div>`
+        : `<span class="uid-empty">—</span>`;
+
       return `<tr>
         <td style="font-family:var(--font-mono);color:var(--text-dim);">${it.index}</td>
         <td><div class="cell-query" title="${escapeHtml(it.query)}">${escapeHtml(it.query)}</div></td>
         <td>${uidCell}</td>
+        <td>${infoCell}</td>
         <td><div class="avatar-cell">${avatarCell}</div></td>
         <td>${badge}</td>
       </tr>`;
@@ -990,6 +1004,13 @@ footer {
             if (r && r.uid) {
               it.uid = String(r.uid);
               it.slug = r.slug || '';
+              it.name = r.name || '';
+              it.birthday = r.birthday || '';
+              it.gender = r.gender || '';
+              it.created = r.created || '';
+              it.friends = (r.friends !== undefined && r.friends !== null) ? r.friends : null;
+              it.followers = (r.followers !== undefined && r.followers !== null) ? r.followers : null;
+              it.location = r.location || '';
               it.status = 'ok';
             } else {
               it.status = 'fail';

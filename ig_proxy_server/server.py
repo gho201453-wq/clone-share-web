@@ -180,51 +180,137 @@ async def _check_batch_async(usernames: list[str], proxies_list: list[str]) -> l
 FB_UID_RE = re.compile(r'fb://profile/(\d{1,20})|"(?:userID|entity_id|profile_id|owning_profile_id)"\s*:\s*"(\d{1,20})"')
 
 
+def _estimate_fb_year(uid: str) -> str:
+    if not uid or not uid.isdigit():
+        return ""
+    n = int(uid)
+    if n < 100000000:
+        return "~2004–2008"
+    if n < 100001000000000:
+        return "~2009–2010"
+    if n < 100005000000000:
+        return "~2011–2012"
+    if n < 100010000000000:
+        return "~2013–2015"
+    if n < 100030000000000:
+        return "~2016–2018"
+    if n < 100070000000000:
+        return "~2019–2021"
+    if n < 100100000000000:
+        return "~2022–2023"
+    if uid.startswith("6155"):
+        return "~2023–2024"
+    if uid.startswith("6156"):
+        return "~2024"
+    if uid.startswith("6157"):
+        return "~2024–2025"
+    if uid.startswith("6158") or uid.startswith("6159"):
+        return "~2025–2026"
+    return ""
+
+
+async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str) -> dict:
+    info = {
+        "name": "",
+        "birthday": "",
+        "gender": "",
+        "created": _estimate_fb_year(uid),
+        "friends": None,
+        "followers": None,
+        "location": "",
+    }
+    token = os.getenv("FB_BAIT_TOKEN", "").strip()
+    if not token or not uid or not uid.isdigit():
+        return info
+    fields = "id,name,birthday,gender,created_time,friends.summary(true).limit(0),subscribers.summary(true).limit(0),location,hometown"
+    url = f"https://graph.facebook.com/v20.0/{uid}?fields={fields}&access_token={token}"
+    try:
+        async with session.get(url, timeout=aiohttp.ClientTimeout(total=8)) as r:
+            if r.status != 200:
+                return info
+            data = await r.json(content_type=None)
+            if not isinstance(data, dict) or data.get("error"):
+                return info
+            info["name"] = str(data.get("name") or "")
+            info["birthday"] = str(data.get("birthday") or "")
+            g = str(data.get("gender") or "").lower()
+            info["gender"] = "Nam" if g == "male" else ("Nữ" if g == "female" else g)
+            ct = str(data.get("created_time") or "")
+            if len(ct) >= 10:
+                parts = ct[:10].split("-")
+                if len(parts) == 3:
+                    info["created"] = f"{parts[2]}/{parts[1]}/{parts[0]}"
+            fr = (data.get("friends") or {}).get("summary") or {}
+            if "total_count" in fr:
+                info["friends"] = fr.get("total_count")
+            sub = (data.get("subscribers") or {}).get("summary") or {}
+            if "total_count" in sub:
+                info["followers"] = sub.get("total_count")
+            loc = (data.get("location") or {}).get("name") or (data.get("hometown") or {}).get("name") or ""
+            info["location"] = str(loc)
+    except Exception:
+        pass
+    return info
+
+
 async def resolve_uid_one(session: aiohttp.ClientSession, sem: asyncio.Semaphore, raw_item: str, proxies_list: list[str]) -> dict:
     q = str(raw_item or "").strip()
+    uid = ""
+    slug = ""
     m_id = re.search(r"(?:[?&]id=|facebook\.com/profile\.php\?id=)(\d{4,20})", q, re.I)
     if m_id:
-        return {"query": q, "slug": m_id.group(1), "uid": m_id.group(1)}
-    if re.match(r"^\d{4,20}$", q):
-        return {"query": q, "slug": q, "uid": q}
-    slug = re.sub(r"^.*?(?:www\.|m\.|mbasic\.|web\.)?(?:facebook|fb)\.com/", "", q, flags=re.I)
-    slug = slug.split("?")[0].split("#")[0].strip("/").split("/")[0]
-    if not slug:
-        return {"query": q, "slug": "", "uid": ""}
+        uid = m_id.group(1)
+        slug = uid
+    elif re.match(r"^\d{4,20}$", q):
+        uid = q
+        slug = q
+    else:
+        slug = re.sub(r"^.*?(?:www\.|m\.|mbasic\.|web\.)?(?:facebook|fb)\.com/", "", q, flags=re.I)
+        slug = slug.split("?")[0].split("#")[0].strip("/").split("/")[0]
+        if not slug:
+            return {"query": q, "slug": "", "uid": ""}
 
-    hdrs = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Accept-Language": "en-US,en;q=0.9",
-        "Sec-Fetch-Dest": "document",
-        "Sec-Fetch-Mode": "navigate",
-        "Sec-Fetch-Site": "none",
-        "Sec-Fetch-User": "?1",
-        "Upgrade-Insecure-Requests": "1",
-    }
-    url = f"https://www.facebook.com/{slug}"
+        hdrs = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.9",
+            "Sec-Fetch-Dest": "document",
+            "Sec-Fetch-Mode": "navigate",
+            "Sec-Fetch-Site": "none",
+            "Sec-Fetch-User": "?1",
+            "Upgrade-Insecure-Requests": "1",
+        }
+        url = f"https://www.facebook.com/{slug}"
+        async with sem:
+            for attempt in range(2):
+                px = random.choice(proxies_list) if (attempt > 0 and proxies_list) else None
+                try:
+                    async with session.get(url, headers=hdrs, proxy=px, allow_redirects=True) as r:
+                        if r.status != 200:
+                            continue
+                        buf = bytearray()
+                        async for chunk in r.content.iter_chunked(32768):
+                            if not chunk:
+                                break
+                            buf.extend(chunk)
+                            txt = buf.decode("utf-8", errors="ignore")
+                            mm = FB_UID_RE.search(txt)
+                            if mm:
+                                uid = mm.group(1) or mm.group(2)
+                                break
+                            if len(buf) >= 350000:
+                                break
+                    if uid:
+                        break
+                except Exception:
+                    continue
+
+    if not uid:
+        return {"query": q, "slug": slug, "uid": ""}
+
     async with sem:
-        for attempt in range(2):
-            px = random.choice(proxies_list) if (attempt > 0 and proxies_list) else None
-            try:
-                async with session.get(url, headers=hdrs, proxy=px, allow_redirects=True) as r:
-                    if r.status != 200:
-                        continue
-                    buf = bytearray()
-                    async for chunk in r.content.iter_chunked(32768):
-                        if not chunk:
-                            break
-                        buf.extend(chunk)
-                        txt = buf.decode("utf-8", errors="ignore")
-                        mm = FB_UID_RE.search(txt)
-                        if mm:
-                            uid = mm.group(1) or mm.group(2)
-                            return {"query": q, "slug": slug, "uid": uid}
-                        if len(buf) >= 350000:
-                            break
-            except Exception:
-                continue
-    return {"query": q, "slug": slug, "uid": ""}
+        info = await _fetch_fb_profile_info(session, uid)
+    return {"query": q, "slug": slug, "uid": uid, **info}
 
 
 async def _resolve_uid_batch(items: list[str], proxies_list: list[str]) -> list[dict]:
