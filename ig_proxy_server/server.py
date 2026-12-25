@@ -304,7 +304,8 @@ async def resolve_uid_one(session: aiohttp.ClientSession, sem: asyncio.Semaphore
                             if not fallback_name:
                                 mt = re.search(r'<meta\s+property="og:title"\s+content="([^"]+)"', txt, re.I) or re.search(r"<title>([^<]+)</title>", txt, re.I)
                                 if mt:
-                                    cand = mt.group(1).replace(" | Facebook", "").strip()
+                                    import html as _html
+                                    cand = _html.unescape(mt.group(1)).replace(" | Facebook", "").strip()
                                     if cand and cand.lower() not in ("facebook", "log in or sign up"):
                                         fallback_name = cand
                             mm = FB_UID_RE.search(txt)
