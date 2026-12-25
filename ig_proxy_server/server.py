@@ -76,10 +76,12 @@ def check_one(username: str, proxies_list: list[str], cookies_list: list[str] = 
     if not username or len(username) > 30 or not _re.match(r"^[A-Za-z0-9._]+$", username):
         return {"username": username, "status": "die"}
 
-    # 1. Primary: Fast OG-Meta Profile Preview (no cookie needed, zero 429, ~0.3s)
-    # Only reads first ~32KB (<head>) to check for og:title containing (@username)
+    # 1. Primary: Fast OG-Meta Profile Preview (no cookie needed, zero false DIE)
+    # Reads full <head> (up to 160KB). Any proxy login-redirect is retried.
+    # Requires 2 consecutive clean non-og:title confirmations before declaring DIE.
     u_low = username.lower()
-    for attempt in range(2):
+    die_votes = 0
+    for attempt in range(4):
         proxy_cfg = None
         if proxies_list:
             px = random.choice(proxies_list)
@@ -90,27 +92,37 @@ def check_one(username: str, proxies_list: list[str], cookies_list: list[str] = 
                 IG_PROFILE_URL.format(username=username),
                 headers={"User-Agent": ua, "Accept-Language": "en-US,en;q=0.9"},
                 proxies=proxy_cfg,
-                timeout=5,
+                timeout=6,
                 stream=True,
+                allow_redirects=True,
             ) as r:
+                if "/accounts/login" in (r.url or "").lower():
+                    continue
                 if r.status_code == 404:
                     return {"username": username, "status": "die"}
-                if r.status_code == 200:
-                    chunks = []
-                    total = 0
-                    for ch in r.iter_content(chunk_size=8192, decode_unicode=False):
-                        if not ch:
-                            break
-                        chunks.append(ch)
-                        total += len(ch)
-                        if total >= 32768 or b"</head>" in ch:
-                            break
-                    head_html = b"".join(chunks).decode("utf-8", errors="ignore")
-                    if 'property="og:title"' in head_html:
-                        hl = head_html.lower()
-                        if f"&#064;{u_low}" in hl or f"@{u_low}" in hl or "instagram profile" in hl or "instagram photos and videos" in hl:
-                            return {"username": username, "status": "live"}
-                    if "</head>" in head_html.lower() or total >= 16384:
+                if r.status_code != 200:
+                    continue
+                chunks = []
+                total = 0
+                found_head_end = False
+                for ch in r.iter_content(chunk_size=16384, decode_unicode=False):
+                    if not ch:
+                        break
+                    chunks.append(ch)
+                    total += len(ch)
+                    if b"</head>" in ch:
+                        found_head_end = True
+                        break
+                    if total >= 163840:
+                        break
+                head_html = b"".join(chunks).decode("utf-8", errors="ignore")
+                hl = head_html.lower()
+                if 'property="og:title"' in hl:
+                    if f"&#064;{u_low}" in hl or f"@{u_low}" in hl or "instagram profile" in hl or "instagram photos and videos" in hl:
+                        return {"username": username, "status": "live"}
+                if found_head_end and "login" not in (r.url or "").lower():
+                    die_votes += 1
+                    if die_votes >= 2:
                         return {"username": username, "status": "die"}
         except Exception:
             continue
