@@ -214,54 +214,75 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
         "name": fallback_name,
         "birthday": "",
         "gender": "",
-        "created": _estimate_fb_year(uid),
+        "created": "",
         "friends": None,
         "followers": None,
         "location": "",
     }
     token = os.getenv("FB_BAIT_TOKEN", "").strip()
     cookie = os.getenv("FB_BAIT_COOKIE", "").strip()
-    if not token or not uid or not uid.isdigit():
+    if not uid or not uid.isdigit():
         return info
     hdrs = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
+        "Accept-Language": "en-US,en;q=0.9",
     }
     if cookie:
         hdrs["Cookie"] = cookie
-    field_sets = [
-        "id,name,birthday,gender,friends.summary(true).limit(0),location,hometown,locale",
-        "id,name,birthday,gender,location,hometown,locale",
-    ]
-    for fields in field_sets:
-        url = f"https://graph.facebook.com/v20.0/{uid}?fields={fields}&access_token={token}"
+    if token:
+        field_sets = [
+            "id,name,birthday,gender,friends.summary(true).limit(0),location,hometown,locale",
+            "id,name,birthday,gender,location,hometown,locale",
+        ]
+        for fields in field_sets:
+            url = f"https://graph.facebook.com/v20.0/{uid}?fields={fields}&access_token={token}"
+            try:
+                async with session.get(url, headers=hdrs, timeout=aiohttp.ClientTimeout(total=8)) as r:
+                    if r.status != 200:
+                        continue
+                    data = await r.json(content_type=None)
+                    if not isinstance(data, dict) or data.get("error"):
+                        continue
+                    if data.get("name"):
+                        info["name"] = str(data.get("name"))
+                    info["birthday"] = str(data.get("birthday") or "")
+                    g = str(data.get("gender") or "").lower()
+                    info["gender"] = "Nam" if g == "male" else ("Nữ" if g == "female" else g)
+                    fr = (data.get("friends") or {}).get("summary") or {}
+                    if "total_count" in fr:
+                        info["friends"] = fr.get("total_count")
+                    loc = (data.get("location") or {}).get("name") or (data.get("hometown") or {}).get("name") or ""
+                    info["location"] = str(loc)
+                    break
+            except Exception:
+                continue
+
+    # Scrape real Joined date & friend count from logged-in profile HTML when cookie is configured
+    if cookie and (not info["created"] or info["friends"] is None):
         try:
-            async with session.get(url, headers=hdrs, timeout=aiohttp.ClientTimeout(total=8)) as r:
-                if r.status != 200:
-                    continue
-                data = await r.json(content_type=None)
-                if not isinstance(data, dict) or data.get("error"):
-                    continue
-                if data.get("name"):
-                    info["name"] = str(data.get("name"))
-                info["birthday"] = str(data.get("birthday") or "")
-                g = str(data.get("gender") or "").lower()
-                info["gender"] = "Nam" if g == "male" else ("Nữ" if g == "female" else g)
-                ct = str(data.get("created_time") or "")
-                if len(ct) >= 10:
-                    parts = ct[:10].split("-")
-                    if len(parts) == 3:
-                        info["created"] = f"{parts[2]}/{parts[1]}/{parts[0]}"
-                fr = (data.get("friends") or {}).get("summary") or {}
-                if "total_count" in fr:
-                    info["friends"] = fr.get("total_count")
-                sub = (data.get("subscribers") or {}).get("summary") or {}
-                if "total_count" in sub:
-                    info["followers"] = sub.get("total_count")
-                loc = (data.get("location") or {}).get("name") or (data.get("hometown") or {}).get("name") or ""
-                info["location"] = str(loc)
-                break
+            about_url = f"https://www.facebook.com/profile.php?id={uid}&sk=about"
+            async with session.get(about_url, headers={**hdrs, "Accept": "text/html,application/xhtml+xml"}, timeout=aiohttp.ClientTimeout(total=8)) as r:
+                if r.status == 200:
+                    buf = bytearray()
+                    async for chunk in r.content.iter_chunked(32768):
+                        if not chunk:
+                            break
+                        buf.extend(chunk)
+                        if len(buf) >= 400000:
+                            break
+                    txt = buf.decode("utf-8", errors="ignore")
+                    if not info["created"]:
+                        mj = re.search(r"Joined\s+([A-Za-z]+\s+\d{4})", txt) or re.search(r"Tham gia vào\s+(tháng\s+\d+\s+năm\s+\d{4})", txt, re.I)
+                        if mj:
+                            info["created"] = mj.group(1)
+                    if info["friends"] is None:
+                        mf = re.search(r'"([\d,]+)\s+friends"', txt, re.I) or re.search(r'"([\d\.]+)\s+người bạn"', txt, re.I)
+                        if mf:
+                            num_str = re.sub(r"[^\d]", "", mf.group(1))
+                            if num_str.isdigit():
+                                info["friends"] = int(num_str)
         except Exception:
-            continue
+            pass
     return info
 
 
