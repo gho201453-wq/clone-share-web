@@ -183,6 +183,14 @@ FB_UID_RE = re.compile(r'fb://profile/(\d{1,20})|"(?:userID|entity_id|profile_id
 def _estimate_fb_year(uid: str) -> str:
     if not uid or not uid.isdigit():
         return ""
+    if uid.startswith("6155"):
+        return "~2023–2024"
+    if uid.startswith("6156"):
+        return "~2024"
+    if uid.startswith("6157"):
+        return "~2024–2025"
+    if uid.startswith("6158") or uid.startswith("6159"):
+        return "~2025–2026"
     n = int(uid)
     if n < 100000000:
         return "~2004–2008"
@@ -198,14 +206,6 @@ def _estimate_fb_year(uid: str) -> str:
         return "~2019–2021"
     if n < 100100000000000:
         return "~2022–2023"
-    if uid.startswith("6155"):
-        return "~2023–2024"
-    if uid.startswith("6156"):
-        return "~2024"
-    if uid.startswith("6157"):
-        return "~2024–2025"
-    if uid.startswith("6158") or uid.startswith("6159"):
-        return "~2025–2026"
     return ""
 
 
@@ -295,6 +295,8 @@ async def resolve_uid_one(session: aiohttp.ClientSession, sem: asyncio.Semaphore
         }
         url = f"https://www.facebook.com/{slug}"
         bait_cookie = os.getenv("FB_BAIT_COOKIE", "").strip()
+        m_bait = re.search(r"c_user=(\d+)", bait_cookie)
+        bait_uid = m_bait.group(1) if m_bait else ""
         async with sem:
             attempts = [
                 (None, hdrs),
@@ -321,11 +323,12 @@ async def resolve_uid_one(session: aiohttp.ClientSession, sem: asyncio.Semaphore
                                     cl = cand.lower()
                                     if cand and not any(bad in cl for bad in ("log in", "login", "đăng nhập", "sign up")) and cl != "facebook":
                                         fallback_name = cand
-                            mm = FB_UID_RE.search(txt)
-                            if mm:
-                                uid = mm.group(1) or mm.group(2)
-                                break
-                            if len(buf) >= 500000:
+                            for mm in FB_UID_RE.finditer(txt):
+                                cand_uid = mm.group(1) or mm.group(2)
+                                if cand_uid and cand_uid != bait_uid:
+                                    uid = cand_uid
+                                    break
+                            if uid or len(buf) >= 500000:
                                 break
                     if uid:
                         break
