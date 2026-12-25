@@ -123,9 +123,7 @@ def check_one(username: str, proxies_list: list[str], cookies_list: list[str] = 
                     if f"&#064;{u_low}" in hl or f"@{u_low}" in hl or "instagram profile" in hl or "instagram photos and videos" in hl:
                         return {"username": username, "status": "live"}
                 if found_head_end and "login" not in (r.url or "").lower():
-                    die_votes += 1
-                    if die_votes >= 2:
-                        return {"username": username, "status": "die"}
+                    return {"username": username, "status": "die"}
         except Exception:
             continue
 

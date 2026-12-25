@@ -367,23 +367,59 @@ export default {
 
         try {
           const results = await Promise.all(
-            usernames.map(async (username) => {
+            usernames.map(async (username, idx) => {
+              if (!username || username.length > 30 || !/^[A-Za-z0-9._]+$/.test(username)) {
+                return { username, status: "die" };
+              }
+              const uLow = username.toLowerCase();
+              const ua = idx % 2 === 0
+                ? "WhatsApp/2.23.20.0"
+                : "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)";
               try {
-                const upstream = await fetch("https://tools.dvpro.vn/check_usname_instagram/api.php", {
-                  method: "POST",
-                  headers: {
-                    "Content-Type": "application/json",
-                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-                  },
-                  body: JSON.stringify({ username }),
+                const r = await fetch("https://www.instagram.com/" + encodeURIComponent(username) + "/", {
+                  method: "GET",
+                  headers: { "User-Agent": ua, "Accept-Language": "en-US,en;q=0.9" },
+                  redirect: "follow",
                 });
-                if (upstream.status === 429) {
-                  return { username, status: "rate_limit" };
+                if ((r.url || "").toLowerCase().includes("/accounts/login")) {
+                  return { username, status: "error" };
                 }
-                const data = await upstream.json().catch(() => ({}));
-                const st = String(data && data.status || "").toUpperCase();
-                if (st === "LIVE") return { username, status: "live" };
-                if (st === "DIE") return { username, status: "die" };
+                if (r.status === 404) return { username, status: "die" };
+                if (r.status !== 200) return { username, status: "error" };
+                const reader = r.body && r.body.getReader ? r.body.getReader() : null;
+                let headHtml = "";
+                let foundHeadEnd = false;
+                if (reader) {
+                  const dec = new TextDecoder();
+                  let total = 0;
+                  while (total < 163840) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    total += value.byteLength;
+                    const chunk = dec.decode(value, { stream: true });
+                    headHtml += chunk;
+                    if (chunk.includes('property="og:title"') || chunk.includes("</head>")) {
+                      if (chunk.includes("</head>")) foundHeadEnd = true;
+                      try { await reader.cancel(); } catch (_) {}
+                      break;
+                    }
+                  }
+                } else {
+                  headHtml = (await r.text()).slice(0, 163840);
+                  foundHeadEnd = headHtml.toLowerCase().includes("</head>");
+                }
+                const hl = headHtml.toLowerCase();
+                if (hl.includes('property="og:title"')) {
+                  if (
+                    hl.includes("&#064;" + uLow) ||
+                    hl.includes("@" + uLow) ||
+                    hl.includes("instagram profile") ||
+                    hl.includes("instagram photos and videos")
+                  ) {
+                    return { username, status: "live" };
+                  }
+                }
+                if (foundHeadEnd) return { username, status: "die" };
                 return { username, status: "error" };
               } catch (_) {
                 return { username, status: "error" };
