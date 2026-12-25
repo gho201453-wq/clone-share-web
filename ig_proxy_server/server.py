@@ -237,9 +237,10 @@ async def check_fb_one_async(session: aiohttp.ClientSession, sem: asyncio.Semaph
     if not uid or not uid.isdigit():
         return {"uid": uid, "status": "die"}
     url = f"https://www.facebook.com/profile.php?id={uid}"
+    die_votes = 0
     async with sem:
-        for attempt in range(3):
-            px = proxies_list[(hash(uid) + attempt) % len(proxies_list)] if (attempt > 0 and proxies_list) else None
+        for attempt in range(4):
+            px = proxies_list[(hash(uid) + attempt) % len(proxies_list)] if proxies_list else None
             try:
                 async with session.head(
                     url,
@@ -254,8 +255,12 @@ async def check_fb_one_async(session: aiohttp.ClientSession, sem: asyncio.Semaph
                         if "/login" in loc:
                             continue
                         return {"uid": uid, "status": "die"}
-                    if r.status in (200, 404):
+                    if r.status == 404:
                         return {"uid": uid, "status": "die"}
+                    if r.status == 200:
+                        die_votes += 1
+                        if die_votes >= 2:
+                            return {"uid": uid, "status": "die"}
             except Exception:
                 continue
     return {"uid": uid, "status": "die"}
