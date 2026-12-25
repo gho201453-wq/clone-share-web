@@ -1073,9 +1073,9 @@ footer {
 
     const useBait = cookies.length > 0;
     const queue = items.slice();
-    const BATCH = useBait ? 35 : 15;
-    const PARALLEL = useBait ? 20 : 4;
-    const epOrder = useBait ? [_apiBases[1], _apiBases[2]] : _apiBases;
+    const BATCH = 30;
+    const PARALLEL = 8;
+    const epOrder = _apiBases;
 
     async function callIg(payload) {
       let lastErr = null;

@@ -74,35 +74,34 @@ def check_one(username: str, proxies_list: list[str], cookies_list: list[str] = 
 
     # 1. Fast direct Instagram check via residential proxy or bait cookie (~0.2-0.4s)
     if proxies_list or cookies_list:
-        for _ in range(2):
-            proxy_cfg = None
-            if proxies_list:
-                px = random.choice(proxies_list)
-                proxy_cfg = {"http": px, "https": px}
-            hdrs = {
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
-                "x-ig-app-id": "936619743392459",
-                "Accept": "*/*",
-            }
-            if cookies_list:
-                hdrs["Cookie"] = random.choice(cookies_list)
-            try:
-                r = _SESSION.get(
-                    IG_DIRECT_URL + username,
-                    headers=hdrs,
-                    proxies=proxy_cfg,
-                    timeout=5,
-                )
-                if r.status_code in (400, 404):
-                    return {"username": username, "status": "die"}
-                if r.status_code == 200:
-                    d = r.json() if r.content else {}
-                    usr = (d.get("data") or {}).get("user")
-                    return {"username": username, "status": "live" if usr else "die"}
-            except Exception:
-                continue
+        proxy_cfg = None
+        if proxies_list:
+            px = random.choice(proxies_list)
+            proxy_cfg = {"http": px, "https": px}
+        hdrs = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
+            "x-ig-app-id": "936619743392459",
+            "Accept": "*/*",
+        }
+        if cookies_list:
+            hdrs["Cookie"] = random.choice(cookies_list)
+        try:
+            r = _SESSION.get(
+                IG_DIRECT_URL + username,
+                headers=hdrs,
+                proxies=proxy_cfg,
+                timeout=3,
+            )
+            if r.status_code in (400, 404):
+                return {"username": username, "status": "die"}
+            if r.status_code == 200:
+                d = r.json() if r.content else {}
+                usr = (d.get("data") or {}).get("user")
+                return {"username": username, "status": "live" if usr else "die"}
+        except Exception:
+            pass
 
-    # 2. Automatic fallback to tools.dvpro.vn via proxy
+    # 2. Automatic fallback to upstream via rotating residential proxy
     attempts = 2 if proxies_list else 1
     for _ in range(attempts):
         proxy_cfg = None
@@ -118,7 +117,7 @@ def check_one(username: str, proxies_list: list[str], cookies_list: list[str] = 
                     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
                 },
                 proxies=proxy_cfg,
-                timeout=6,
+                timeout=4,
             )
             if r.status_code == 429:
                 continue
