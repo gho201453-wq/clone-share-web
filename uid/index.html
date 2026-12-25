@@ -972,8 +972,9 @@ footer {
 
       const infoParts = [];
       if (it.name) infoParts.push(`<strong>${escapeHtml(it.name)}</strong>`);
-      if (it.friends !== null && it.friends !== undefined) infoParts.push(`👥 ${Number(it.friends).toLocaleString('vi-VN')} bạn bè`);
-      if (it.followers !== null && it.followers !== undefined) infoParts.push(`⭐ ${Number(it.followers).toLocaleString('vi-VN')} theo dõi`);
+      const fmtCount = (v) => (typeof v === 'number' ? v.toLocaleString('vi-VN') : escapeHtml(String(v)));
+      if (it.friends !== null && it.friends !== undefined && it.friends !== '') infoParts.push(`👥 ${fmtCount(it.friends)} bạn bè`);
+      if (it.followers !== null && it.followers !== undefined && it.followers !== '') infoParts.push(`⭐ ${fmtCount(it.followers)} theo dõi`);
       if (it.birthday) infoParts.push(`🎂 ${escapeHtml(it.birthday)}`);
       if (it.gender) infoParts.push(`👤 ${escapeHtml(it.gender)}`);
       if (it.created) infoParts.push(`📅 ${escapeHtml(it.created)}`);

@@ -251,7 +251,7 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                     g = str(data.get("gender") or "").lower()
                     info["gender"] = "Nam" if g == "male" else ("Nữ" if g == "female" else g)
                     fr = (data.get("friends") or {}).get("summary") or {}
-                    if "total_count" in fr:
+                    if "total_count" in fr and int(fr.get("total_count") or 0) > 0:
                         info["friends"] = fr.get("total_count")
                     loc = (data.get("location") or {}).get("name") or (data.get("hometown") or {}).get("name") or ""
                     info["location"] = str(loc)
@@ -259,11 +259,11 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
             except Exception:
                 continue
 
-    # Scrape real Joined date & friend count from logged-in profile HTML when cookie is configured
-    if cookie and (not info["created"] or info["friends"] is None):
+    # Scrape real friends, followers, location & Joined date from logged-in profile HTML when cookie is configured
+    if cookie and (not info["created"] or info["friends"] is None or not info["location"]):
         try:
-            about_url = f"https://www.facebook.com/profile.php?id={uid}&sk=about"
-            about_hdrs = {
+            prof_url = f"https://www.facebook.com/profile.php?id={uid}"
+            prof_hdrs = {
                 **hdrs,
                 "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
                 "Sec-Fetch-Dest": "document",
@@ -272,26 +272,25 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                 "Sec-Fetch-User": "?1",
                 "Upgrade-Insecure-Requests": "1",
             }
-            async with session.get(about_url, headers=about_hdrs, timeout=aiohttp.ClientTimeout(total=8)) as r:
+            async with session.get(prof_url, headers=prof_hdrs, timeout=aiohttp.ClientTimeout(total=10)) as r:
                 if r.status == 200:
-                    buf = bytearray()
-                    async for chunk in r.content.iter_chunked(32768):
-                        if not chunk:
-                            break
-                        buf.extend(chunk)
-                        if len(buf) >= 400000:
-                            break
-                    txt = buf.decode("utf-8", errors="ignore")
+                    txt = await r.text(errors="ignore")
                     if not info["created"]:
                         mj = re.search(r"Joined\s+([A-Za-z]+\s+\d{4})", txt) or re.search(r"Tham gia vào\s+(tháng\s+\d+\s+năm\s+\d{4})", txt, re.I)
                         if mj:
                             info["created"] = mj.group(1)
                     if info["friends"] is None:
-                        mf = re.search(r'"([\d,]+)\s+friends"', txt, re.I) or re.search(r'"([\d\.]+)\s+người bạn"', txt, re.I)
+                        mf = re.search(r'([\d,\.]+[KkMm]?)\s+(?:friends|người bạn)', txt, re.I)
                         if mf:
-                            num_str = re.sub(r"[^\d]", "", mf.group(1))
-                            if num_str.isdigit():
-                                info["friends"] = int(num_str)
+                            info["friends"] = mf.group(1)
+                    if info["followers"] is None:
+                        mfol = re.search(r'([\d,\.]+[KkMm]?)\s+(?:followers|người theo dõi)', txt, re.I)
+                        if mfol:
+                            info["followers"] = mfol.group(1)
+                    if not info["location"]:
+                        mloc = re.search(r'Lives in\s+([^"\\<]{2,50})', txt) or re.search(r'Sống tại\s+([^"\\<]{2,50})', txt)
+                        if mloc:
+                            info["location"] = mloc.group(1).strip()
         except Exception:
             pass
     return info
