@@ -327,39 +327,23 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                     "Sec-Fetch-User": "?1",
                     "Upgrade-Insecure-Requests": "1",
                 }
-                async with session.get(prof_url, headers=prof_hdrs, timeout=aiohttp.ClientTimeout(total=15)) as r:
+                async with session.get(prof_url, headers=prof_hdrs, timeout=aiohttp.ClientTimeout(total=18)) as r:
                     if r.status == 200:
-                        buf = bytearray()
-                        async for chunk in r.content.iter_chunked(65536):
-                            if not chunk:
-                                break
-                            buf.extend(chunk)
-                            if b'"profile_social_context":' in chunk or len(buf) >= 1200000:
-                                txt_so_far = buf.decode("utf-8", errors="ignore")
-                                for m_sc in re.finditer(r'"profile_social_context":', txt_so_far):
-                                    sc_chunk = txt_so_far[m_sc.start():m_sc.start() + 1500]
-                                    for tm in re.finditer(r'"text":"([^"]+)"', sc_chunk):
-                                        t_val = tm.group(1)
-                                        mf_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:friends?|người bạn)', t_val, re.I)
-                                        if mf_sc and info["friends"] is None:
-                                            info["friends"] = mf_sc.group(1)
-                                        mfol_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:followers?|người theo dõi)', t_val, re.I)
-                                        if mfol_sc and info["followers"] is None:
-                                            info["followers"] = mfol_sc.group(1)
-                                if info["friends"] is not None or len(buf) >= 1200000:
-                                    break
-                        txt = buf.decode("utf-8", errors="ignore")
-                        if info["friends"] is None:
-                            for m_sc in re.finditer(r'"profile_social_context":', txt):
-                                sc_chunk = txt[m_sc.start():m_sc.start() + 1500]
-                                for tm in re.finditer(r'"text":"([^"]+)"', sc_chunk):
-                                    t_val = tm.group(1)
-                                    mf_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:friends?|người bạn)', t_val, re.I)
-                                    if mf_sc and info["friends"] is None:
-                                        info["friends"] = mf_sc.group(1)
-                                    mfol_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:followers?|người theo dõi)', t_val, re.I)
-                                    if mfol_sc and info["followers"] is None:
-                                        info["followers"] = mfol_sc.group(1)
+                        txt = await r.text(errors="ignore")
+                        if not info["username"]:
+                            u_path = str(r.url.path or "").strip("/")
+                            if u_path and u_path != "profile.php" and "/" not in u_path and not u_path.isdigit():
+                                info["username"] = u_path
+                        for m_sc in re.finditer(r'"profile_social_context":', txt):
+                            sc_chunk = txt[m_sc.start():m_sc.start() + 1500]
+                            for tm in re.finditer(r'"text":"([^"]+)"', sc_chunk):
+                                t_val = tm.group(1)
+                                mf_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:friends?|người bạn)', t_val, re.I)
+                                if mf_sc and info["friends"] is None:
+                                    info["friends"] = mf_sc.group(1)
+                                mfol_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:followers?|người theo dõi)', t_val, re.I)
+                                if mfol_sc and info["followers"] is None:
+                                    info["followers"] = mfol_sc.group(1)
                         if not info["created"]:
                             mj = re.search(r"Joined\s+([A-Za-z]+\s+\d{4})", txt) or re.search(r"Tham gia vào\s+(tháng\s+\d+\s+năm\s+\d{4})", txt, re.I)
                             if mj:
@@ -437,46 +421,30 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                 "Sec-Fetch-User": "?1",
                 "Upgrade-Insecure-Requests": "1",
             }
-            async with session.get(prof_url, headers=prof_hdrs, timeout=aiohttp.ClientTimeout(total=15)) as r:
+            async with session.get(prof_url, headers=prof_hdrs, timeout=aiohttp.ClientTimeout(total=18)) as r:
                 if r.status == 200:
-                    buf = bytearray()
-                    async for chunk in r.content.iter_chunked(65536):
-                        if not chunk:
-                            break
-                        buf.extend(chunk)
-                        if b'"profile_social_context":' in chunk or len(buf) >= 1200000:
-                            txt_so_far = buf.decode("utf-8", errors="ignore")
-                            for m_sc in re.finditer(r'"profile_social_context":', txt_so_far):
-                                sc_chunk = txt_so_far[m_sc.start():m_sc.start() + 1500]
-                                for tm in re.finditer(r'"text":"([^"]+)"', sc_chunk):
-                                    t_val = tm.group(1)
-                                    mf_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:friends?|người bạn)', t_val, re.I)
-                                    if mf_sc and info["friends"] is None:
-                                        info["friends"] = mf_sc.group(1)
-                                    mfol_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:followers?|người theo dõi)', t_val, re.I)
-                                    if mfol_sc and info["followers"] is None:
-                                        info["followers"] = mfol_sc.group(1)
-                            if info["friends"] is not None or len(buf) >= 1200000:
-                                break
-                    txt = buf.decode("utf-8", errors="ignore")
+                    txt = await r.text(errors="ignore")
+                    if not info["username"]:
+                        u_path = str(r.url.path or "").strip("/")
+                        if u_path and u_path != "profile.php" and "/" not in u_path and not u_path.isdigit():
+                            info["username"] = u_path
                     if not info["name"]:
-                        mt = re.search(r'<meta\s+property="og:title"\s+content="([^"]+)"', txt, re.I) or re.search(r"<title>([^<]+)</title>", txt, re.I)
-                        if mt:
-                            import html as _html
-                            cand = _html.unescape(mt.group(1)).replace(" | Facebook", "").strip()
-                            if cand and not any(bad in cand.lower() for bad in ("log in", "login", "đăng nhập", "sign up", "facebook")):
-                                info["name"] = cand
-                    if info["friends"] is None:
-                        for m_sc in re.finditer(r'"profile_social_context":', txt):
-                            sc_chunk = txt[m_sc.start():m_sc.start() + 1500]
-                            for tm in re.finditer(r'"text":"([^"]+)"', sc_chunk):
-                                t_val = tm.group(1)
-                                mf_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:friends?|người bạn)', t_val, re.I)
-                                if mf_sc and info["friends"] is None:
-                                    info["friends"] = mf_sc.group(1)
-                                mfol_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:followers?|người theo dõi)', t_val, re.I)
-                                if mfol_sc and info["followers"] is None:
-                                    info["followers"] = mfol_sc.group(1)
+                        mn = re.search(rf'"id":"{re.escape(uid)}"[^}}]{{0,120}}"name":"([^"]+)"', txt) or re.search(rf'"name":"([^"]+)"[^}}]{{0,120}}"id":"{re.escape(uid)}"', txt)
+                        if mn:
+                            try:
+                                info["name"] = json.loads('"' + mn.group(1) + '"')
+                            except Exception:
+                                info["name"] = mn.group(1)
+                    for m_sc in re.finditer(r'"profile_social_context":', txt):
+                        sc_chunk = txt[m_sc.start():m_sc.start() + 1500]
+                        for tm in re.finditer(r'"text":"([^"]+)"', sc_chunk):
+                            t_val = tm.group(1)
+                            mf_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:friends?|người bạn)', t_val, re.I)
+                            if mf_sc and info["friends"] is None:
+                                info["friends"] = mf_sc.group(1)
+                            mfol_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:followers?|người theo dõi)', t_val, re.I)
+                            if mfol_sc and info["followers"] is None:
+                                info["followers"] = mfol_sc.group(1)
                     if not info["created"]:
                         mj = re.search(r"Joined\s+([A-Za-z]+\s+\d{4})", txt) or re.search(r"Tham gia vào\s+(tháng\s+\d+\s+năm\s+\d{4})", txt, re.I)
                         if mj:
