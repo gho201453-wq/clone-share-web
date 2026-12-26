@@ -257,6 +257,8 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
     cookie = (req_cookie or os.getenv("FB_BAIT_COOKIE", "")).strip()
     if cookie:
         cookie = re.sub(r"(xs=)([^;]+)", lambda m: m.group(1) + m.group(2).replace(":", "%3A"), cookie, flags=re.I)
+        if "locale=" not in cookie.lower():
+            cookie = cookie.rstrip("; ") + "; locale=en_US"
     if not uid or not uid.isdigit():
         return info
     hdrs = {
@@ -267,11 +269,11 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
         hdrs["Cookie"] = cookie
     if token:
         field_sets = [
-            "id,name,birthday,gender,friends.summary(true).limit(0),location,hometown,locale",
-            "id,name,birthday,gender,location,hometown,locale",
+            "id,name,username,birthday,gender,subscribers.limit(0).summary(true),friends.limit(0).summary(true),location,hometown,locale",
+            "id,name,username,birthday,gender,location,hometown,locale",
         ]
         for fields in field_sets:
-            url = f"https://graph.facebook.com/v20.0/{uid}?fields={fields}&access_token={token}"
+            url = f"https://graph.facebook.com/{uid}?fields={fields}&access_token={token}"
             try:
                 async with session.get(url, headers=hdrs, timeout=aiohttp.ClientTimeout(total=8)) as r:
                     if r.status != 200:
@@ -287,6 +289,9 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                     fr = (data.get("friends") or {}).get("summary") or {}
                     if "total_count" in fr and int(fr.get("total_count") or 0) > 0:
                         info["friends"] = fr.get("total_count")
+                    sub = (data.get("subscribers") or {}).get("summary") or {}
+                    if "total_count" in sub and int(sub.get("total_count") or 0) > 0:
+                        info["followers"] = sub.get("total_count")
                     loc = (data.get("location") or {}).get("name") or (data.get("hometown") or {}).get("name") or ""
                     info["location"] = str(loc)
                     break
@@ -306,19 +311,30 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                 "Sec-Fetch-User": "?1",
                 "Upgrade-Insecure-Requests": "1",
             }
-            async with session.get(prof_url, headers=prof_hdrs, timeout=aiohttp.ClientTimeout(total=10)) as r:
+            async with session.get(prof_url, headers=prof_hdrs, timeout=aiohttp.ClientTimeout(total=12)) as r:
                 if r.status == 200:
                     txt = await r.text(errors="ignore")
+                    # 1. Extract from Comet profile_social_context (most accurate for real friend/follower count!)
+                    for m_sc in re.finditer(r'"profile_social_context":', txt):
+                        chunk = txt[m_sc.start():m_sc.start() + 1500]
+                        for tm in re.finditer(r'"text":"([^"]+)"', chunk):
+                            t_val = tm.group(1)
+                            mf_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:friends?|người bạn)', t_val, re.I)
+                            if mf_sc and info["friends"] is None:
+                                info["friends"] = mf_sc.group(1)
+                            mfol_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:followers?|người theo dõi)', t_val, re.I)
+                            if mfol_sc and info["followers"] is None:
+                                info["followers"] = mfol_sc.group(1)
                     if not info["created"]:
                         mj = re.search(r"Joined\s+([A-Za-z]+\s+\d{4})", txt) or re.search(r"Tham gia vào\s+(tháng\s+\d+\s+năm\s+\d{4})", txt, re.I)
                         if mj:
                             info["created"] = mj.group(1)
                     if info["friends"] is None:
-                        mf = re.search(r'([\d,\.]+[KkMm]?)\s+(?:friends|người bạn)', txt, re.I)
+                        mf = re.search(r'"text":"([\d,\.]+[KkMm]?)\s+(?:friends?|người bạn)"', txt, re.I) or re.search(r'([\d,\.]+[KkMm]?)\s+(?:friends|người bạn)', txt, re.I)
                         if mf:
                             info["friends"] = mf.group(1)
                     if info["followers"] is None:
-                        mfol = re.search(r'([\d,\.]+[KkMm]?)\s+(?:followers|người theo dõi)', txt, re.I)
+                        mfol = re.search(r'"text":"([\d,\.]+[KkMm]?)\s+(?:followers?|người theo dõi)"', txt, re.I) or re.search(r'([\d,\.]+[KkMm]?)\s+(?:followers|người theo dõi)', txt, re.I)
                         if mfol:
                             info["followers"] = mfol.group(1)
                     if not info["location"]:
