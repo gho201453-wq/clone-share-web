@@ -820,7 +820,7 @@ footer {
 <script src="/contact-bubble.js" defer></script>
 <script>
 (() => {
-  const BATCH_SIZE = 10;
+  const BATCH_SIZE = 5;
   const _apiBases = [
     "https://clone-share-web.onrender.com",
     ...[
@@ -1170,7 +1170,7 @@ footer {
     }
 
     const baitList = parseBaitAccounts(baitAccInput.value);
-    const PARALLEL = baitList.length > 0 ? Math.min(8, Math.max(2, baitList.length * 2)) : 4;
+    const PARALLEL = baitList.length > 0 ? Math.min(8, Math.max(3, baitList.length * 3)) : 4;
     let cursor = 0;
 
     async function worker() {
