@@ -822,9 +822,10 @@ footer {
 
   async function apiFetch(path, opts) {
     let lastErr = null;
-    for (const base of _apiBases) {
+    for (let i = 0; i < _apiBases.length; i++) {
+      const base = _apiBases[i];
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 14000);
+      const timer = setTimeout(() => ctrl.abort(), i === 0 ? 30000 : 14000);
       try {
         const res = await fetch(base + path, { ...opts, signal: ctrl.signal });
         clearTimeout(timer);
@@ -836,6 +837,31 @@ footer {
       }
     }
     throw lastErr || new Error('Network error');
+  }
+
+  async function fetchGraphDirect(uid, token) {
+    if (!uid || !token) return null;
+    const fields = 'id,name,username,birthday,gender,subscribers.limit(0).summary(true),friends.limit(0).summary(true),location,hometown,locale';
+    try {
+      const res = await fetch(`https://graph.facebook.com/${encodeURIComponent(uid)}?fields=${encodeURIComponent(fields)}&access_token=${encodeURIComponent(token)}`);
+      if (!res.ok) return null;
+      const d = await res.json();
+      if (!d || d.error) return null;
+      const g = String(d.gender || '').toLowerCase();
+      const fr = (d.friends && d.friends.summary && d.friends.summary.total_count > 0) ? d.friends.summary.total_count : null;
+      const fol = (d.subscribers && d.subscribers.summary && d.subscribers.summary.total_count > 0) ? d.subscribers.summary.total_count : null;
+      const loc = (d.location && d.location.name) || (d.hometown && d.hometown.name) || '';
+      return {
+        name: d.name || '',
+        birthday: d.birthday || '',
+        gender: g === 'male' ? 'Nam' : (g === 'female' ? 'Nữ' : g),
+        friends: fr,
+        followers: fol,
+        location: loc
+      };
+    } catch (_) {
+      return null;
+    }
   }
 
   const $ = (id) => document.getElementById(id);
@@ -1069,7 +1095,7 @@ footer {
             body: JSON.stringify(payload)
           });
           const results = Array.isArray(data && data.results) ? data.results : [];
-          batch.forEach((it, idx) => {
+          await Promise.all(batch.map(async (it, idx) => {
             const r = results[idx];
             if (r && r.uid) {
               it.uid = String(r.uid);
@@ -1081,11 +1107,22 @@ footer {
               it.friends = (r.friends !== undefined && r.friends !== null) ? r.friends : null;
               it.followers = (r.followers !== undefined && r.followers !== null) ? r.followers : null;
               it.location = r.location || '';
+              if (!it.name && bait.token) {
+                const gInfo = await fetchGraphDirect(it.uid, bait.token);
+                if (gInfo) {
+                  it.name = gInfo.name || it.name;
+                  it.birthday = gInfo.birthday || it.birthday;
+                  it.gender = gInfo.gender || it.gender;
+                  if (it.friends === null && gInfo.friends !== null) it.friends = gInfo.friends;
+                  if (it.followers === null && gInfo.followers !== null) it.followers = gInfo.followers;
+                  it.location = gInfo.location || it.location;
+                }
+              }
               it.status = 'ok';
             } else {
               it.status = 'fail';
             }
-          });
+          }));
         } catch (_) {
           batch.forEach(it => { it.status = 'fail'; });
         }
