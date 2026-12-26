@@ -433,12 +433,21 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                         if u_path and u_path != "profile.php" and "/" not in u_path and not u_path.isdigit():
                             info["username"] = u_path
                     if not info["name"]:
-                        mn = re.search(rf'"id":"{re.escape(uid)}"[^}}]{{0,120}}"name":"([^"]+)"', txt) or re.search(rf'"name":"([^"]+)"[^}}]{{0,120}}"id":"{re.escape(uid)}"', txt)
-                        if mn:
-                            try:
-                                info["name"] = json.loads('"' + mn.group(1) + '"')
-                            except Exception:
-                                info["name"] = mn.group(1)
+                        needle = f'"id":"{uid}"'
+                        pos = 0
+                        while True:
+                            idx = txt.find(needle, pos)
+                            if idx == -1:
+                                break
+                            win = txt[max(0, idx - 120):idx + 180]
+                            mn = re.search(r'"name":"([^"]+)"', win)
+                            if mn:
+                                try:
+                                    info["name"] = json.loads('"' + mn.group(1) + '"')
+                                except Exception:
+                                    info["name"] = mn.group(1)
+                                break
+                            pos = idx + len(needle)
                     for m_sc in re.finditer(r'"profile_social_context":', txt):
                         sc_chunk = txt[m_sc.start():m_sc.start() + 1500]
                         for tm in re.finditer(r'"text":"([^"]+)"', sc_chunk):
