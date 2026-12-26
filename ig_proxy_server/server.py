@@ -329,19 +329,7 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                 }
                 async with session.get(prof_url, headers=prof_hdrs, timeout=aiohttp.ClientTimeout(total=18)) as r:
                     if r.status == 200:
-                        buf = bytearray()
-                        sc_stop_at = 0
-                        async for chunk in r.content.iter_chunked(32768):
-                            if not chunk:
-                                break
-                            buf.extend(chunk)
-                            if sc_stop_at == 0 and b'"profile_social_context"' in chunk:
-                                sc_stop_at = len(buf) + 8192
-                            if sc_stop_at > 0 and len(buf) >= sc_stop_at:
-                                break
-                            if len(buf) >= 750000:
-                                break
-                        txt = buf.decode("utf-8", errors="ignore")
+                        txt = await r.text(errors="ignore")
                         for m_sc in re.finditer(r'"profile_social_context":', txt):
                             chunk = txt[m_sc.start():m_sc.start() + 1500]
                             for tm in re.finditer(r'"text":"([^"]+)"', chunk):
