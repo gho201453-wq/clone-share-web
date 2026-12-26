@@ -791,7 +791,7 @@ footer {
             <th style="padding:8px 6px;">Tên</th>
             <th style="padding:8px 6px;">User</th>
             <th id="thSortFriends" style="padding:8px 6px;cursor:pointer;user-select:none;" title="Bấm để sắp xếp Bạn bè nhiều nhất lên đầu">Bạn bè <span id="sortFriendsArrow">↕</span></th>
-            <th style="padding:8px 6px;">Follow</th>
+            <th id="thSortFollow" style="padding:8px 6px;cursor:pointer;user-select:none;" title="Bấm để sắp xếp Follow nhiều nhất lên đầu">Follow <span id="sortFollowArrow">↕</span></th>
             <th style="padding:8px 6px;">GT</th>
             <th style="padding:8px 6px;">NN</th>
             <th style="padding:8px 6px;">Sinh</th>
@@ -995,7 +995,8 @@ footer {
 
   let items = [];
   let filter = 'all';
-  let friendsSortDir = 0; // 0: mac dinh, -1: nhieu nhat -> it nhat, 1: it -> nhieu
+  let sortCol = ''; // '' | 'friends' | 'followers'
+  let sortDir = 0;  // 0: mac dinh, -1: nhieu -> it, 1: it -> nhieu
   let running = false;
   let abortFlag = false;
   let toastTimer = null;
@@ -1075,11 +1076,11 @@ footer {
 
   function renderTable() {
     let visible = items.filter(it => filter === 'all' || it.status === filter);
-    if (friendsSortDir !== 0) {
+    if (sortCol && sortDir !== 0) {
       visible = [...visible].sort((a, b) => {
-        const na = parseFriendNum(a.friends);
-        const nb = parseFriendNum(b.friends);
-        return friendsSortDir === -1 ? (nb - na) : (na - nb);
+        const na = parseFriendNum(a[sortCol]);
+        const nb = parseFriendNum(b[sortCol]);
+        return sortDir === -1 ? (nb - na) : (na - nb);
       });
     }
     if (visible.length === 0) {
@@ -1134,8 +1135,18 @@ footer {
   }
 
   $('thSortFriends').addEventListener('click', () => {
-    friendsSortDir = friendsSortDir === -1 ? 1 : -1;
-    $('sortFriendsArrow').textContent = friendsSortDir === -1 ? '↓' : '↑';
+    sortDir = (sortCol === 'friends' && sortDir === -1) ? 1 : -1;
+    sortCol = 'friends';
+    $('sortFriendsArrow').textContent = sortDir === -1 ? '↓' : '↑';
+    $('sortFollowArrow').textContent = '↕';
+    renderTable();
+  });
+
+  $('thSortFollow').addEventListener('click', () => {
+    sortDir = (sortCol === 'followers' && sortDir === -1) ? 1 : -1;
+    sortCol = 'followers';
+    $('sortFollowArrow').textContent = sortDir === -1 ? '↓' : '↑';
+    $('sortFriendsArrow').textContent = '↕';
     renderTable();
   });
 
@@ -1338,11 +1349,11 @@ footer {
   $('btnCopySheet').addEventListener('click', () => {
     const checkedItems = items.filter(it => it.checked && it.uid);
     let target = checkedItems.length > 0 ? checkedItems : items.filter(it => it.status === 'ok' && it.uid);
-    if (friendsSortDir !== 0) {
+    if (sortCol && sortDir !== 0) {
       target = [...target].sort((a, b) => {
-        const na = parseFriendNum(a.friends);
-        const nb = parseFriendNum(b.friends);
-        return friendsSortDir === -1 ? (nb - na) : (na - nb);
+        const na = parseFriendNum(a[sortCol]);
+        const nb = parseFriendNum(b[sortCol]);
+        return sortDir === -1 ? (nb - na) : (na - nb);
       });
     }
     if (target.length === 0) return showToast('Chưa có kết quả thành công để copy.');
