@@ -246,8 +246,11 @@ def _estimate_fb_year(uid: str) -> str:
 async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallback_name: str = "", req_token: str = "", req_cookie: str = "") -> dict:
     info = {
         "name": fallback_name,
+        "username": "",
         "birthday": "",
         "gender": "",
+        "locale": "",
+        "verified": False,
         "created": "",
         "friends": None,
         "followers": None,
@@ -269,8 +272,8 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
         hdrs["Cookie"] = cookie
     if token:
         field_sets = [
-            "id,name,username,birthday,gender,subscribers.limit(0).summary(true),friends.limit(0).summary(true),location,hometown,locale",
-            "id,name,username,birthday,gender,location,hometown,locale",
+            "id,name,username,birthday,gender,is_verified,subscribers.limit(0).summary(true),friends.limit(0).summary(true),location,hometown,locale",
+            "id,name,username,birthday,gender,is_verified,location,hometown,locale",
         ]
         for fields in field_sets:
             url = f"https://graph.facebook.com/{uid}?fields={fields}&access_token={token}"
@@ -283,6 +286,11 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                         continue
                     if data.get("name"):
                         info["name"] = str(data.get("name"))
+                    if data.get("username"):
+                        info["username"] = str(data.get("username"))
+                    if data.get("locale"):
+                        info["locale"] = str(data.get("locale"))
+                    info["verified"] = bool(data.get("is_verified"))
                     info["birthday"] = str(data.get("birthday") or "")
                     g = str(data.get("gender") or "").lower()
                     info["gender"] = "Nam" if g == "male" else ("Nữ" if g == "female" else g)
