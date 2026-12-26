@@ -258,7 +258,7 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
         "followers": None,
         "location": "",
     }
-    token = "" if friends_only else (req_token or os.getenv("FB_BAIT_TOKEN", "")).strip()
+    token = "" if (friends_only or (req_cookie and not req_token)) else (req_token or os.getenv("FB_BAIT_TOKEN", "")).strip()
     cookie = (req_cookie or os.getenv("FB_BAIT_COOKIE", "")).strip()
     if cookie:
         cookie = re.sub(r"(xs=)([^;]+)", lambda m: m.group(1) + m.group(2).replace(":", "%3A"), cookie, flags=re.I)
@@ -459,6 +459,13 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                             if info["friends"] is not None or len(buf) >= 1200000:
                                 break
                     txt = buf.decode("utf-8", errors="ignore")
+                    if not info["name"]:
+                        mt = re.search(r'<meta\s+property="og:title"\s+content="([^"]+)"', txt, re.I) or re.search(r"<title>([^<]+)</title>", txt, re.I)
+                        if mt:
+                            import html as _html
+                            cand = _html.unescape(mt.group(1)).replace(" | Facebook", "").strip()
+                            if cand and not any(bad in cand.lower() for bad in ("log in", "login", "đăng nhập", "sign up", "facebook")):
+                                info["name"] = cand
                     if info["friends"] is None:
                         for m_sc in re.finditer(r'"profile_social_context":', txt):
                             sc_chunk = txt[m_sc.start():m_sc.start() + 1500]
