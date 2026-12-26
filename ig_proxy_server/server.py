@@ -334,8 +334,12 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                             u_path = str(r.url.path or "").strip("/")
                             if u_path and u_path != "profile.php" and "/" not in u_path and not u_path.isdigit():
                                 info["username"] = u_path
-                        for m_sc in re.finditer(r'"profile_social_context":', txt):
-                            sc_chunk = txt[m_sc.start():m_sc.start() + 1500]
+                        pos = 0
+                        while True:
+                            idx = txt.find('"profile_social_context":', pos)
+                            if idx == -1:
+                                break
+                            sc_chunk = txt[idx:idx + 1500]
                             for tm in re.finditer(r'"text":"([^"]+)"', sc_chunk):
                                 raw_t = tm.group(1)
                                 try:
@@ -348,22 +352,19 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                                 mfol_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:followers?|người theo dõi)', t_val, re.I)
                                 if mfol_sc and info["followers"] is None:
                                     info["followers"] = mfol_sc.group(1)
+                            pos = idx + 25
                         if not info["created"]:
-                            mj = re.search(r"Joined\s+([A-Za-z]+\s+\d{4})", txt) or re.search(r"Tham gia vào\s+(tháng\s+\d+\s+năm\s+\d{4})", txt, re.I)
-                            if mj:
-                                info["created"] = mj.group(1)
-                        if info["friends"] is None:
-                            mf = re.search(r'"text":"([\d,\.]+[KkMm]?)\s+(?:friends?|người bạn)"', txt, re.I) or re.search(r'([\d,\.]+[KkMm]?)\s+(?:friends|người bạn)', txt, re.I)
-                            if mf:
-                                info["friends"] = mf.group(1)
-                        if info["followers"] is None:
-                            mfol = re.search(r'"text":"([\d,\.]+[KkMm]?)\s+(?:followers?|người theo dõi)"', txt, re.I) or re.search(r'([\d,\.]+[KkMm]?)\s+(?:followers|người theo dõi)', txt, re.I)
-                            if mfol:
-                                info["followers"] = mfol.group(1)
+                            idx_j = txt.find("Joined ")
+                            if idx_j != -1:
+                                mj = re.match(r"Joined\s+([A-Za-z]+\s+\d{4})", txt[idx_j:idx_j + 40])
+                                if mj:
+                                    info["created"] = mj.group(1)
                         if not info["location"]:
-                            mloc = re.search(r'Lives in\s+([^"\\<]{2,50})', txt) or re.search(r'Sống tại\s+([^"\\<]{2,50})', txt)
-                            if mloc:
-                                info["location"] = mloc.group(1).strip()
+                            idx_l = txt.find("Lives in ")
+                            if idx_l != -1:
+                                mloc = re.match(r'Lives in\s+([^"\\<]{2,50})', txt[idx_l:idx_l + 70])
+                                if mloc:
+                                    info["location"] = mloc.group(1).strip()
             except Exception:
                 pass
 
@@ -448,8 +449,12 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                                     info["name"] = mn.group(1)
                                 break
                             pos = idx + len(needle)
-                    for m_sc in re.finditer(r'"profile_social_context":', txt):
-                        sc_chunk = txt[m_sc.start():m_sc.start() + 1500]
+                    pos = 0
+                    while True:
+                        idx = txt.find('"profile_social_context":', pos)
+                        if idx == -1:
+                            break
+                        sc_chunk = txt[idx:idx + 1500]
                         for tm in re.finditer(r'"text":"([^"]+)"', sc_chunk):
                             raw_t = tm.group(1)
                             try:
@@ -462,22 +467,19 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                             mfol_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:followers?|người theo dõi)', t_val, re.I)
                             if mfol_sc and info["followers"] is None:
                                 info["followers"] = mfol_sc.group(1)
+                        pos = idx + 25
                     if not info["created"]:
-                        mj = re.search(r"Joined\s+([A-Za-z]+\s+\d{4})", txt) or re.search(r"Tham gia vào\s+(tháng\s+\d+\s+năm\s+\d{4})", txt, re.I)
-                        if mj:
-                            info["created"] = mj.group(1)
-                    if info["friends"] is None:
-                        mf = re.search(r'"text":"([\d,\.]+[KkMm]?)\s+(?:friends?|người bạn)"', txt, re.I) or re.search(r'([\d,\.]+[KkMm]?)\s+(?:friends|người bạn)', txt, re.I)
-                        if mf:
-                            info["friends"] = mf.group(1)
-                    if info["followers"] is None:
-                        mfol = re.search(r'"text":"([\d,\.]+[KkMm]?)\s+(?:followers?|người theo dõi)"', txt, re.I) or re.search(r'([\d,\.]+[KkMm]?)\s+(?:followers|người theo dõi)', txt, re.I)
-                        if mfol:
-                            info["followers"] = mfol.group(1)
+                        idx_j = txt.find("Joined ")
+                        if idx_j != -1:
+                            mj = re.match(r"Joined\s+([A-Za-z]+\s+\d{4})", txt[idx_j:idx_j + 40])
+                            if mj:
+                                info["created"] = mj.group(1)
                     if not info["location"]:
-                        mloc = re.search(r'Lives in\s+([^"\\<]{2,50})', txt) or re.search(r'Sống tại\s+([^"\\<]{2,50})', txt)
-                        if mloc:
-                            info["location"] = mloc.group(1).strip()
+                        idx_l = txt.find("Lives in ")
+                        if idx_l != -1:
+                            mloc = re.match(r'Lives in\s+([^"\\<]{2,50})', txt[idx_l:idx_l + 70])
+                            if mloc:
+                                info["location"] = mloc.group(1).strip()
         except Exception:
             pass
     if not info["created"]:

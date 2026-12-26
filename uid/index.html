@@ -820,7 +820,7 @@ footer {
 <script src="/contact-bubble.js" defer></script>
 <script>
 (() => {
-  const BATCH_SIZE = 3;
+  const BATCH_SIZE = 5;
   const RENDER_API = "https://clone-share-web.onrender.com";
 
   // Tu dong danh thuc server Render ngay khi mo trang de bam lan 1 la co full thong tin luon!
@@ -1273,7 +1273,7 @@ footer {
       batches.push(needServer.slice(i, i + BATCH_SIZE));
     }
 
-    const PARALLEL = baitList.length > 0 ? Math.min(6, Math.max(2, baitList.length * 2)) : 3;
+    const PARALLEL = baitList.length > 0 ? Math.min(8, Math.max(4, baitList.length * 4)) : 4;
     let cursor = 0;
 
     async function worker() {
