@@ -854,7 +854,7 @@ footer {
 
   async function fetchGraphBatchDirect(uidList, token) {
     const out = {};
-    if (!uidList.length || !token) return out;
+    if (!uidList.length || !token) return { data: out, tokenDead: false };
     const fields = 'id,name,username,birthday,gender,is_verified,relationship_status,updated_time,subscribers.limit(0).summary(true),friends.limit(0).summary(true),location,hometown,locale';
     const batch = uidList.map(u => ({ method: 'GET', relative_url: `${u}?fields=${fields}` }));
     try {
@@ -862,15 +862,23 @@ footer {
       form.set('access_token', token);
       form.set('batch', JSON.stringify(batch));
       const res = await fetch('https://graph.facebook.com/', { method: 'POST', body: form });
-      if (!res.ok) return out;
-      const arr = await res.json();
-      if (!Array.isArray(arr)) return out;
+      const arr = await res.json().catch(() => null);
+      if (!res.ok || (arr && arr.error)) {
+        const code = arr && arr.error && arr.error.code;
+        return { data: out, tokenDead: (res.status === 400 || res.status === 401 || code === 190 || code === 102) };
+      }
+      if (!Array.isArray(arr)) return { data: out, tokenDead: false };
+      let deadCount = 0;
       arr.forEach((item, idx) => {
         const u = uidList[idx];
-        if (!item || item.code !== 200 || !item.body) return;
+        if (!item || !item.body) return;
         try {
           const d = JSON.parse(item.body);
-          if (!d || d.error) return;
+          if (d && d.error) {
+            if (d.error.code === 190 || d.error.code === 102) deadCount++;
+            return;
+          }
+          if (item.code !== 200 || !d) return;
           const g = String(d.gender || '').toLowerCase();
           const fr = (d.friends && d.friends.summary && d.friends.summary.total_count > 0) ? d.friends.summary.total_count : null;
           const fol = (d.subscribers && d.subscribers.summary && d.subscribers.summary.total_count > 0) ? d.subscribers.summary.total_count : null;
@@ -891,8 +899,9 @@ footer {
           };
         } catch (_) {}
       });
+      return { data: out, tokenDead: (deadCount > 0 && Object.keys(out).length === 0) };
     } catch (_) {}
-    return out;
+    return { data: out, tokenDead: false };
   }
 
   async function fetchGraphDirect(uid, token) {
@@ -1218,12 +1227,19 @@ footer {
         gBatches.push(pureUidItems.slice(i, i + 50));
       }
       let gCur = 0;
+      let tokenDeadWarned = false;
       async function gWorker() {
         while (gCur < gBatches.length && !abortFlag) {
           const bIdx = gCur++;
           const gBatch = gBatches[bIdx];
           const bTok = (baitList[bIdx % baitList.length] || {}).token || firstToken;
-          const mapRes = await fetchGraphBatchDirect(gBatch.map(x => x.query), bTok);
+          const { data: mapRes, tokenDead } = await fetchGraphBatchDirect(gBatch.map(x => x.query), bTok);
+          if (tokenDead && !tokenDeadWarned) {
+            tokenDeadWarned = true;
+            baitStatus.textContent = '⚠️ Acc mồi (Token/Cookie) đã DIE hoặc hết hạn — hãy đổi acc mồi LIVE khác!';
+            baitStatus.style.color = '#ef4444';
+            showToast('⚠️ Acc mồi đã DIE / Checkpoint! Hãy thay acc mồi LIVE khác.');
+          }
           gBatch.forEach(it => {
             const info = mapRes[it.query];
             if (info) {
