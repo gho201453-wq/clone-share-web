@@ -785,17 +785,23 @@ footer {
       <table>
         <thead>
           <tr>
-            <th style="width:54px;">STT</th>
-            <th>Link / Username</th>
-            <th>UID (1-Click Copy)</th>
-            <th>Thông tin (Tên · Bạn bè · Ngày sinh · Ngày tạo)</th>
-            <th style="width:76px;">Avatar</th>
-            <th style="width:140px;">Trạng thái</th>
+            <th style="width:44px;">STT</th>
+            <th>UID (1-Click)</th>
+            <th>Tên</th>
+            <th>Username</th>
+            <th>Bạn bè</th>
+            <th>Follow</th>
+            <th>Giới tính</th>
+            <th>Ngôn ngữ</th>
+            <th>Ngày sinh</th>
+            <th>Năm tạo</th>
+            <th>Vị trí</th>
+            <th>Trạng thái</th>
           </tr>
         </thead>
         <tbody id="resultsBody">
           <tr>
-            <td colspan="6" class="empty-state">Chưa có dữ liệu. Hãy dán link Facebook vào ô trên và bấm "Lấy UID ngay".</td>
+            <td colspan="12" class="empty-state">Chưa có dữ liệu. Hãy dán link Facebook, UID hoặc acc full định dạng vào ô trên và bấm "Lấy UID ngay".</td>
           </tr>
         </tbody>
       </table>
@@ -853,6 +859,9 @@ footer {
       const loc = (d.location && d.location.name) || (d.hometown && d.hometown.name) || '';
       return {
         name: d.name || '',
+        username: d.username || '',
+        locale: d.locale || '',
+        verified: Boolean(d.is_verified),
         birthday: d.birthday || '',
         gender: g === 'male' ? 'Nam' : (g === 'female' ? 'Nữ' : g),
         friends: fr,
@@ -987,35 +996,39 @@ footer {
     resultsBody.innerHTML = visible.map(it => {
       let badge = '<span class="status-badge st-pending">⏳ Đang lấy...</span>';
       if (it.status === 'ok') badge = '<span class="status-badge st-ok">● Thành công</span>';
-      else if (it.status === 'fail') badge = '<span class="status-badge st-fail">✕ Không tìm thấy</span>';
+      else if (it.status === 'fail') badge = '<span class="status-badge st-fail">✕ DIE</span>';
 
       const uidCell = it.uid
         ? `<button class="uid-chip" type="button" data-copy-uid="${escapeHtml(it.uid)}" title="Bấm để copy UID">${escapeHtml(it.uid)} <span>📋</span></button>`
         : `<span class="uid-empty">—</span>`;
 
-      const avatarCell = it.uid
-        ? `<img class="avatar" src="https://graph.facebook.com/${encodeURIComponent(it.uid)}/picture?type=square" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
-        : `<span class="avatar-placeholder">👤</span>`;
-
-      const infoParts = [];
-      if (it.name) infoParts.push(`<strong>${escapeHtml(it.name)}</strong>`);
       const fmtCount = (v) => (typeof v === 'number' ? v.toLocaleString('vi-VN') : escapeHtml(String(v)));
-      if (it.friends !== null && it.friends !== undefined && it.friends !== '') infoParts.push(`👥 ${fmtCount(it.friends)} bạn bè`);
-      if (it.followers !== null && it.followers !== undefined && it.followers !== '') infoParts.push(`⭐ ${fmtCount(it.followers)} theo dõi`);
-      if (it.birthday) infoParts.push(`🎂 ${escapeHtml(it.birthday)}`);
-      if (it.gender) infoParts.push(`👤 ${escapeHtml(it.gender)}`);
-      if (it.created) infoParts.push(`📅 ${escapeHtml(it.created)}`);
-      if (it.location) infoParts.push(`📍 ${escapeHtml(it.location)}`);
-      const infoCell = infoParts.length
-        ? `<div style="display:flex;flex-wrap:wrap;gap:6px;font-size:12px;line-height:1.4;">${infoParts.map(p => `<span style="padding:2px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--border);">${p}</span>`).join('')}</div>`
-        : `<span class="uid-empty">—</span>`;
+      const nameTxt = it.name ? (escapeHtml(it.name) + (it.verified ? ' <span title="Tích xanh" style="color:#2563eb;">✔</span>' : '')) : '—';
+      const userTxt = it.username ? `<span style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);">@${escapeHtml(it.username)}</span>` : '—';
+      const frTxt = (it.friends !== null && it.friends !== undefined && it.friends !== '')
+        ? `<span style="padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.12);color:#059669;font-weight:700;font-size:12px;">👥 ${fmtCount(it.friends)}</span>`
+        : '<span style="color:var(--text-dim);">—</span>';
+      const folTxt = (it.followers !== null && it.followers !== undefined && it.followers !== '')
+        ? `<span style="padding:2px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:12px;">⭐ ${fmtCount(it.followers)}</span>`
+        : '<span style="color:var(--text-dim);">—</span>';
+      const genTxt = it.gender ? escapeHtml(it.gender) : '—';
+      const locLang = it.locale ? `<span style="font-family:var(--font-mono);font-size:12px;">${escapeHtml(it.locale)}</span>` : '—';
+      const bdayTxt = it.birthday ? escapeHtml(it.birthday) : '—';
+      const crtTxt = it.created ? escapeHtml(it.created) : '—';
+      const locTxt = it.location ? escapeHtml(it.location) : '—';
 
       return `<tr>
         <td style="font-family:var(--font-mono);color:var(--text-dim);">${it.index}</td>
-        <td><div class="cell-query" title="${escapeHtml(it.query)}">${escapeHtml(it.query)}</div></td>
         <td>${uidCell}</td>
-        <td>${infoCell}</td>
-        <td><div class="avatar-cell">${avatarCell}</div></td>
+        <td style="font-weight:600;white-space:nowrap;">${nameTxt}</td>
+        <td style="white-space:nowrap;">${userTxt}</td>
+        <td style="white-space:nowrap;">${frTxt}</td>
+        <td style="white-space:nowrap;">${folTxt}</td>
+        <td style="white-space:nowrap;">${genTxt}</td>
+        <td style="white-space:nowrap;">${locLang}</td>
+        <td style="white-space:nowrap;">${bdayTxt}</td>
+        <td style="white-space:nowrap;">${crtTxt}</td>
+        <td style="white-space:nowrap;">${locTxt}</td>
         <td>${badge}</td>
       </tr>`;
     }).join('');
@@ -1101,6 +1114,9 @@ footer {
               it.uid = String(r.uid);
               it.slug = r.slug || '';
               it.name = r.name || '';
+              it.username = r.username || '';
+              it.locale = r.locale || '';
+              it.verified = Boolean(r.verified);
               it.birthday = r.birthday || '';
               it.gender = r.gender || '';
               it.created = r.created || '';
@@ -1111,6 +1127,9 @@ footer {
                 const gInfo = await fetchGraphDirect(it.uid, bait.token);
                 if (gInfo) {
                   it.name = gInfo.name || it.name;
+                  it.username = gInfo.username || it.username;
+                  it.locale = gInfo.locale || it.locale;
+                  it.verified = it.verified || Boolean(gInfo.verified);
                   it.birthday = gInfo.birthday || it.birthday;
                   it.gender = gInfo.gender || it.gender;
                   if (it.friends === null && gInfo.friends !== null) it.friends = gInfo.friends;
@@ -1169,12 +1188,15 @@ footer {
       (it.rawLine || it.query || '').replace(/[\t\r\n]+/g, ' '),
       it.uid || '',
       it.name || '',
-      it.gender || '',
-      it.birthday || '',
-      it.created || '',
+      it.username || '',
       (it.friends !== null && it.friends !== undefined && it.friends !== '') ? String(it.friends) : '',
       (it.followers !== null && it.followers !== undefined && it.followers !== '') ? String(it.followers) : '',
-      it.location || ''
+      it.gender || '',
+      it.locale || '',
+      it.birthday || '',
+      it.created || '',
+      it.location || '',
+      it.verified ? 'Tich xanh' : ''
     ].join('\t'));
     navigator.clipboard.writeText(rows.join('\n')).then(() => showToast(`Đã copy ${rows.length} dòng Full Info (chia cột dán Google Sheets)!`));
   });
