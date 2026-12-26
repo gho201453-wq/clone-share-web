@@ -255,6 +255,8 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
         "friends": None,
         "followers": None,
         "location": "",
+        "updated_time": "",
+        "relationship_status": "",
     }
     token = (req_token or os.getenv("FB_BAIT_TOKEN", "")).strip()
     cookie = (req_cookie or os.getenv("FB_BAIT_COOKIE", "")).strip()
@@ -272,8 +274,8 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
         hdrs["Cookie"] = cookie
     if token:
         field_sets = [
-            "id,name,username,birthday,gender,is_verified,subscribers.limit(0).summary(true),friends.limit(0).summary(true),location,hometown,locale",
-            "id,name,username,birthday,gender,is_verified,location,hometown,locale",
+            "id,name,username,birthday,gender,is_verified,updated_time,relationship_status,subscribers.limit(0).summary(true),friends.limit(0).summary(true),location,hometown,locale",
+            "id,name,username,birthday,gender,is_verified,updated_time,relationship_status,location,hometown,locale",
         ]
         for fields in field_sets:
             url = f"https://graph.facebook.com/{uid}?fields={fields}&access_token={token}"
@@ -291,6 +293,10 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                     if data.get("locale"):
                         info["locale"] = str(data.get("locale"))
                     info["verified"] = bool(data.get("is_verified"))
+                    if data.get("updated_time"):
+                        info["updated_time"] = str(data.get("updated_time"))[:10]
+                    if data.get("relationship_status"):
+                        info["relationship_status"] = str(data.get("relationship_status"))
                     info["birthday"] = str(data.get("birthday") or "")
                     g = str(data.get("gender") or "").lower()
                     info["gender"] = "Nam" if g == "male" else ("Nữ" if g == "female" else g)
