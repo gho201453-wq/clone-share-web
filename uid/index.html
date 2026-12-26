@@ -863,6 +863,49 @@ footer {
     throw lastErr || new Error('Network error');
   }
 
+  async function fetchGraphBatchDirect(uidList, token) {
+    const out = {};
+    if (!uidList.length || !token) return out;
+    const fields = 'id,name,username,birthday,gender,is_verified,relationship_status,updated_time,subscribers.limit(0).summary(true),friends.limit(0).summary(true),location,hometown,locale';
+    const batch = uidList.map(u => ({ method: 'GET', relative_url: `${u}?fields=${fields}` }));
+    try {
+      const form = new URLSearchParams();
+      form.set('access_token', token);
+      form.set('batch', JSON.stringify(batch));
+      const res = await fetch('https://graph.facebook.com/', { method: 'POST', body: form });
+      if (!res.ok) return out;
+      const arr = await res.json();
+      if (!Array.isArray(arr)) return out;
+      arr.forEach((item, idx) => {
+        const u = uidList[idx];
+        if (!item || item.code !== 200 || !item.body) return;
+        try {
+          const d = JSON.parse(item.body);
+          if (!d || d.error) return;
+          const g = String(d.gender || '').toLowerCase();
+          const fr = (d.friends && d.friends.summary && d.friends.summary.total_count > 0) ? d.friends.summary.total_count : null;
+          const fol = (d.subscribers && d.subscribers.summary && d.subscribers.summary.total_count > 0) ? d.subscribers.summary.total_count : null;
+          const loc = (d.location && d.location.name) || (d.hometown && d.hometown.name) || '';
+          out[u] = {
+            uid: String(d.id || u),
+            name: d.name || '',
+            username: d.username || '',
+            locale: d.locale || '',
+            verified: Boolean(d.is_verified),
+            relationship: d.relationship_status || '',
+            updated_time: d.updated_time ? String(d.updated_time).slice(0, 10) : '',
+            birthday: d.birthday || '',
+            gender: g === 'male' ? 'Nam' : (g === 'female' ? 'Nữ' : g),
+            friends: fr,
+            followers: fol,
+            location: loc
+          };
+        } catch (_) {}
+      });
+    } catch (_) {}
+    return out;
+  }
+
   async function fetchGraphDirect(uid, token) {
     if (!uid || !token) return null;
     const fields = 'id,name,username,birthday,gender,subscribers.limit(0).summary(true),friends.limit(0).summary(true),location,hometown,locale';
@@ -1164,12 +1207,56 @@ footer {
     updateStats();
     renderTable();
 
-    const batches = [];
-    for (let i = 0; i < items.length; i += BATCH_SIZE) {
-      batches.push(items.slice(i, i + BATCH_SIZE));
+    const baitList = parseBaitAccounts(baitAccInput.value);
+
+    // PHA 1 SIEU TOC: Neu co Token va danh sach la UID so -> goi thang Facebook Graph Batch API (50 UID / 1 POST = 1000 UID trong ~6 giay!)
+    const firstToken = (baitList.find(b => b.token) || {}).token || '';
+    const pureUidItems = items.filter(it => /^\d{5,20}$/.test(it.query));
+    if (firstToken && pureUidItems.length > 0) {
+      const gBatches = [];
+      for (let i = 0; i < pureUidItems.length; i += 50) {
+        gBatches.push(pureUidItems.slice(i, i + 50));
+      }
+      let gCur = 0;
+      async function gWorker() {
+        while (gCur < gBatches.length && !abortFlag) {
+          const bIdx = gCur++;
+          const gBatch = gBatches[bIdx];
+          const bTok = (baitList[bIdx % baitList.length] || {}).token || firstToken;
+          const mapRes = await fetchGraphBatchDirect(gBatch.map(x => x.query), bTok);
+          gBatch.forEach(it => {
+            const info = mapRes[it.query];
+            if (info) {
+              it.uid = info.uid;
+              it.name = info.name;
+              it.username = info.username;
+              it.locale = info.locale;
+              it.verified = info.verified;
+              it.relationship = info.relationship;
+              it.updated_time = info.updated_time;
+              it.birthday = info.birthday;
+              it.gender = info.gender;
+              if (info.friends !== null) it.friends = info.friends;
+              if (info.followers !== null) it.followers = info.followers;
+              it.location = info.location;
+              it.status = 'ok';
+            }
+          });
+          scheduleRender();
+        }
+      }
+      await Promise.all(Array.from({ length: Math.min(4, gBatches.length) }, gWorker));
+      updateStats();
+      renderTable();
     }
 
-    const baitList = parseBaitAccounts(baitAccInput.value);
+    // PHA 2: Cac dong chua co UID hoac co Cookie (de lay them so Ban be that + Nam tao qua Render)
+    const needServer = items.filter(it => !it.uid || (baitList.some(b => b.cookie) && it.friends === null));
+    const batches = [];
+    for (let i = 0; i < needServer.length; i += BATCH_SIZE) {
+      batches.push(needServer.slice(i, i + BATCH_SIZE));
+    }
+
     const PARALLEL = baitList.length > 0 ? Math.min(8, Math.max(3, baitList.length * 3)) : 4;
     let cursor = 0;
 
@@ -1192,40 +1279,26 @@ footer {
             const r = results[idx];
             if (r && r.uid) {
               it.uid = String(r.uid);
-              it.slug = r.slug || '';
-              it.name = r.name || '';
-              it.username = r.username || '';
-              it.locale = r.locale || '';
-              it.verified = Boolean(r.verified);
-              it.relationship = r.relationship || '';
-              it.updated_time = r.updated_time || '';
-              it.birthday = r.birthday || '';
-              it.gender = r.gender || '';
-              it.created = r.created || '';
-              it.friends = (r.friends !== undefined && r.friends !== null) ? r.friends : null;
-              it.followers = (r.followers !== undefined && r.followers !== null) ? r.followers : null;
-              it.location = r.location || '';
-              if (!it.name && bait.token) {
-                const gInfo = await fetchGraphDirect(it.uid, bait.token);
-                if (gInfo) {
-                  it.name = gInfo.name || it.name;
-                  it.username = gInfo.username || it.username;
-                  it.locale = gInfo.locale || it.locale;
-                  it.verified = it.verified || Boolean(gInfo.verified);
-                  it.birthday = gInfo.birthday || it.birthday;
-                  it.gender = gInfo.gender || it.gender;
-                  if (it.friends === null && gInfo.friends !== null) it.friends = gInfo.friends;
-                  if (it.followers === null && gInfo.followers !== null) it.followers = gInfo.followers;
-                  it.location = gInfo.location || it.location;
-                }
-              }
+              it.slug = r.slug || it.slug || '';
+              it.name = r.name || it.name || '';
+              it.username = r.username || it.username || '';
+              it.locale = r.locale || it.locale || '';
+              it.verified = it.verified || Boolean(r.verified);
+              it.relationship = r.relationship || it.relationship || '';
+              it.updated_time = r.updated_time || it.updated_time || '';
+              it.birthday = r.birthday || it.birthday || '';
+              it.gender = r.gender || it.gender || '';
+              it.created = r.created || it.created || '';
+              if (r.friends !== undefined && r.friends !== null) it.friends = r.friends;
+              if (r.followers !== undefined && r.followers !== null) it.followers = r.followers;
+              it.location = r.location || it.location || '';
               it.status = 'ok';
-            } else {
+            } else if (!it.uid) {
               it.status = 'fail';
             }
           }));
         } catch (_) {
-          batch.forEach(it => { it.status = 'fail'; });
+          batch.forEach(it => { if (!it.uid) it.status = 'fail'; });
         }
         scheduleRender();
       }
