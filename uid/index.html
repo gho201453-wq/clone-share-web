@@ -819,7 +819,7 @@ footer {
 <script src="/contact-bubble.js" defer></script>
 <script>
 (() => {
-  const BATCH_SIZE = 15;
+  const BATCH_SIZE = 10;
   const _apiBases = [
     "https://clone-share-web.onrender.com",
     ...[
@@ -896,23 +896,29 @@ footer {
   const baitStatus = $('baitStatus');
   const lineCount = $('lineCount');
 
-  function parseBaitAccount(raw) {
-    const s = String(raw || '').trim();
-    if (!s) return { token: '', cookie: '' };
-    const mToken = s.match(/(EAA[A-Za-z0-9]{40,})/);
-    const token = mToken ? mToken[1] : '';
-    let cookie = '';
-    const parts = s.split('|');
-    for (const p of parts) {
-      if (/c_user=\d+/i.test(p) || /xs=[^;\s]+/i.test(p)) {
-        cookie = p.trim();
-        break;
+  function parseBaitAccounts(raw) {
+    const lines = String(raw || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const out = [];
+    for (const s of lines) {
+      const mToken = s.match(/(EAA[A-Za-z0-9]{40,})/);
+      const token = mToken ? mToken[1] : '';
+      let cookie = '';
+      const parts = s.split('|');
+      for (const p of parts) {
+        if (/c_user=\d+/i.test(p) || /xs=[^;\s]+/i.test(p)) {
+          cookie = p.trim();
+          break;
+        }
       }
+      if (!cookie && /c_user=\d+/i.test(s)) cookie = s;
+      if (token || cookie) out.push({ token, cookie });
     }
-    if (!cookie && /c_user=\d+/i.test(s)) {
-      cookie = s;
-    }
-    return { token, cookie };
+    return out;
+  }
+
+  function parseBaitAccount(raw) {
+    const list = parseBaitAccounts(raw);
+    return list[0] || { token: '', cookie: '' };
   }
 
   function updateBaitStatus() {
@@ -1122,13 +1128,15 @@ footer {
       batches.push(items.slice(i, i + BATCH_SIZE));
     }
 
-    const PARALLEL = 8;
+    const baitList = parseBaitAccounts(baitAccInput.value);
+    const PARALLEL = baitList.length > 0 ? Math.min(8, Math.max(2, baitList.length * 2)) : 4;
     let cursor = 0;
 
     async function worker() {
-      const bait = parseBaitAccount(baitAccInput.value);
       while (cursor < batches.length && !abortFlag) {
-        const batch = batches[cursor++];
+        const myIdx = cursor++;
+        const batch = batches[myIdx];
+        const bait = baitList.length > 0 ? baitList[myIdx % baitList.length] : { token: '', cookie: '' };
         try {
           const payload = { items: batch.map(b => b.query) };
           if (bait.token) payload.token = bait.token;
