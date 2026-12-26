@@ -272,6 +272,98 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
     }
     if cookie:
         hdrs["Cookie"] = cookie
+    if token and cookie:
+        # Chay song song Graph API + Web Profile HTML cung luc (nhanh gap 2 lan!)
+        async def _do_graph():
+            field_sets = [
+                "id,name,username,birthday,gender,is_verified,relationship_status,updated_time,subscribers.limit(0).summary(true),friends.limit(0).summary(true),location,hometown,locale",
+                "id,name,username,birthday,gender,is_verified,relationship_status,updated_time,location,hometown,locale",
+            ]
+            for fields in field_sets:
+                url = f"https://graph.facebook.com/{uid}?fields={fields}&access_token={token}"
+                try:
+                    async with session.get(url, headers=hdrs, timeout=aiohttp.ClientTimeout(total=8)) as r:
+                        if r.status != 200:
+                            continue
+                        data = await r.json(content_type=None)
+                        if not isinstance(data, dict) or data.get("error"):
+                            continue
+                        if data.get("name"):
+                            info["name"] = str(data.get("name"))
+                        if data.get("username"):
+                            info["username"] = str(data.get("username"))
+                        if data.get("locale"):
+                            info["locale"] = str(data.get("locale"))
+                        info["verified"] = bool(data.get("is_verified"))
+                        if data.get("relationship_status"):
+                            info["relationship"] = str(data.get("relationship_status"))
+                        if data.get("updated_time"):
+                            info["updated_time"] = str(data.get("updated_time"))[:10]
+                        info["birthday"] = str(data.get("birthday") or "")
+                        g = str(data.get("gender") or "").lower()
+                        info["gender"] = "Nam" if g == "male" else ("Nữ" if g == "female" else g)
+                        fr = (data.get("friends") or {}).get("summary") or {}
+                        if "total_count" in fr and int(fr.get("total_count") or 0) > 0:
+                            info["friends"] = fr.get("total_count")
+                        sub = (data.get("subscribers") or {}).get("summary") or {}
+                        if "total_count" in sub and int(sub.get("total_count") or 0) > 0:
+                            info["followers"] = sub.get("total_count")
+                        loc = (data.get("location") or {}).get("name") or (data.get("hometown") or {}).get("name") or ""
+                        if loc:
+                            info["location"] = str(loc)
+                        break
+                except Exception:
+                    continue
+
+        async def _do_web():
+            try:
+                prof_url = f"https://www.facebook.com/profile.php?id={uid}"
+                prof_hdrs = {
+                    **hdrs,
+                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                    "Sec-Fetch-Dest": "document",
+                    "Sec-Fetch-Mode": "navigate",
+                    "Sec-Fetch-Site": "none",
+                    "Sec-Fetch-User": "?1",
+                    "Upgrade-Insecure-Requests": "1",
+                }
+                async with session.get(prof_url, headers=prof_hdrs, timeout=aiohttp.ClientTimeout(total=10)) as r:
+                    if r.status == 200:
+                        txt = await r.text(errors="ignore")
+                        for m_sc in re.finditer(r'"profile_social_context":', txt):
+                            chunk = txt[m_sc.start():m_sc.start() + 1500]
+                            for tm in re.finditer(r'"text":"([^"]+)"', chunk):
+                                t_val = tm.group(1)
+                                mf_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:friends?|người bạn)', t_val, re.I)
+                                if mf_sc and info["friends"] is None:
+                                    info["friends"] = mf_sc.group(1)
+                                mfol_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:followers?|người theo dõi)', t_val, re.I)
+                                if mfol_sc and info["followers"] is None:
+                                    info["followers"] = mfol_sc.group(1)
+                        if not info["created"]:
+                            mj = re.search(r"Joined\s+([A-Za-z]+\s+\d{4})", txt) or re.search(r"Tham gia vào\s+(tháng\s+\d+\s+năm\s+\d{4})", txt, re.I)
+                            if mj:
+                                info["created"] = mj.group(1)
+                        if info["friends"] is None:
+                            mf = re.search(r'"text":"([\d,\.]+[KkMm]?)\s+(?:friends?|người bạn)"', txt, re.I) or re.search(r'([\d,\.]+[KkMm]?)\s+(?:friends|người bạn)', txt, re.I)
+                            if mf:
+                                info["friends"] = mf.group(1)
+                        if info["followers"] is None:
+                            mfol = re.search(r'"text":"([\d,\.]+[KkMm]?)\s+(?:followers?|người theo dõi)"', txt, re.I) or re.search(r'([\d,\.]+[KkMm]?)\s+(?:followers|người theo dõi)', txt, re.I)
+                            if mfol:
+                                info["followers"] = mfol.group(1)
+                        if not info["location"]:
+                            mloc = re.search(r'Lives in\s+([^"\\<]{2,50})', txt) or re.search(r'Sống tại\s+([^"\\<]{2,50})', txt)
+                            if mloc:
+                                info["location"] = mloc.group(1).strip()
+            except Exception:
+                pass
+
+        await asyncio.gather(_do_graph(), _do_web())
+        if not info["created"]:
+            info["created"] = _estimate_fb_year(uid)
+        return info
+
     if token:
         field_sets = [
             "id,name,username,birthday,gender,is_verified,relationship_status,updated_time,subscribers.limit(0).summary(true),friends.limit(0).summary(true),location,hometown,locale",
@@ -444,7 +536,7 @@ async def resolve_uid_one(session: aiohttp.ClientSession, sem: asyncio.Semaphore
 
 async def _resolve_uid_batch(items: list[str], proxies_list: list[str], req_token: str = "", req_cookie: str = "") -> list[dict]:
     session = await _get_aio_session()
-    sem = asyncio.Semaphore(30)
+    sem = asyncio.Semaphore(50)
     return await asyncio.gather(*(resolve_uid_one(session, sem, it, proxies_list, req_token=req_token, req_cookie=req_cookie) for it in items))
 
 

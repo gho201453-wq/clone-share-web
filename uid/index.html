@@ -819,7 +819,7 @@ footer {
 <script src="/contact-bubble.js" defer></script>
 <script>
 (() => {
-  const BATCH_SIZE = 5;
+  const BATCH_SIZE = 15;
   const _apiBases = [
     "https://clone-share-web.onrender.com",
     ...[
@@ -1003,6 +1003,16 @@ footer {
     }
   }
 
+  let renderTimer = null;
+  function scheduleRender() {
+    if (renderTimer) return;
+    renderTimer = setTimeout(() => {
+      renderTimer = null;
+      updateStats();
+      renderTable();
+    }, 280);
+  }
+
   function renderTable() {
     const visible = items.filter(it => filter === 'all' || it.status === filter);
     if (visible.length === 0) {
@@ -1112,7 +1122,7 @@ footer {
       batches.push(items.slice(i, i + BATCH_SIZE));
     }
 
-    const PARALLEL = 4;
+    const PARALLEL = 8;
     let cursor = 0;
 
     async function worker() {
@@ -1168,8 +1178,7 @@ footer {
         } catch (_) {
           batch.forEach(it => { it.status = 'fail'; });
         }
-        updateStats();
-        renderTable();
+        scheduleRender();
       }
     }
 
