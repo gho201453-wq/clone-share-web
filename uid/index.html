@@ -1003,17 +1003,37 @@ footer {
     }
   });
 
+  function extractQueryFromFullLine(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    // 1. Cookie co c_user=...
+    const mCUser = s.match(/\bc_user=(\d{5,20})\b/i);
+    if (mCUser) return mCUser[1];
+    // 2. Dinh dang full acc (uid|pass|2fa|mail|cookie|token)
+    if (s.includes('|')) {
+      const parts = s.split('|').map(p => p.trim()).filter(Boolean);
+      if (parts.length > 0 && /^\d{5,20}$/.test(parts[0])) return parts[0];
+      for (const p of parts) {
+        if (/^\d{10,20}$/.test(p)) return p;
+        if (/facebook\.com|fb\.com/i.test(p)) return p;
+      }
+      return parts[0] || s;
+    }
+    return s;
+  }
+
   async function startLookup() {
     if (running) return;
     const lines = inputList.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     if (lines.length === 0) {
-      showToast('Vui lòng nhập ít nhất 1 link hoặc username Facebook.');
+      showToast('Vui lòng nhập ít nhất 1 link, UID hoặc acc full định dạng.');
       return;
     }
 
-    items = lines.map((query, idx) => ({
+    items = lines.map((rawLine, idx) => ({
       index: idx + 1,
-      query,
+      rawLine,
+      query: extractQueryFromFullLine(rawLine),
       slug: '',
       uid: '',
       status: 'pending'
