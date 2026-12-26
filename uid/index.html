@@ -1262,7 +1262,7 @@ footer {
     }
 
     // PHA 2: Cac dong chua co UID hoac co Cookie (de lay them so Ban be that + Nam tao qua Render)
-    const needServer = items.filter(it => !it.uid || (baitList.some(b => b.cookie) && it.friends === null));
+    const needServer = items.filter(it => !it.uid || (baitList.some(b => b.cookie) && (it.friends === null || it.friends === undefined)));
     const batches = [];
     for (let i = 0; i < needServer.length; i += BATCH_SIZE) {
       batches.push(needServer.slice(i, i + BATCH_SIZE));
