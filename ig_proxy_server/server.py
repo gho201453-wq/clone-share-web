@@ -337,8 +337,12 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                         for m_sc in re.finditer(r'"profile_social_context":', txt):
                             sc_chunk = txt[m_sc.start():m_sc.start() + 1500]
                             for tm in re.finditer(r'"text":"([^"]+)"', sc_chunk):
-                                t_val = tm.group(1)
-                                mf_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:friends?|người bạn)', t_val, re.I)
+                                raw_t = tm.group(1)
+                                try:
+                                    t_val = json.loads('"' + raw_t + '"')
+                                except Exception:
+                                    t_val = raw_t
+                                mf_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:friends?|người bạn|bạn bè)', t_val, re.I)
                                 if mf_sc and info["friends"] is None:
                                     info["friends"] = mf_sc.group(1)
                                 mfol_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:followers?|người theo dõi)', t_val, re.I)
@@ -438,8 +442,12 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                     for m_sc in re.finditer(r'"profile_social_context":', txt):
                         sc_chunk = txt[m_sc.start():m_sc.start() + 1500]
                         for tm in re.finditer(r'"text":"([^"]+)"', sc_chunk):
-                            t_val = tm.group(1)
-                            mf_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:friends?|người bạn)', t_val, re.I)
+                            raw_t = tm.group(1)
+                            try:
+                                t_val = json.loads('"' + raw_t + '"')
+                            except Exception:
+                                t_val = raw_t
+                            mf_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:friends?|người bạn|bạn bè)', t_val, re.I)
                             if mf_sc and info["friends"] is None:
                                 info["friends"] = mf_sc.group(1)
                             mfol_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:followers?|người theo dõi)', t_val, re.I)
