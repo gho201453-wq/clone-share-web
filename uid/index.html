@@ -785,11 +785,12 @@ footer {
       <table>
         <thead>
           <tr style="font-size:11px;">
+            <th style="width:28px;padding:8px 4px;text-align:center;"><input type="checkbox" id="chkSelectAll" title="Chọn tất cả" style="cursor:pointer;" /></th>
             <th style="width:34px;padding:8px 5px;">#</th>
             <th style="padding:8px 6px;">UID</th>
             <th style="padding:8px 6px;">Tên</th>
             <th style="padding:8px 6px;">User</th>
-            <th style="padding:8px 6px;">Bạn bè</th>
+            <th id="thSortFriends" style="padding:8px 6px;cursor:pointer;user-select:none;" title="Bấm để sắp xếp Bạn bè nhiều nhất lên đầu">Bạn bè <span id="sortFriendsArrow">↕</span></th>
             <th style="padding:8px 6px;">Follow</th>
             <th style="padding:8px 6px;">GT</th>
             <th style="padding:8px 6px;">NN</th>
@@ -803,7 +804,7 @@ footer {
         </thead>
         <tbody id="resultsBody">
           <tr>
-            <td colspan="14" class="empty-state">Chưa có dữ liệu. Hãy dán link Facebook, UID hoặc acc full định dạng vào ô trên và bấm "Lấy UID ngay".</td>
+            <td colspan="15" class="empty-state">Chưa có dữ liệu. Hãy dán link Facebook, UID hoặc acc full định dạng vào ô trên và bấm "Lấy UID ngay".</td>
           </tr>
         </tbody>
       </table>
@@ -951,9 +952,19 @@ footer {
 
   let items = [];
   let filter = 'all';
+  let friendsSortDir = 0; // 0: mac dinh, -1: nhieu nhat -> it nhat, 1: it -> nhieu
   let running = false;
   let abortFlag = false;
   let toastTimer = null;
+
+  function parseFriendNum(v) {
+    if (v === null || v === undefined || v === '') return -1;
+    const s = String(v).trim().toUpperCase().replace(/,/g, '');
+    if (s.endsWith('K')) return parseFloat(s) * 1000;
+    if (s.endsWith('M')) return parseFloat(s) * 1000000;
+    const n = parseFloat(s.replace(/[^\d.]/g, ''));
+    return isNaN(n) ? -1 : n;
+  }
 
   function showToast(msg) {
     const t = $('toast');
@@ -1020,9 +1031,16 @@ footer {
   }
 
   function renderTable() {
-    const visible = items.filter(it => filter === 'all' || it.status === filter);
+    let visible = items.filter(it => filter === 'all' || it.status === filter);
+    if (friendsSortDir !== 0) {
+      visible = [...visible].sort((a, b) => {
+        const na = parseFriendNum(a.friends);
+        const nb = parseFriendNum(b.friends);
+        return friendsSortDir === -1 ? (nb - na) : (na - nb);
+      });
+    }
     if (visible.length === 0) {
-      resultsBody.innerHTML = '<tr><td colspan="14" class="empty-state">Không có kết quả nào trong mục này.</td></tr>';
+      resultsBody.innerHTML = '<tr><td colspan="15" class="empty-state">Không có kết quả nào trong mục này.</td></tr>';
       return;
     }
 
@@ -1053,6 +1071,7 @@ footer {
       const updTxt = it.updated_time ? `<span style="font-family:var(--font-mono);font-size:11px;">${escapeHtml(it.updated_time)}</span>` : '—';
 
       return `<tr style="font-size:12px;">
+        <td style="padding:7px 4px;text-align:center;"><input type="checkbox" class="row-chk" data-idx="${it.index}" ${it.checked ? 'checked' : ''} style="cursor:pointer;" /></td>
         <td style="font-family:var(--font-mono);color:var(--text-dim);padding:7px 5px;">${it.index}</td>
         <td style="padding:7px 6px;">${uidCell}</td>
         <td style="font-weight:600;white-space:nowrap;padding:7px 6px;max-width:155px;overflow:hidden;text-overflow:ellipsis;" title="${escapeHtml(it.name || '')}">${nameTxt}</td>
@@ -1070,6 +1089,28 @@ footer {
       </tr>`;
     }).join('');
   }
+
+  $('thSortFriends').addEventListener('click', () => {
+    friendsSortDir = friendsSortDir === -1 ? 1 : -1;
+    $('sortFriendsArrow').textContent = friendsSortDir === -1 ? '↓' : '↑';
+    renderTable();
+  });
+
+  $('chkSelectAll').addEventListener('change', (e) => {
+    const ck = Boolean(e.target.checked);
+    items.forEach(it => {
+      if (filter === 'all' || it.status === filter) it.checked = ck;
+    });
+    renderTable();
+  });
+
+  resultsBody.addEventListener('change', (e) => {
+    const chk = e.target.closest('.row-chk');
+    if (!chk) return;
+    const idx = parseInt(chk.getAttribute('data-idx'), 10);
+    const found = items.find(x => x.index === idx);
+    if (found) found.checked = Boolean(chk.checked);
+  });
 
   resultsBody.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-copy-uid]');
@@ -1222,25 +1263,25 @@ footer {
   });
 
   $('btnCopySheet').addEventListener('click', () => {
-    const okItems = items.filter(it => it.status === 'ok' && it.uid);
-    if (okItems.length === 0) return showToast('Chưa có kết quả thành công để copy.');
-    const rows = okItems.map(it => [
+    const checkedItems = items.filter(it => it.checked && it.uid);
+    let target = checkedItems.length > 0 ? checkedItems : items.filter(it => it.status === 'ok' && it.uid);
+    if (friendsSortDir !== 0) {
+      target = [...target].sort((a, b) => {
+        const na = parseFriendNum(a.friends);
+        const nb = parseFriendNum(b.friends);
+        return friendsSortDir === -1 ? (nb - na) : (na - nb);
+      });
+    }
+    if (target.length === 0) return showToast('Chưa có kết quả thành công để copy.');
+    const rows = target.map(it => [
       (it.rawLine || it.query || '').replace(/[\t\r\n]+/g, ' '),
-      it.uid || '',
       it.name || '',
-      it.username || '',
       (it.friends !== null && it.friends !== undefined && it.friends !== '') ? String(it.friends) : '',
-      (it.followers !== null && it.followers !== undefined && it.followers !== '') ? String(it.followers) : '',
       it.gender || '',
       it.locale || '',
-      it.birthday || '',
-      it.created || '',
-      it.location || '',
-      it.relationship || '',
-      it.updated_time || '',
-      it.verified ? 'Tich xanh' : ''
+      it.created || ''
     ].join('\t'));
-    navigator.clipboard.writeText(rows.join('\n')).then(() => showToast(`Đã copy ${rows.length} dòng Full Info (chia cột dán Google Sheets)!`));
+    navigator.clipboard.writeText(rows.join('\n')).then(() => showToast(`Đã copy ${rows.length} dòng (Full | Tên | Bạn bè | GT | NN | Ngày tạo)!`));
   });
 
   $('btnCopyUids').addEventListener('click', () => {
