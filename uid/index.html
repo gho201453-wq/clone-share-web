@@ -773,6 +773,7 @@ footer {
         <button class="filter-btn" data-filter="fail" type="button">Không tìm thấy (<span id="fFail">0</span>)</button>
       </div>
       <div class="export-btns">
+        <button class="tool-btn" id="btnCopySheet" type="button">📊 Copy Full Sheet</button>
         <button class="tool-btn" id="btnCopyUids" type="button">📋 Copy tất cả UID</button>
         <button class="tool-btn" id="btnCopyPairs" type="button">🔗 Copy dạng Link|UID</button>
         <button class="tool-btn" id="btnExportTxt" type="button">💾 Xuất .TXT</button>
@@ -1122,6 +1123,23 @@ footer {
   $('btnClearInput').addEventListener('click', () => {
     inputList.value = '';
     updateLineCount();
+  });
+
+  $('btnCopySheet').addEventListener('click', () => {
+    const okItems = items.filter(it => it.status === 'ok' && it.uid);
+    if (okItems.length === 0) return showToast('Chưa có kết quả thành công để copy.');
+    const rows = okItems.map(it => [
+      (it.rawLine || it.query || '').replace(/[\t\r\n]+/g, ' '),
+      it.uid || '',
+      it.name || '',
+      it.gender || '',
+      it.birthday || '',
+      it.created || '',
+      (it.friends !== null && it.friends !== undefined && it.friends !== '') ? String(it.friends) : '',
+      (it.followers !== null && it.followers !== undefined && it.followers !== '') ? String(it.followers) : '',
+      it.location || ''
+    ].join('\t'));
+    navigator.clipboard.writeText(rows.join('\n')).then(() => showToast(`Đã copy ${rows.length} dòng Full Info (chia cột dán Google Sheets)!`));
   });
 
   $('btnCopyUids').addEventListener('click', () => {
