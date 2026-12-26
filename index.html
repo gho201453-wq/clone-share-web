@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1167,22 +1167,16 @@ footer {
       <a id="dlBtn" href="#download" class="beam-btn beam-btn-lg js-dl-btn">
         <span class="shimmer"></span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-        <span id="dlBtnText">Tải trực tiếp (.EXE)</span>
+        <span id="dlBtnText">Nhập key để tải (.EXE)</span>
       </a>
-      <a href="/mail/" class="glass-btn">
-        <span class="pulse-dot"></span>
-        <span>Mở Mail Ảo @ledinhlinh.cv →</span>
-      </a>
-      <a href="/check/" class="glass-btn" style="border-color:rgba(245,158,11,0.4)">
-        <span>⚡ Check Live FB &amp; IG →</span>
+      <a href="#free-tools" class="glass-btn">
+        <span>Xem tiện ích trực tuyến →</span>
       </a>
     </div>
     <div class="hero-meta reveal">
-      <span>Phiên bản: <strong id="metaVer">Bảo mật bằng Key</strong></span>
+      <span>Giấy phép: <strong id="metaVer">Yêu cầu Key bản quyền</strong></span>
       <span>•</span>
-      <span>Định dạng: <strong id="metaSize">Portable .EXE</strong></span>
-      <span>•</span>
-      <span>Trạng thái: <strong id="metaDl" style="color:var(--emerald)">Sẵn sàng</strong></span>
+      <span>Định dạng: <strong id="metaSize">Portable .EXE (Windows)</strong></span>
     </div>
 
     <!-- Interactive Live Mock Desktop Window -->
@@ -1199,39 +1193,42 @@ footer {
         </div>
       </div>
       <div class="win-body">
-        <div class="win-rail" role="tablist">
-          <button class="rail-btn active" data-tab="fb" role="tab" aria-selected="true">
+        <div class="win-rail" role="tablist" aria-label="Minh họa các phân hệ">
+          <button class="rail-btn active" id="tab-fb" data-tab="fb" role="tab" aria-selected="true" aria-controls="panel-fb" tabindex="0">
             <span>Facebook</span><span class="rail-tag">100T</span>
           </button>
-          <button class="rail-btn" data-tab="ig" role="tab" aria-selected="false">
+          <button class="rail-btn" id="tab-ig" data-tab="ig" role="tab" aria-selected="false" aria-controls="panel-ig" tabindex="-1">
             <span>Instagram</span><span class="rail-tag">LIVE</span>
           </button>
-          <button class="rail-btn" data-tab="tools" role="tab" aria-selected="false">
+          <button class="rail-btn" id="tab-tools" data-tab="tools" role="tab" aria-selected="false" aria-controls="panel-tools" tabindex="-1">
             <span>48 Tiện ích</span><span class="rail-tag">48</span>
           </button>
-          <button class="rail-btn" data-tab="mail" role="tab" aria-selected="false">
+          <button class="rail-btn" id="tab-mail" data-tab="mail" role="tab" aria-selected="false" aria-controls="panel-mail" tabindex="-1">
             <span>Mail Ảo</span><span class="rail-tag">0.6s</span>
           </button>
         </div>
 
         <div class="win-stage">
           <!-- Tab 1: Facebook -->
-          <div class="win-panel active" id="panel-fb">
+          <div class="win-panel active" id="panel-fb" role="tabpanel" aria-labelledby="tab-fb">
             <div class="panel-head">
               <h3>Facebook Multi-Thread Core</h3>
-              <button class="toggle-pill" id="fbStatusBtn">● Đang chạy 104 luồng</button>
+              <button class="toggle-pill" id="fbStatusBtn" type="button">● Minh họa giao diện · Dữ liệu mẫu</button>
             </div>
             <div class="stat-strip">
               <div class="stat-box"><small>Luồng hoạt động</small><strong id="fbThreads">104</strong></div>
               <div class="stat-box"><small>Tốc độ xử lý</small><strong>42.8 req/s</strong></div>
               <div class="stat-box"><small>Tỷ lệ thành công</small><strong style="color:#34D399">99.4%</strong></div>
             </div>
-            <div class="terminal-log" id="fbLog">
-              <div><span class="info">[14:02:11]</span> Khởi tạo 104 worker local không chiếm RAM...</div>
-              <div><span class="ok">[14:02:12]</span> Session #018 → Đã đồng bộ Cookie &amp; Token hợp lệ (11ms)</div>
-              <div><span class="ok">[14:02:13]</span> Session #042 → Hoàn tất tác vụ nuôi &amp; tương tác tự nhiên</div>
-              <div><span class="info">[14:02:14]</span> Proxy pool tự động xoay vòng — 0 lỗi kết nối</div>
-            </div>
+            <details style="margin-top:10px;">
+              <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#94a3b8;padding:4px 0;">Xem chi tiết nhật ký mẫu</summary>
+              <div class="terminal-log" id="fbLog" style="margin-top:8px;">
+                <div><span class="info">[14:02:11]</span> Khởi tạo worker local...</div>
+                <div><span class="ok">[14:02:12]</span> Session #018 → Đã đồng bộ Cookie &amp; Token hợp lệ</div>
+                <div><span class="ok">[14:02:13]</span> Session #042 → Hoàn tất tác vụ mẫu</div>
+                <div><span class="info">[14:02:14]</span> Proxy pool tự động xoay vòng — 0 lỗi kết nối</div>
+              </div>
+            </details>
           </div>
 
           <!-- Tab 2: Instagram -->
@@ -1362,15 +1359,18 @@ footer {
         </div>
       </article>
 
-      <!-- Bộ 16 Công Cụ Miễn Phí -->
+      <!-- Danh mục 23 tiện ích và tài liệu trực tuyến (P1-05, P1-10, P1-12) -->
       <article class="bento-card col-12 reveal" id="free-tools">
         <div class="section-label">ONLINE UTILITY HUB</div>
-        <h3>Bộ 16 Công Cụ Miễn Phí</h3>
-        <p style="margin-bottom:14px">Chạy trực tiếp trên trình duyệt — tốc độ tức thì, không cần cài đặt, không lưu trữ dữ liệu người dùng.</p>
-        <form action="/uid/" method="get" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;padding:10px 12px;background:var(--bg-elev);border:1px solid rgba(245,158,11,0.32);border-radius:14px;align-items:center;">
-          <span style="font-weight:800;font-size:13px;color:var(--accent-3);white-space:nowrap;">🆔 Lấy UID Nhanh:</span>
-          <input type="text" name="q" required placeholder="Dán link Facebook hoặc username (vd: https://facebook.com/ledinhbie)..." style="flex:1;min-width:220px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-family:var(--font-mono);font-size:13px;outline:none;" />
-          <button type="submit" style="border:none;background:linear-gradient(135deg,var(--accent-3),var(--accent),var(--accent-2));color:#0B0A0F;font-family:inherit;font-weight:800;font-size:13px;padding:9px 16px;border-radius:10px;cursor:pointer;white-space:nowrap;">⚡ Lấy UID ngay</button>
+        <h3 id="freeToolsHeading">23 tiện ích và tài liệu trực tuyến</h3>
+        <p style="margin-bottom:14px">Chạy trực tiếp trên trình duyệt — không cần cài đặt. Mỗi tiện ích có cách xử lý dữ liệu riêng (chạy cục bộ trên máy bạn hoặc qua API máy chủ tùy tính năng; chi tiết xem tại từng trang và mục Điều khoản).</p>
+        <form action="/uid/" method="get" class="quick-uid-form" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;padding:12px 14px;background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;">
+          <label for="quickUidInput" style="font-weight:700;font-size:13.5px;color:var(--text);">Lấy UID Facebook nhanh</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <input id="quickUidInput" type="text" name="q" required aria-describedby="quickUidHint" placeholder="Dán link Facebook hoặc username..." style="flex:1 1 240px;width:100%;min-width:0;background:var(--surface);color:var(--text);border:1px solid var(--border-strong);border-radius:10px;padding:10px 12px;font-family:var(--font-mono);font-size:14px;outline:none;" />
+            <button type="submit" class="btn-primary" style="min-height:44px;padding:0 18px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;">Lấy UID ngay</button>
+          </div>
+          <span id="quickUidHint" style="font-size:12px;color:var(--text-muted);">Ví dụ: https://facebook.com/ledinhbie hoặc zuck</span>
         </form>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
           <a href="/mail/" style="text-decoration:none;color:inherit;background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:block;transition:border-color .2s,transform .2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
@@ -1472,17 +1472,15 @@ footer {
       <article class="bento-card col-12 reveal" id="download">
         <div class="dock-grid">
           <div>
-            <div class="section-label">TẢI XUỐNG TRỰC TIẾP</div>
-            <h3>Sẵn sàng chạy trên Windows</h3>
-            <p style="margin-bottom:18px">Nhấn nút bên dưới để tải thẳng tệp <strong>.EXE</strong> bản mới nhất về máy tính mà không qua trang trung gian.</p>
+            <div class="section-label">BẢN WINDOWS (.EXE)</div>
+            <h3>Ứng dụng CLONE SHARE cho Windows</h3>
+            <p style="margin-bottom:18px">Cần có <strong>Key bản quyền</strong> hợp lệ để xác thực và tải tệp <strong>Portable .EXE</strong> về máy tính.</p>
             <a href="#download" class="beam-btn beam-btn-lg js-dl-btn" style="width:100%">
               <span class="shimmer"></span>
-              <span class="js-dl-label">Tải trực tiếp (.EXE)</span>
+              <span class="js-dl-label">Nhập key để tải (.EXE)</span>
             </a>
             <div class="contact-row">
-              <a href="https://zalo.me/" target="_blank" rel="noopener noreferrer" class="contact-btn">Zalo Hỗ Trợ</a>
-              <a href="https://t.me/Phobo889222" target="_blank" rel="noopener noreferrer" class="contact-btn">Telegram</a>
-              <a href="https://facebook.com/" target="_blank" rel="noopener noreferrer" class="contact-btn">Facebook</a>
+              <a href="https://t.me/Phobo889222" target="_blank" rel="noopener noreferrer" class="contact-btn">Hỗ trợ qua Telegram (@Phobo889222)</a>
             </div>
           </div>
 
@@ -1545,8 +1543,7 @@ footer {
     <div class="key-modal-links">
       <span>Chưa có Key bản quyền?</span>
       <span style="display:inline-flex;gap:12px">
-        <a href="https://zalo.me/" target="_blank" rel="noopener noreferrer">Nhận qua Zalo</a>
-        <a href="https://t.me/Phobo889222" target="_blank" rel="noopener noreferrer">Telegram</a>
+        <a href="https://t.me/Phobo889222" target="_blank" rel="noopener noreferrer">Liên hệ Telegram (@Phobo889222)</a>
       </span>
     </div>
   </div>
@@ -1610,19 +1607,49 @@ footer {
   }
   drawStars();
 
-  // Interactive Mock Desktop Window Tabs
-  const railBtns = document.querySelectorAll('.rail-btn');
+  // Interactive Mock Desktop Window Tabs (P1-09: roving tabindex + Arrow/Home/End)
+  const railBtns = Array.from(document.querySelectorAll('.rail-btn'));
   const panels = document.querySelectorAll('.win-panel');
-  railBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      railBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
-      panels.forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      btn.setAttribute('aria-selected', 'true');
-      const target = document.getElementById('panel-' + btn.dataset.tab);
-      if (target) target.classList.add('active');
+  function activateTab(btn, moveFocus) {
+    railBtns.forEach(b => {
+      const isAct = b === btn;
+      b.classList.toggle('active', isAct);
+      b.setAttribute('aria-selected', String(isAct));
+      b.setAttribute('tabindex', isAct ? '0' : '-1');
+    });
+    panels.forEach(p => p.classList.remove('active'));
+    const target = document.getElementById('panel-' + btn.dataset.tab);
+    if (target) target.classList.add('active');
+    if (moveFocus) btn.focus();
+  }
+  railBtns.forEach((btn, idx) => {
+    btn.addEventListener('click', () => activateTab(btn, false));
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        activateTab(railBtns[(idx + 1) % railBtns.length], true);
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        activateTab(railBtns[(idx - 1 + railBtns.length) % railBtns.length], true);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        activateTab(railBtns[0], true);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        activateTab(railBtns[railBtns.length - 1], true);
+      }
     });
   });
+
+  // P1-05: Keep #freeToolsHeading count strictly in sync with actual unique catalog links
+  const freeToolsEl = document.getElementById('free-tools');
+  const freeToolsHeading = document.getElementById('freeToolsHeading');
+  if (freeToolsEl && freeToolsHeading) {
+    const uniqueLinks = new Set(Array.from(freeToolsEl.querySelectorAll('a[href^="/"]')).map(a => a.getAttribute('href')));
+    if (uniqueLinks.size > 0) {
+      freeToolsHeading.textContent = `${uniqueLinks.size} tiện ích và tài liệu trực tuyến`;
+    }
+  }
 
   // Mock Live Toggle Controls
   let fbRunning = true;

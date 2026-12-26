@@ -89,12 +89,19 @@ h1, h2, .brand {
   letter-spacing: -0.025em !important;
 }
 
-.grad-text, h1 span {
+.grad-text, h1 span, h1 .accent, h1 .highlight {
   background: none !important;
   -webkit-background-clip: initial !important;
   background-clip: initial !important;
+  -webkit-text-fill-color: currentColor !important;
   color: var(--accent) !important;
   animation: none !important;
+}
+@media (forced-colors: active) {
+  .grad-text, h1 span, h1 .accent, h1 .highlight {
+    color: CanvasText !important;
+    -webkit-text-fill-color: CanvasText !important;
+  }
 }
 
 /* Generous Whitespace */
@@ -187,6 +194,8 @@ nav, header, .navbar, .topbar, .card, .panel, .pane, .beam-card,
 .nav-link, .nav-drop-btn, .chip {
   border-radius: 999px !important;
   border: 1px solid transparent !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
   transition: background 0.15s ease, color 0.15s ease !important;
 }
 .nav-link:hover, .nav-drop-btn:hover, .chip:hover {
@@ -260,12 +269,15 @@ textarea:focus, input:focus, select:focus {
   outline: none !important;
 }
 
-/* Dropdown & Contact Bar */
-.nav-drop-menu, .dropdown-menu {
+/* Dropdown & Contact Bar (P1-04: scrollable within viewport) */
+.nav-drop-menu, .dropdown-menu, .util-menu {
   background: var(--surface) !important;
   border: 1px solid var(--border) !important;
   border-radius: 14px !important;
   box-shadow: var(--shadow-hover) !important;
+  max-height: calc(100dvh - 88px) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
 }
 
 /* Keep Mock Desktop Showcase crisp dark macOS Pro window on Light canvas (Stripe/Apple style) */
