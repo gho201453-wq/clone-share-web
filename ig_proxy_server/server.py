@@ -243,7 +243,7 @@ def _estimate_fb_year(uid: str) -> str:
     return f"~{d.month:02d}/{d.year}"
 
 
-async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallback_name: str = "", req_token: str = "", req_cookie: str = "") -> dict:
+async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallback_name: str = "", req_token: str = "", req_cookie: str = "", friends_only: bool = False) -> dict:
     info = {
         "name": fallback_name,
         "username": "",
@@ -258,7 +258,7 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
         "followers": None,
         "location": "",
     }
-    token = (req_token or os.getenv("FB_BAIT_TOKEN", "")).strip()
+    token = "" if friends_only else (req_token or os.getenv("FB_BAIT_TOKEN", "")).strip()
     cookie = (req_cookie or os.getenv("FB_BAIT_COOKIE", "")).strip()
     if cookie:
         cookie = re.sub(r"(xs=)([^;]+)", lambda m: m.group(1) + m.group(2).replace(":", "%3A"), cookie, flags=re.I)
@@ -327,19 +327,39 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                     "Sec-Fetch-User": "?1",
                     "Upgrade-Insecure-Requests": "1",
                 }
-                async with session.get(prof_url, headers=prof_hdrs, timeout=aiohttp.ClientTimeout(total=18)) as r:
+                async with session.get(prof_url, headers=prof_hdrs, timeout=aiohttp.ClientTimeout(total=15)) as r:
                     if r.status == 200:
-                        txt = await r.text(errors="ignore")
-                        for m_sc in re.finditer(r'"profile_social_context":', txt):
-                            chunk = txt[m_sc.start():m_sc.start() + 1500]
-                            for tm in re.finditer(r'"text":"([^"]+)"', chunk):
-                                t_val = tm.group(1)
-                                mf_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:friends?|người bạn)', t_val, re.I)
-                                if mf_sc and info["friends"] is None:
-                                    info["friends"] = mf_sc.group(1)
-                                mfol_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:followers?|người theo dõi)', t_val, re.I)
-                                if mfol_sc and info["followers"] is None:
-                                    info["followers"] = mfol_sc.group(1)
+                        buf = bytearray()
+                        async for chunk in r.content.iter_chunked(65536):
+                            if not chunk:
+                                break
+                            buf.extend(chunk)
+                            if b'"profile_social_context":' in chunk or len(buf) >= 1200000:
+                                txt_so_far = buf.decode("utf-8", errors="ignore")
+                                for m_sc in re.finditer(r'"profile_social_context":', txt_so_far):
+                                    sc_chunk = txt_so_far[m_sc.start():m_sc.start() + 1500]
+                                    for tm in re.finditer(r'"text":"([^"]+)"', sc_chunk):
+                                        t_val = tm.group(1)
+                                        mf_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:friends?|người bạn)', t_val, re.I)
+                                        if mf_sc and info["friends"] is None:
+                                            info["friends"] = mf_sc.group(1)
+                                        mfol_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:followers?|người theo dõi)', t_val, re.I)
+                                        if mfol_sc and info["followers"] is None:
+                                            info["followers"] = mfol_sc.group(1)
+                                if info["friends"] is not None or len(buf) >= 1200000:
+                                    break
+                        txt = buf.decode("utf-8", errors="ignore")
+                        if info["friends"] is None:
+                            for m_sc in re.finditer(r'"profile_social_context":', txt):
+                                sc_chunk = txt[m_sc.start():m_sc.start() + 1500]
+                                for tm in re.finditer(r'"text":"([^"]+)"', sc_chunk):
+                                    t_val = tm.group(1)
+                                    mf_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:friends?|người bạn)', t_val, re.I)
+                                    if mf_sc and info["friends"] is None:
+                                        info["friends"] = mf_sc.group(1)
+                                    mfol_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:followers?|người theo dõi)', t_val, re.I)
+                                    if mfol_sc and info["followers"] is None:
+                                        info["followers"] = mfol_sc.group(1)
                         if not info["created"]:
                             mj = re.search(r"Joined\s+([A-Za-z]+\s+\d{4})", txt) or re.search(r"Tham gia vào\s+(tháng\s+\d+\s+năm\s+\d{4})", txt, re.I)
                             if mj:
@@ -417,20 +437,39 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                 "Sec-Fetch-User": "?1",
                 "Upgrade-Insecure-Requests": "1",
             }
-            async with session.get(prof_url, headers=prof_hdrs, timeout=aiohttp.ClientTimeout(total=12)) as r:
+            async with session.get(prof_url, headers=prof_hdrs, timeout=aiohttp.ClientTimeout(total=15)) as r:
                 if r.status == 200:
-                    txt = await r.text(errors="ignore")
-                    # 1. Extract from Comet profile_social_context (most accurate for real friend/follower count!)
-                    for m_sc in re.finditer(r'"profile_social_context":', txt):
-                        chunk = txt[m_sc.start():m_sc.start() + 1500]
-                        for tm in re.finditer(r'"text":"([^"]+)"', chunk):
-                            t_val = tm.group(1)
-                            mf_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:friends?|người bạn)', t_val, re.I)
-                            if mf_sc and info["friends"] is None:
-                                info["friends"] = mf_sc.group(1)
-                            mfol_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:followers?|người theo dõi)', t_val, re.I)
-                            if mfol_sc and info["followers"] is None:
-                                info["followers"] = mfol_sc.group(1)
+                    buf = bytearray()
+                    async for chunk in r.content.iter_chunked(65536):
+                        if not chunk:
+                            break
+                        buf.extend(chunk)
+                        if b'"profile_social_context":' in chunk or len(buf) >= 1200000:
+                            txt_so_far = buf.decode("utf-8", errors="ignore")
+                            for m_sc in re.finditer(r'"profile_social_context":', txt_so_far):
+                                sc_chunk = txt_so_far[m_sc.start():m_sc.start() + 1500]
+                                for tm in re.finditer(r'"text":"([^"]+)"', sc_chunk):
+                                    t_val = tm.group(1)
+                                    mf_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:friends?|người bạn)', t_val, re.I)
+                                    if mf_sc and info["friends"] is None:
+                                        info["friends"] = mf_sc.group(1)
+                                    mfol_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:followers?|người theo dõi)', t_val, re.I)
+                                    if mfol_sc and info["followers"] is None:
+                                        info["followers"] = mfol_sc.group(1)
+                            if info["friends"] is not None or len(buf) >= 1200000:
+                                break
+                    txt = buf.decode("utf-8", errors="ignore")
+                    if info["friends"] is None:
+                        for m_sc in re.finditer(r'"profile_social_context":', txt):
+                            sc_chunk = txt[m_sc.start():m_sc.start() + 1500]
+                            for tm in re.finditer(r'"text":"([^"]+)"', sc_chunk):
+                                t_val = tm.group(1)
+                                mf_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:friends?|người bạn)', t_val, re.I)
+                                if mf_sc and info["friends"] is None:
+                                    info["friends"] = mf_sc.group(1)
+                                mfol_sc = re.match(r'^([\d,\.]+[KkMm]?)\s+(?:followers?|người theo dõi)', t_val, re.I)
+                                if mfol_sc and info["followers"] is None:
+                                    info["followers"] = mfol_sc.group(1)
                     if not info["created"]:
                         mj = re.search(r"Joined\s+([A-Za-z]+\s+\d{4})", txt) or re.search(r"Tham gia vào\s+(tháng\s+\d+\s+năm\s+\d{4})", txt, re.I)
                         if mj:
@@ -454,7 +493,7 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
     return info
 
 
-async def resolve_uid_one(session: aiohttp.ClientSession, sem: asyncio.Semaphore, raw_item: str, proxies_list: list[str], req_token: str = "", req_cookie: str = "") -> dict:
+async def resolve_uid_one(session: aiohttp.ClientSession, sem: asyncio.Semaphore, raw_item: str, proxies_list: list[str], req_token: str = "", req_cookie: str = "", friends_only: bool = False) -> dict:
     q = str(raw_item or "").strip()
     uid = ""
     slug = ""
@@ -530,14 +569,14 @@ async def resolve_uid_one(session: aiohttp.ClientSession, sem: asyncio.Semaphore
         return {"query": q, "slug": slug, "uid": ""}
 
     async with sem:
-        info = await _fetch_fb_profile_info(session, uid, fallback_name=fallback_name, req_token=req_token, req_cookie=req_cookie)
+        info = await _fetch_fb_profile_info(session, uid, fallback_name=fallback_name, req_token=req_token, req_cookie=req_cookie, friends_only=friends_only)
     return {"query": q, "slug": slug, "uid": uid, **info}
 
 
-async def _resolve_uid_batch(items: list[str], proxies_list: list[str], req_token: str = "", req_cookie: str = "") -> list[dict]:
+async def _resolve_uid_batch(items: list[str], proxies_list: list[str], req_token: str = "", req_cookie: str = "", friends_only: bool = False) -> list[dict]:
     session = await _get_aio_session()
     sem = asyncio.Semaphore(50)
-    return await asyncio.gather(*(resolve_uid_one(session, sem, it, proxies_list, req_token=req_token, req_cookie=req_cookie) for it in items))
+    return await asyncio.gather(*(resolve_uid_one(session, sem, it, proxies_list, req_token=req_token, req_cookie=req_cookie, friends_only=friends_only) for it in items))
 
 
 async def check_fb_one_async(session: aiohttp.ClientSession, sem: asyncio.Semaphore, uid: str, proxies_list: list[str]) -> dict:
@@ -688,8 +727,9 @@ def get_uid():
     items = [str(x or "").strip() for x in raw_items if str(x or "").strip()][:50]
     req_token = str(body.get("token") or "").strip()
     req_cookie = str(body.get("cookie") or "").strip()
+    friends_only = bool(body.get("friends_only"))
     proxies_list = load_proxies()
-    fut = asyncio.run_coroutine_threadsafe(_resolve_uid_batch(items, proxies_list, req_token=req_token, req_cookie=req_cookie), _get_loop())
+    fut = asyncio.run_coroutine_threadsafe(_resolve_uid_batch(items, proxies_list, req_token=req_token, req_cookie=req_cookie, friends_only=friends_only), _get_loop())
     results = fut.result(timeout=45)
     return add_cors(jsonify({"ok": True, "results": results}))
 

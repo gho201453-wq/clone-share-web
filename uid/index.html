@@ -820,7 +820,7 @@ footer {
 <script src="/contact-bubble.js" defer></script>
 <script>
 (() => {
-  const BATCH_SIZE = 5;
+  const BATCH_SIZE = 3;
   const RENDER_API = "https://clone-share-web.onrender.com";
 
   // Tu dong danh thuc server Render ngay khi mo trang de bam lan 1 la co full thong tin luon!
@@ -1266,14 +1266,19 @@ footer {
         const batch = batches[myIdx];
         const bait = baitList.length > 0 ? baitList[myIdx % baitList.length] : { token: '', cookie: '' };
         try {
+          const allHaveName = batch.every(b => Boolean(b.uid && b.name));
           const payload = { items: batch.map(b => b.query) };
-          if (bait.token) payload.token = bait.token;
+          if (allHaveName) {
+            payload.friends_only = true;
+          } else if (bait.token) {
+            payload.token = bait.token;
+          }
           if (bait.cookie) payload.cookie = bait.cookie;
           const data = await apiFetch('/api/get-uid', {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain' },
             body: JSON.stringify(payload)
-          }, Boolean(bait.cookie || bait.token));
+          });
           const results = Array.isArray(data && data.results) ? data.results : [];
           await Promise.all(batch.map(async (it, idx) => {
             const r = results[idx];
