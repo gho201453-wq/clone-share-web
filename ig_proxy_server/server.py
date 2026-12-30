@@ -444,7 +444,7 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                             idx = txt.find(needle, pos)
                             if idx == -1:
                                 break
-                            win = txt[max(0, idx - 120):idx + 180]
+                            win = txt[max(0, idx - 120):idx + 220]
                             mn = re.search(r'"name":"([^"]+)"', win)
                             if mn:
                                 try:
@@ -453,6 +453,36 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                                     info["name"] = mn.group(1)
                                 break
                             pos = idx + len(needle)
+                    if not info["gender"]:
+                        idx_g = txt.find(f'"id":"{uid}"')
+                        if idx_g != -1:
+                            g_win = txt[max(0, idx_g - 200):idx_g + 400]
+                            mg = re.search(r'"gender"\s*:\s*"(MALE|FEMALE)"', g_win, re.I)
+                            if mg:
+                                info["gender"] = "Nam" if mg.group(1).upper() == "MALE" else "Nữ"
+                    if not info["location"]:
+                        for loc_key in ('"current_city":{"id":', '"hometown":{"id":'):
+                            idx_c = txt.find(loc_key)
+                            if idx_c != -1:
+                                mc = re.search(r'"name":"([^"]+)"', txt[idx_c:idx_c + 250])
+                                if mc:
+                                    try:
+                                        info["location"] = json.loads('"' + mc.group(1) + '"')
+                                    except Exception:
+                                        info["location"] = mc.group(1)
+                                    break
+                    if not info["relationship"]:
+                        for rel_key, rel_label in (
+                            ('"Single"', "Single"),
+                            ('"Married"', "Married"),
+                            ('"In a relationship"', "In a relationship"),
+                            ('"Engaged"', "Engaged"),
+                            ('"\\u0110\\u1ed9c th\\u00e2n"', "Độc thân"),
+                            ('"\\u0110\\u00e3 k\\u1ebft h\\u00f4n"', "Đã kết hôn"),
+                        ):
+                            if rel_key in txt:
+                                info["relationship"] = rel_label
+                                break
                     pos = 0
                     while True:
                         idx = txt.find('"profile_social_context":', pos)
