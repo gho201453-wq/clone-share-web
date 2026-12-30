@@ -262,8 +262,20 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
     cookie = (req_cookie or os.getenv("FB_BAIT_COOKIE", "")).strip()
     if cookie:
         cookie = re.sub(r"(xs=)([^;]+)", lambda m: m.group(1) + m.group(2).replace(":", "%3A"), cookie, flags=re.I)
-        if "locale=" not in cookie.lower():
-            cookie = cookie.rstrip("; ") + "; locale=en_US"
+        # Loai bo cac cap cookie chua ky tu JSON dac biet (vd: alsfid={"id":...}) gay loi header
+        clean_parts = []
+        for _p in cookie.split(";"):
+            _p = _p.strip()
+            if not _p or "=" not in _p:
+                continue
+            _k, _v = _p.split("=", 1)
+            if _k.strip().lower() == "locale":
+                continue
+            if "{" in _v or '"' in _v:
+                continue
+            clean_parts.append(f"{_k.strip()}={_v.strip()}")
+        clean_parts.append("locale=en_US")
+        cookie = "; ".join(clean_parts)
     if not uid or not uid.isdigit():
         return info
     hdrs = {
