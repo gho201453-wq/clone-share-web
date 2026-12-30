@@ -780,6 +780,7 @@ footer {
           <span style="color:var(--text-dim);">–</span>
           <input id="frMax" type="number" min="0" placeholder="Đến" style="width:68px;padding:4px 6px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:var(--font-mono);font-size:12px;outline:none;" />
           <button class="tool-btn" id="btnSelectFrRange" type="button" style="padding:4px 9px;font-size:11.5px;">✓ Chọn khoảng</button>
+          <button class="tool-btn" id="btnClearFrRange" type="button" style="padding:4px 8px;font-size:11.5px;display:none;" title="Hiện lại tất cả">✕ Bỏ lọc</button>
         </div>
         <button class="tool-btn" id="btnCopyFrYear" type="button" title="Copy dạng: Full định dạng | Số bạn bè | Năm tạo (dán thẳng 3 cột Google Sheet)">📋 Copy Full|BB|Tạo</button>
         <button class="tool-btn" id="btnCopySheet" type="button">Copy Full</button>
@@ -1081,8 +1082,16 @@ footer {
     }, 280);
   }
 
+  let frRangeFilter = null;
+
   function renderTable() {
     let visible = items.filter(it => filter === 'all' || it.status === filter);
+    if (frRangeFilter) {
+      visible = visible.filter(it => {
+        const n = parseFriendNum(it.friends);
+        return it.status === 'ok' && n >= 0 && n >= frRangeFilter.min && n <= frRangeFilter.max;
+      });
+    }
     if (sortCol && sortDir !== 0) {
       visible = [...visible].sort((a, b) => {
         const na = parseFriendNum(a[sortCol]);
@@ -1398,25 +1407,49 @@ footer {
     const rawMax = $('frMax').value.trim();
     const minVal = rawMin === '' ? 0 : Number(rawMin);
     const maxVal = rawMax === '' ? Infinity : Number(rawMax);
+    frRangeFilter = { min: minVal, max: maxVal };
     let matched = 0;
     items.forEach(it => {
-      const n = parseNum(it.friends);
+      const n = parseFriendNum(it.friends);
       const ok = it.status === 'ok' && n >= 0 && n >= minVal && n <= maxVal;
       it.checked = ok;
       if (ok) matched++;
     });
+    $('btnClearFrRange').style.display = 'inline-flex';
     renderTable();
     const labelMax = rawMax === '' ? '∞' : maxVal;
-    showToast(`Đã chọn ${matched} acc có bạn bè từ ${minVal} đến ${labelMax}!`);
+    showToast(`Đang lọc & chọn ${matched} acc có bạn bè từ ${minVal} đến ${labelMax}!`);
+  });
+
+  $('btnClearFrRange').addEventListener('click', () => {
+    frRangeFilter = null;
+    $('frMin').value = '';
+    $('frMax').value = '';
+    $('btnClearFrRange').style.display = 'none';
+    items.forEach(it => { it.checked = false; });
+    renderTable();
+    showToast('Đã bỏ lọc khoảng bạn bè — hiện lại tất cả.');
   });
 
   $('btnCopyFrYear').addEventListener('click', () => {
-    const list = getVisibleSortedList();
-    const checked = list.filter(it => it.checked && it.status === 'ok' && it.uid);
-    const target = checked.length > 0 ? checked : list.filter(it => it.status === 'ok' && it.uid);
+    const checkedItems = items.filter(it => it.checked && it.uid);
+    let target = checkedItems.length > 0 ? checkedItems : items.filter(it => it.status === 'ok' && it.uid);
+    if (frRangeFilter && checkedItems.length === 0) {
+      target = target.filter(it => {
+        const n = parseFriendNum(it.friends);
+        return n >= 0 && n >= frRangeFilter.min && n <= frRangeFilter.max;
+      });
+    }
+    if (sortCol && sortDir !== 0) {
+      target = [...target].sort((a, b) => {
+        const na = parseFriendNum(a[sortCol]);
+        const nb = parseFriendNum(b[sortCol]);
+        return sortDir === -1 ? (nb - na) : (na - nb);
+      });
+    }
     if (target.length === 0) return showToast('Chưa có dữ liệu thành công để copy.');
     const rows = target.map(it => [
-      it.rawLine || it.query || it.uid || '',
+      (it.rawLine || it.query || it.uid || '').replace(/[\t\r\n]+/g, ' '),
       (it.friends !== null && it.friends !== undefined && it.friends !== '') ? String(it.friends) : '',
       it.created || ''
     ].join('\t'));
