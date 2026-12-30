@@ -76,10 +76,17 @@
 
 body {
   background: var(--bg) !important;
-  background-image: none !important;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(0, 113, 227, 0.06), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 85% 0%, rgba(99, 102, 241, 0.05), transparent 55%) !important;
   color: var(--text) !important;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", "Inter", "Segoe UI", system-ui, sans-serif !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Plus Jakarta Sans", "Inter", "Segoe UI", system-ui, sans-serif !important;
   -webkit-font-smoothing: antialiased;
+}
+[data-theme="dark"] body {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(41, 151, 255, 0.10), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 85% 0%, rgba(129, 140, 248, 0.08), transparent 55%) !important;
 }
 
 /* Executive Apple / Stripe typography */
@@ -191,21 +198,97 @@ nav, header, .navbar, .topbar, .card, .panel, .pane, .beam-card,
   transform: scale(0.98) !important;
 }
 
+/* =========================================================
+   macOS Sonoma / Sequoia Floating Frosted-Glass Tab Bar
+   ========================================================= */
+.nav-wrap {
+  position: sticky !important;
+  top: 12px !important;
+  z-index: 80 !important;
+  padding: 0 16px !important;
+}
+
+nav.navbar, .navbar, .topbar {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.75) !important;
+  border-radius: 999px !important;
+  padding: 6px 12px 6px 14px !important;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 8px 32px rgba(15, 23, 42, 0.07),
+    0 2px 6px rgba(15, 23, 42, 0.04) !important;
+  backdrop-filter: saturate(200%) blur(24px) !important;
+  -webkit-backdrop-filter: saturate(200%) blur(24px) !important;
+}
+
+[data-theme="dark"] nav.navbar, [data-theme="dark"] .navbar, [data-theme="dark"] .topbar {
+  background: rgba(22, 26, 36, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.08) inset,
+    0 12px 36px rgba(0, 0, 0, 0.42) !important;
+}
+
+.nav-links {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  padding: 4px !important;
+  border-radius: 999px !important;
+  background: rgba(15, 23, 42, 0.045) !important;
+  border: 1px solid rgba(15, 23, 42, 0.05) !important;
+}
+[data-theme="dark"] .nav-links {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+
 .nav-link, .nav-drop-btn, .chip {
   border-radius: 999px !important;
   border: 1px solid transparent !important;
+  padding: 6px 13px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
   text-decoration: none !important;
   white-space: nowrap !important;
-  transition: background 0.15s ease, color 0.15s ease !important;
+  color: var(--text-secondary) !important;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 .nav-link:hover, .nav-drop-btn:hover, .chip:hover {
-  background: var(--surface-hover) !important;
+  background: rgba(255, 255, 255, 0.65) !important;
   color: var(--text) !important;
 }
+[data-theme="dark"] .nav-link:hover, [data-theme="dark"] .nav-drop-btn:hover {
+  background: rgba(255, 255, 255, 0.10) !important;
+  color: #ffffff !important;
+}
 .nav-link.active, .mode-tab.active, .note-tab.active {
-  background: var(--accent-soft) !important;
-  border-color: transparent !important;
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.06) !important;
   color: var(--accent) !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+}
+[data-theme="dark"] .nav-link.active, [data-theme="dark"] .mode-tab.active, [data-theme="dark"] .note-tab.active {
+  background: rgba(41, 151, 255, 0.20) !important;
+  border-color: rgba(41, 151, 255, 0.35) !important;
+  color: #60a5fa !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.32) !important;
+}
+
+.nav-drop-menu {
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: saturate(200%) blur(24px) !important;
+  -webkit-backdrop-filter: saturate(200%) blur(24px) !important;
+  border: 1px solid rgba(15, 23, 42, 0.09) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.14) !important;
+  padding: 6px !important;
+}
+[data-theme="dark"] .nav-drop-menu {
+  background: rgba(22, 26, 36, 0.90) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5) !important;
 }
 
 /* Primary CTA: Apple Royal Blue */
