@@ -330,6 +330,8 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
                 async with session.get(prof_url, headers=prof_hdrs, timeout=aiohttp.ClientTimeout(total=18)) as r:
                     if r.status == 200:
                         txt = await r.text(errors="ignore")
+                        if '"USER_ID":"0"' in txt or '"ACTOR_ID":"0"' in txt:
+                            info["cookie_dead"] = True
                         if not info["username"]:
                             u_path = str(r.url.path or "").strip("/")
                             if u_path and u_path != "profile.php" and "/" not in u_path and not u_path.isdigit():
@@ -429,6 +431,8 @@ async def _fetch_fb_profile_info(session: aiohttp.ClientSession, uid: str, fallb
             async with session.get(prof_url, headers=prof_hdrs, timeout=aiohttp.ClientTimeout(total=18)) as r:
                 if r.status == 200:
                     txt = await r.text(errors="ignore")
+                    if '"USER_ID":"0"' in txt or '"ACTOR_ID":"0"' in txt:
+                        info["cookie_dead"] = True
                     if not info["username"]:
                         u_path = str(r.url.path or "").strip("/")
                         if u_path and u_path != "profile.php" and "/" not in u_path and not u_path.isdigit():

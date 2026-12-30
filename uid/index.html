@@ -672,6 +672,7 @@ footer {
       <a class="nav-link" href="/check/">Check FB/IG</a>
       <a class="nav-link" href="/check-bm/">Check BM</a>
       <a class="nav-link active" href="/uid/">Get UID</a>
+      <a class="nav-link" href="/info/">Full Info</a>
       <a class="nav-link" href="/2fa/">2FA</a>
       <a class="nav-link" href="/note/">Notepad</a>
       <div class="nav-dropdown" id="toolsDropdown">
@@ -718,12 +719,9 @@ footer {
 
       <textarea id="inputList" class="input-area" spellcheck="false" placeholder="Mỗi dòng 1 link hoặc username Facebook:&#10;https://facebook.com/ledinhbie&#10;fb.com/zuck&#10;ledinhbie"></textarea>
 
-      <div style="margin-top:12px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
-          <label for="baitAccInput" style="font-size:12.5px;font-weight:700;color:var(--text-muted);">🔑 Acc mồi (tùy chọn — chỉ lấy UID thì để trống; dán định dạng <code>UID|Pass|Cookie|Token|...</code> sẽ tự tách Cookie &amp; Token)</label>
-          <span id="baitStatus" style="font-size:12px;font-family:var(--font-mono);color:var(--text-dim);">Chưa nhập acc mồi</span>
-        </div>
-        <input id="baitAccInput" type="text" spellcheck="false" placeholder="Dán nguyên dòng acc (UID|Pass|c_user=...;xs=...|EAAAAU...|mail) hoặc Token / Cookie..." style="width:100%;padding:10px 13px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--bg-elev);color:var(--text);font-family:var(--font-mono);font-size:12.5px;outline:none;" />
+      <div style="display:none;">
+        <span id="baitStatus"></span>
+        <input id="baitAccInput" type="text" value="" />
       </div>
 
       <div class="action-bar">
