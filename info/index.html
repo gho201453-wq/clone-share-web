@@ -874,6 +874,7 @@ footer {
         <button class="tool-btn" id="btnCopySheet" type="button">Copy Full</button>
         <button class="tool-btn" id="btnCopyUids" type="button">📋 Copy tất cả UID</button>
         <button class="tool-btn" id="btnCopyPairs" type="button">🔗 Copy dạng Link|UID</button>
+        <button class="tool-btn" id="btnExportCsv" type="button" title="Xuất file Excel .CSV chuẩn UTF-8 không lỗi font">📊 Xuất .CSV</button>
         <button class="tool-btn" id="btnExportTxt" type="button">💾 Xuất .TXT</button>
         <button class="tool-btn danger" id="btnResetAll" type="button">🗑 Xóa</button>
       </div>
@@ -922,6 +923,7 @@ footer {
 </div>
 <div class="toast" id="toast"></div>
 <script src="/contact-bubble.js" defer></script>
+<script src="/cmdk.js" defer></script>
 <script>
 (() => {
   const BATCH_SIZE = 5;
@@ -1581,6 +1583,26 @@ footer {
     const pairs = items.filter(it => it.status === 'ok' && it.uid).map(it => `${it.query}|${it.uid}`);
     if (pairs.length === 0) return showToast('Chưa có kết quả thành công để copy.');
     navigator.clipboard.writeText(pairs.join('\n')).then(() => showToast(`Đã copy ${pairs.length} dòng Link|UID!`));
+  });
+
+  $('btnExportCsv').addEventListener('click', () => {
+    const checkedItems = items.filter(it => it.checked && it.uid);
+    let target = checkedItems.length > 0 ? checkedItems : items.filter(it => it.status === 'ok' && it.uid);
+    if (target.length === 0) return showToast('Chưa có dữ liệu thành công để xuất CSV.');
+    const escCsv = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const header = ['STT', 'Full Dinh Dang', 'UID', 'Ten', 'Username', 'Ban be', 'Follow', 'Gioi tinh', 'Ngon ngu', 'Ngay sinh', 'Nam tao', 'Vi tri', 'MQH', 'HD gan nhat', 'Trang thai'];
+    const lines = [header.map(escCsv).join(',')].concat(target.map((it, idx) => [
+      idx + 1, it.rawLine || it.query || '', it.uid || '', it.name || '', it.username || '',
+      it.friends ?? '', it.followers ?? '', it.gender || '', it.locale || '', it.birthday || '',
+      it.created || '', it.location || '', it.relationship || '', it.updated_time || '', it.status === 'ok' ? 'LIVE' : 'DIE'
+    ].map(escCsv).join(',')));
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'facebook-full-info.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast(`Đã xuất ${target.length} dòng ra Excel .CSV (UTF-8)!`);
   });
 
   $('btnExportTxt').addEventListener('click', () => {
