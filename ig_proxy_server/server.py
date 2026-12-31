@@ -58,33 +58,6 @@ def load_proxies() -> list[str]:
     return proxies
 
 
-_RATE_LOCK = threading.Lock()
-_RATE_BUCKETS: dict[str, list[float]] = {}
-RATE_LIMIT_MAX = int(os.getenv("RATE_LIMIT_MAX", "120"))
-RATE_LIMIT_WINDOW = int(os.getenv("RATE_LIMIT_WINDOW", "60"))
-
-
-@app.before_request
-def _rate_limit_guard():
-    if request.method == "OPTIONS" or request.path == "/":
-        return None
-    ip = (request.headers.get("CF-Connecting-IP") or request.headers.get("X-Forwarded-For") or request.remote_addr or "unknown").split(",")[0].strip()
-    now = time.time()
-    cutoff = now - RATE_LIMIT_WINDOW
-    with _RATE_LOCK:
-        hits = [t for t in _RATE_BUCKETS.get(ip, []) if t > cutoff]
-        if len(hits) >= RATE_LIMIT_MAX:
-            _RATE_BUCKETS[ip] = hits
-            return add_cors(make_response(jsonify({"ok": False, "error": "Quá nhiều yêu cầu, vui lòng thử lại sau vài giây."}), 429))
-        hits.append(now)
-        _RATE_BUCKETS[ip] = hits
-        if len(_RATE_BUCKETS) > 2000:
-            for k in list(_RATE_BUCKETS.keys())[:500]:
-                if not _RATE_BUCKETS[k] or _RATE_BUCKETS[k][-1] <= cutoff:
-                    _RATE_BUCKETS.pop(k, None)
-    return None
-
-
 def add_cors(resp):
     origin = request.headers.get("Origin", "")
     if origin in ALLOWED_ORIGINS or origin.startswith("http://localhost:") or origin.startswith("http://127.0.0.1:"):
